@@ -53,19 +53,19 @@ Windows Server is refused. x64 and ARM64.
 
 ## Install
 
-Current release: **v0.2.0**, on the GitHub **Releases** page. Download the
+Current release: **v0.3.0**, on the GitHub **Releases** page. Download the
 per-machine **MSI** or a self-contained **portable ZIP** (x64 or ARM64); a
 smaller framework-dependent `-fdd` ZIP is also published for machines that
 already have the .NET 10 Desktop Runtime.
 
 ```powershell
-msiexec /i OpenTheWindows-0.2.0-win-x64.msi /qn   # silent, per-machine
+msiexec /i OpenTheWindows-0.3.0-win-x64.msi /qn   # silent, per-machine
 ```
 
-From the release after v0.2.0 on, the programs, their own DLLs and the MSIs are
+From v0.3.0 on, the programs, their own DLLs and the MSIs are
 Authenticode-signed with Azure Artifact Signing; the publisher shown by Windows
-is **Randy Northrup**. v0.2.0 itself is not signed, so its first run shows a
-SmartScreen prompt (**More info → Run anyway**), and SmartScreen can still warn
+is **Randy Northrup**. v0.2.0 and earlier are not signed, so their first run shows
+a SmartScreen prompt (**More info → Run anyway**), and SmartScreen can still warn
 about a newly signed release until the publisher builds up a reputation. Every
 release carries SHA-256 sums, a CycloneDX SBOM and GitHub build-provenance
 attestations you can verify with `gh attestation verify` (see
