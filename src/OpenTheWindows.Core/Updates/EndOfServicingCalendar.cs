@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Reflection;
 using System.Text.Json;
 using OpenTheWindows.Core.Catalog;

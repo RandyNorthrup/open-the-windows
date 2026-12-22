@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Core;
 using OpenTheWindows.Core.Catalog;
@@ -139,7 +142,7 @@ public sealed class CliContractTests
     [Fact]
     public void Profile_capture_writes_a_valid_profile()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-capture-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-capture-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
             var (root, stdout, stderr) = CliTestHost.DefaultHost();

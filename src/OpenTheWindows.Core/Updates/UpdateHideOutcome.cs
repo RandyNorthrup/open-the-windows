@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Updates;
 
 /// <summary>Result of hiding or unhiding one knowledge-base article.</summary>

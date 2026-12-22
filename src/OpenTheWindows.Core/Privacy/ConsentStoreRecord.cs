@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Privacy;
 
 /// <summary>One app's usage record under the CapabilityAccessManager ConsentStore, as stored.</summary>

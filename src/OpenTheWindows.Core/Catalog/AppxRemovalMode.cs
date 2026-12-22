@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>How an Appx package is removed.</summary>

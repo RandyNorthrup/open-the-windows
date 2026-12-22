@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Engine;
@@ -33,19 +36,10 @@ public sealed class AuditEngine
         ArgumentNullException.ThrowIfNull(baseline);
 
         // Resolve every referenced tweak once, scan them read-only, and index the observations by id.
-        Dictionary<TweakId, TweakDefinition> definitions = [];
-        foreach (BaselineRule rule in baseline.Rules)
-        {
-            foreach (TweakId id in rule.TweakIds)
-            {
-                if (!definitions.ContainsKey(id) && _catalog.TryGet(id, out TweakDefinition? definition))
-                {
-                    definitions[id] = definition;
-                }
-            }
-        }
+        var referenced = baseline.Rules.SelectMany(rule => rule.TweakIds).ToHashSet();
+        List<TweakDefinition> definitions = [.. _catalog.Entries.Where(entry => referenced.Contains(entry.Id))];
 
-        ScanReport scan = _scan.Scan(definitions.Values, baseline.Id);
+        ScanReport scan = _scan.Scan(definitions, baseline.Id);
         var observations = scan.Results.ToDictionary(o => o.Id);
 
         IReadOnlyDictionary<string, HealthCheckResult> health = baseline.Rules.Any(r => r.CheckOnly is not null)

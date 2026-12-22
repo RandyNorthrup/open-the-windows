@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.AccessControl;
 using System.Security.Principal;
 using OpenTheWindows.Windows.Security;
@@ -82,17 +85,17 @@ public sealed class SecurityPrimitivesTests
 
     [Fact]
     public void A_system_binary_is_a_safe_location_to_register()
-        => Assert.Null(new WindowsExecutableLocationGuard().FindWeakness(Path.Combine(Environment.SystemDirectory, "cmd.exe")));
+        => Assert.Null(new WindowsExecutableLocationGuard().FindWeakness(Path.Join(Environment.SystemDirectory, "cmd.exe")));
 
     [Fact]
     public void A_missing_executable_is_refused()
-        => Assert.NotNull(new WindowsExecutableLocationGuard().FindWeakness(Path.Combine(Path.GetTempPath(), "otw-missing-" + Guid.NewGuid().ToString("N") + ".exe")));
+        => Assert.NotNull(new WindowsExecutableLocationGuard().FindWeakness(Path.Join(Path.GetTempPath(), "otw-missing-" + Guid.NewGuid().ToString("N") + ".exe")));
 
     [Fact]
     public void A_folder_outside_the_data_root_is_simply_created()
     {
         string root = Directory.CreateTempSubdirectory("otw-data-root").FullName;
-        string outside = Path.Combine(Path.GetTempPath(), "otw-outside-" + Guid.NewGuid().ToString("N"));
+        string outside = Path.Join(Path.GetTempPath(), "otw-outside-" + Guid.NewGuid().ToString("N"));
         try
         {
             new WindowsSecureDirectory(root, privileged: false, TrustedPrincipals.IsTrusted).EnsureSafeForWrite(outside);

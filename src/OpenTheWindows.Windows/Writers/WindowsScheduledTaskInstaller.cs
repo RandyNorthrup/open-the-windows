@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using Microsoft.Win32.TaskScheduler;
 using OpenTheWindows.Core.Abstractions;
@@ -31,7 +34,8 @@ public sealed class WindowsScheduledTaskInstaller : IScheduledTaskInstaller
 
         definition.Principal.RunLevel = spec.HighestPrivileges ? TaskRunLevel.Highest : TaskRunLevel.LUA;
         definition.Triggers.Add(CreateTrigger(spec.Trigger));
-        definition.Actions.Add(new ExecAction(spec.Executable, spec.Arguments, null));
+        using var action = new ExecAction(spec.Executable, spec.Arguments, null);
+        definition.Actions.Add(action);
 
         // RegisterTaskDefinition creates the \OpenTheWindows subfolder as needed and
         // replaces an existing task of the same name.

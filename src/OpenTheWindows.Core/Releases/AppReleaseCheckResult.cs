@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Releases;
 
 /// <summary>Outcome of one opt-in query against GitHub Releases.</summary>

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.TestSupport;
@@ -14,7 +17,7 @@ namespace OpenTheWindows.Windows.Tests;
 public sealed class WindowsManagedSettingDetectorTests : IDisposable
 {
     private const string PolicyKey = @"Software\Policies\Otw";
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "otw-gp-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Join(Path.GetTempPath(), "otw-gp-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void Detects_a_policy_managed_value()
@@ -65,9 +68,9 @@ public sealed class WindowsManagedSettingDetectorTests : IDisposable
 
     private void WriteMachinePolicy(params (string Key, string Value, uint Type, byte[] Data)[] entries)
     {
-        string machineDir = Path.Combine(_root, "Machine");
+        string machineDir = Path.Join(_root, "Machine");
         Directory.CreateDirectory(machineDir);
-        File.WriteAllBytes(Path.Combine(machineDir, "Registry.pol"), PRegFixture.Build(entries));
+        File.WriteAllBytes(Path.Join(machineDir, "Registry.pol"), PRegFixture.Build(entries));
     }
 
     public void Dispose()
@@ -78,7 +81,7 @@ public sealed class WindowsManagedSettingDetectorTests : IDisposable
         }
     }
 
-    private Windows.Security.PolicyOwnershipLedger Ledger() => new(Path.Combine(_root, "state"), guard: null);
+    private Windows.Security.PolicyOwnershipLedger Ledger() => new(Path.Join(_root, "state"), guard: null);
 
     private static Core.Journal.JournalRecord AppliedPolicyRun(Guid runId, string name, int value, Guid? revertOf = null, int? restored = null) => new()
     {
@@ -180,8 +183,8 @@ public sealed class WindowsManagedSettingDetectorTests : IDisposable
     [Fact]
     public void An_unreadable_ledger_owns_nothing()
     {
-        Directory.CreateDirectory(Path.Combine(_root, "state"));
-        File.WriteAllText(Path.Combine(_root, "state", "owned-policies.json"), "{ not json");
+        Directory.CreateDirectory(Path.Join(_root, "state"));
+        File.WriteAllText(Path.Join(_root, "state", "owned-policies.json"), "{ not json");
 
         Assert.False(Ledger().IsOwned(PolicyKey, "Flag", System.Text.Json.JsonSerializer.SerializeToElement(1)));
     }

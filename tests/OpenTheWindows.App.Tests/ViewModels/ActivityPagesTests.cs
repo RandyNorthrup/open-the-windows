@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Tests.Fakes;
 using OpenTheWindows.App.ViewModels;
@@ -57,12 +60,13 @@ public sealed class ActivityPagesTests
 
         _dialog.ConfirmResult = true;
         await page.TurnOffCommand.ExecuteAsync(null);
-        Assert.Equal(("Updater", false), (_coordinator.LastToggle!.Value.App.Name, _coordinator.LastToggle.Value.Enabled));
+        (StartupApp app, bool enabled) = Assert.NotNull(_coordinator.LastToggle);
+        Assert.Equal(("Updater", false), (app.Name, enabled));
         Assert.Contains("will no longer start", page.Status, StringComparison.Ordinal);
 
         page.SelectedApp = page.Apps[1];
         await page.TurnOnCommand.ExecuteAsync(null);
-        Assert.True(_coordinator.LastToggle.Value.Enabled);
+        Assert.True(Assert.NotNull(_coordinator.LastToggle).Enabled);
         Assert.Equal(2, _dialog.ConfirmCount);
     }
 

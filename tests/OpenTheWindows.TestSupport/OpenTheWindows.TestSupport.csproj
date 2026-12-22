@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Shared fakes and helpers for all test projects. Not a test project itself. -->

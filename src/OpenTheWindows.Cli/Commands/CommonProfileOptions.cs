@@ -1,4 +1,11 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
+using OpenTheWindows.Core;
+using OpenTheWindows.Core.Abstractions;
+using OpenTheWindows.Core.Catalog;
+using OpenTheWindows.Core.Profiles;
 
 namespace OpenTheWindows.Cli.Commands;
 
@@ -26,4 +33,23 @@ internal sealed class CommonProfileOptions
         command.Options.Add(IncludeDraft);
         command.Options.Add(Only);
     }
+
+    /// <summary>
+    /// Resolves the entries these options select, under this machine's profile policy
+    /// (see <see cref="CommandSupport.TrySelectEntries"/>).
+    /// </summary>
+    public bool TrySelectEntries(
+        CliServices services,
+        ParseResult parseResult,
+        TweakCatalog catalog,
+        OperatingSystemFacts facts,
+        TextWriter stderr,
+        out IReadOnlyList<TweakDefinition> entries,
+        out string label,
+        out int exitCode,
+        out Profile? profile)
+        => CommandSupport.TrySelectEntries(
+            catalog, facts, parseResult.GetValue(Profile), parseResult.GetValue(Only), parseResult.GetValue(IncludeDraft),
+            ProfilePolicy.Read(services.CreateRegistryReader()), services.CreateTrustedKeys(), ExitCodes.InvalidInput, stderr,
+            out entries, out label, out exitCode, out profile);
 }

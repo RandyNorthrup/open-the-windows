@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.Versioning;
@@ -93,6 +96,6 @@ public sealed class WindowsCommandRunner : ICommandRunner
         }
 
         // Bare file names resolve to System32 so a spoofed executable on PATH cannot be run.
-        return Path.Combine(Environment.SystemDirectory, executable);
+        return Path.Join(Environment.SystemDirectory, executable);
     }
 }

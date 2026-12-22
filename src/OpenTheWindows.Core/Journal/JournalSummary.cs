@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Journal;
 
 /// <summary>A one-line summary of a journaled run, for <c>otw history</c>.</summary>

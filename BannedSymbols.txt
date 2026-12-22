@@ -10,3 +10,8 @@ P:System.DateTime.UtcNow;Use TimeProvider (injected) so journal/report timestamp
 P:System.DateTimeOffset.Now;Use TimeProvider (injected).
 P:System.DateTimeOffset.UtcNow;Use TimeProvider (injected).
 T:System.Diagnostics.Process;Spawning processes bypasses the journal and the action model. Only the guarded command-action runner in OpenTheWindows.Windows may use it, with a local justified suppression.
+M:System.IO.Path.Combine(System.String,System.String);Silently drops the first part when the second is rooted. Use Path.Join.
+M:System.IO.Path.Combine(System.String,System.String,System.String);Silently drops earlier parts when a later one is rooted. Use Path.Join.
+M:System.IO.Path.Combine(System.String,System.String,System.String,System.String);Silently drops earlier parts when a later one is rooted. Use Path.Join.
+M:System.IO.Path.Combine(System.String[]);Silently drops earlier parts when a later one is rooted. Use Path.Join.
+M:System.IO.Path.Combine(System.ReadOnlySpan{System.String});Silently drops earlier parts when a later one is rooted. Use Path.Join.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Releases;
 
 namespace OpenTheWindows.TestSupport.Fakes;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Text.Json;
 using OpenTheWindows.Core.Abstractions;
@@ -114,15 +117,8 @@ public sealed class ScanEngine
         // not be reported as compliant merely because it is policy-owned. Only a value that actually
         // matches counts as Managed (owned and satisfied) or Compliant (unmanaged and satisfied); the
         // ManagedState is still reported separately so planning keeps deferring to Group Policy / MDM.
-        ComplianceState state;
-        if (!matchesDesired)
-        {
-            state = ComplianceState.Drift;
-        }
-        else
-        {
-            state = managed != ManagedState.NotManaged ? ComplianceState.Managed : ComplianceState.Compliant;
-        }
+        ComplianceState satisfied = managed != ManagedState.NotManaged ? ComplianceState.Managed : ComplianceState.Compliant;
+        ComplianceState state = matchesDesired ? satisfied : ComplianceState.Drift;
 
         return new ActionObservation(action, state, actual, desired, managed);
     }

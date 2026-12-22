@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.App.ViewModels;
 
 /// <summary>The stage of the apply flow, driving which section the dialog shows.</summary>

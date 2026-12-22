@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <UserControl x:Class="OpenTheWindows.App.Views.SettingsView"
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

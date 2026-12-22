@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -161,12 +164,9 @@ internal static class AuditCommand
         stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"{Quantity.Of(summary.Total, "rule")}: {summary.Pass} pass, {summary.Fail} fail, {summary.NotApplicable} n/a, {summary.Manual} manual, {summary.Unknown} unknown."));
 
-        foreach (AuditRuleResult result in report.Results)
+        foreach (AuditRuleResult result in report.Results.Where(r => r.Outcome == AuditOutcome.Fail))
         {
-            if (result.Outcome == AuditOutcome.Fail)
-            {
-                stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  FAIL  [{BaselineSeverityText.Label(result.Severity)}] {result.RuleId}  {result.Title}"));
-            }
+            stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  FAIL  [{BaselineSeverityText.Label(result.Severity)}] {result.RuleId}  {result.Title}"));
         }
     }
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Text.Json;
 using OpenTheWindows.Core;
@@ -90,7 +93,7 @@ public sealed class HistoryAndRevertCommandTests
 
         // 'last' is the apply run again (already reverted, so refused), not the revert run (which would re-apply).
         Assert.Equal(ExitCodes.Error, again);
-        Assert.Contains("already reverted", againOut.ToString() + againErr.ToString(), StringComparison.Ordinal);
+        Assert.Contains("already reverted", string.Concat(againOut, againErr), StringComparison.Ordinal);
         Assert.Equal(2, harness.Engine.History().Count);
     }
 }

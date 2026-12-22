@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- CodeQL (security and quality queries) and OpenSSF Scorecard run on every push to `main` and
+  every week; pull requests also get a review of new dependencies. Dependabot proposes updates
+  weekly, after a seven-day wait.
+- Fuzz tests for the files that can come from someone else: profiles, baselines, catalog files
+  and journals. Each build tries 600 damaged versions of each.
+- Releases carry their build provenance as a file (`OpenTheWindows-<version>.intoto.jsonl`), and
+  `SHA256SUMS.txt` is attested too.
+- `PRIVACY.md`, `SUPPORT.md`, `ROADMAP.md`, `GOVERNANCE.md`, `MAINTAINERS.md`,
+  `CODE_OF_CONDUCT.md`, issue forms, and a threat model in `SECURITY.md`.
+- Copyright and license lines (SPDX) in every source file, checked by the build.
+
+### Fixed
+
+- A profile, baseline or catalog file with a number too large for .NET, or with broken Unicode
+  text, ended the command with a crash. It is now reported as an error in the file.
+- One damaged journal file could stop the whole history from loading. It is now listed as
+  unreadable, and the other runs stay available.
+- `SHA256SUMS.txt` had Windows line endings, so `sha256sum --check` could not find the files.
+  It now has Unix ones, and the release workflow runs that command before publishing.
+
+### Changed
+
+- Paths are joined with `Path.Join`, which never drops the first part when a later one looks
+  absolute. `Path.Combine` is banned in the product's code.
+- The release workflow never replaces the files of a published release, and each job has only
+  the permissions it needs. Downloaded build tools are verified by hash.
+- Duplicate-code detection covers XAML and project files, too.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

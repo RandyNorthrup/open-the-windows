@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Reports;
 
 /// <summary>Serializable projection of a scan report (the JSON/HTML shape).</summary>

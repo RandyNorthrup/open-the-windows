@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>Records that an entry was applied, verified and reverted on a specific Windows build.</summary>

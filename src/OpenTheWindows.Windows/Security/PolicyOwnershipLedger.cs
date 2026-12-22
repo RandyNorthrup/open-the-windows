@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
@@ -41,7 +44,7 @@ public sealed class PolicyOwnershipLedger
         _guard = guard;
     }
 
-    private string LedgerPath => Path.Combine(_directory, FileName);
+    private string LedgerPath => Path.Join(_directory, FileName);
 
     /// <summary>Whether this product wrote <paramref name="liveValue"/> to <paramref name="path"/>\<paramref name="name"/> and still owns it.</summary>
     public bool IsOwned(string path, string name, JsonElement? liveValue)

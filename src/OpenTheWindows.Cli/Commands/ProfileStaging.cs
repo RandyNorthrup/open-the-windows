@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Profiles;
 
 namespace OpenTheWindows.Cli.Commands;
@@ -23,7 +26,7 @@ internal static class ProfileStaging
         }
 
         hardening.DataDirectories.EnsureSafeForWrite(hardening.ProfileStagingDirectory);
-        string target = Path.Combine(hardening.ProfileStagingDirectory, Path.GetFileName(profileValue));
+        string target = Path.Join(hardening.ProfileStagingDirectory, Path.GetFileName(profileValue));
         File.Copy(Path.GetFullPath(profileValue), target, overwrite: true);
 
         string signature = profileValue + ProfileTrust.SignatureSuffix;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Runtime.Versioning;
 using System.Text;
@@ -77,7 +80,7 @@ public sealed class WindowsSecurityPolicyManager : ISecurityPolicyReader, ISecur
     }
 
     private static string TempPath(string extension)
-        => Path.Combine(Path.GetTempPath(), string.Create(CultureInfo.InvariantCulture, $"otw-secpol-{Guid.NewGuid():N}.{extension}"));
+        => Path.Join(Path.GetTempPath(), string.Create(CultureInfo.InvariantCulture, $"otw-secpol-{Guid.NewGuid():N}.{extension}"));
 
     private static void TryDelete(string path)
     {

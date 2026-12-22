@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Net;
 
 namespace OpenTheWindows.Core.Tests.Releases;
@@ -33,9 +36,8 @@ internal sealed class ScriptableHttpMessageHandler : HttpMessageHandler
             throw _exception;
         }
 
-        return Task.FromResult(new HttpResponseMessage(_status)
-        {
-            Content = new StringContent(_body),
-        });
+        return Task.FromResult(Response());
     }
+
+    private HttpResponseMessage Response() => new(_status) { Content = new StringContent(_body) };
 }

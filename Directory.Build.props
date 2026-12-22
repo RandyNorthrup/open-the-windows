@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <!--
   Open The Windows — repository-wide MSBuild defaults.
 
@@ -109,9 +111,19 @@
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- xunit.v3 test projects are Microsoft.Testing.Platform executables. -->
+    <OutputType>Exe</OutputType>
     <!-- GenerateDocumentationFile stays ON for tests too: IDE0005 (unnecessary
          using) and ReferenceTrimmer only work with /doc. CS1591 is already off.
          Test-only relaxations are in .editorconfig [tests/**/*.cs]. -->
   </PropertyGroup>
+
+  <!-- What every test project needs: the test framework, coverage and the shared fakes. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tests\OpenTheWindows.TestSupport\OpenTheWindows.TestSupport.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
 
 </Project>

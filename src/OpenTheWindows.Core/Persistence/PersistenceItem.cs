@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Persistence;
 
 /// <summary>One thing that makes code run without the user starting it: a service, a scheduled task, a Run value or a Startup-folder item.</summary>

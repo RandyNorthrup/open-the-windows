@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -33,7 +36,7 @@ public sealed class ProfilesViewModelTests
 
     private ProfilesViewModel Build() => new(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator, _scanResults);
 
-    private static string TempPath() => Path.Combine(Path.GetTempPath(), $"otw-{Guid.NewGuid():N}.json");
+    private static string TempPath() => Path.Join(Path.GetTempPath(), $"otw-{Guid.NewGuid():N}.json");
 
     [Fact]
     public void Loads_the_built_in_profiles()
@@ -198,7 +201,7 @@ public sealed class ProfilesViewModelTests
         {
             ExportFirstProfile(path);
             using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            File.WriteAllText(Path.Combine(_trustStore, "signer.pem"), key.ExportSubjectPublicKeyInfoPem());
+            File.WriteAllText(Path.Join(_trustStore, "signer.pem"), key.ExportSubjectPublicKeyInfoPem());
             ProfileSignatureDocument doc = ProfileSignature.Sign(File.ReadAllText(path), key);
             File.WriteAllText(path + ProfileTrust.SignatureSuffix,
                 JsonSerializer.Serialize(doc, ProfileJsonContext.Default.ProfileSignatureDocument));

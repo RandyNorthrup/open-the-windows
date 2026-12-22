@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 
 namespace OpenTheWindows.Windows.Tests;
@@ -19,7 +22,7 @@ public sealed class WindowsAuditSinkTests : IDisposable
 
         sink.Write(new AuditEvent(AuditEventId.ApplyStarted, at, "apply started", Guid.NewGuid(), "privacy.test.entry"));
 
-        string file = Path.Combine(_directory, "otw-202608.jsonl");
+        string file = Path.Join(_directory, "otw-202608.jsonl");
         Assert.True(File.Exists(file));
         string content = File.ReadAllText(file);
         Assert.Contains("apply started", content, StringComparison.Ordinal);
@@ -35,7 +38,7 @@ public sealed class WindowsAuditSinkTests : IDisposable
         sink.Write(new AuditEvent(AuditEventId.ApplyStarted, at, "one", null, null));
         sink.Write(new AuditEvent(AuditEventId.TweakApplied, at, "two", null, null));
 
-        string[] lines = File.ReadAllLines(Path.Combine(_directory, "otw-202608.jsonl"));
+        string[] lines = File.ReadAllLines(Path.Join(_directory, "otw-202608.jsonl"));
         Assert.Equal(2, lines.Length);
     }
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Runtime.Versioning;
 using Microsoft.Win32.TaskScheduler;

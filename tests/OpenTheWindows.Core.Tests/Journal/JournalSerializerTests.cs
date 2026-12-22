@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Catalog.Actions;
@@ -12,7 +15,7 @@ namespace OpenTheWindows.Core.Tests.Journal;
 /// </summary>
 public sealed class JournalSerializerTests
 {
-    private static JournalRecord Record()
+    internal static JournalRecord Record()
     {
         var action = new RegistryAction(
             RegistryHive.LocalMachine, @"SOFTWARE\Test", "Value",

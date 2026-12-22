@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using OpenTheWindows.Core.Abstractions;
@@ -224,7 +227,7 @@ public sealed class ApplyEngine
                 continue;
             }
 
-            Exception? failure = Capture(() => _services.HiveLoader.Load(profile.Sid, Path.Combine(profile.ProfilePath, "NTUSER.DAT")));
+            Exception? failure = Capture(() => _services.HiveLoader.Load(profile.Sid, Path.Join(profile.ProfilePath, "NTUSER.DAT")));
             if (failure is null)
             {
                 loaded.Add(profile);
@@ -270,7 +273,7 @@ public sealed class ApplyEngine
 
         foreach (UserProfile profile in _services.UserHives.Enumerate().Where(p => !p.HiveLoaded && sids.Contains(p.Sid)))
         {
-            Exception? failure = Capture(() => _services.HiveLoader.Load(profile.Sid, Path.Combine(profile.ProfilePath, "NTUSER.DAT")));
+            Exception? failure = Capture(() => _services.HiveLoader.Load(profile.Sid, Path.Join(profile.ProfilePath, "NTUSER.DAT")));
             if (failure is null)
             {
                 loaded.Add(profile);
@@ -886,7 +889,7 @@ public sealed class ApplyEngine
     {
         if (scope == Scope.AllUsers && ActionApplier.IsUserScoped(action))
         {
-            return targetUsers.Select(profile => (string?)profile.Sid);
+            return targetUsers.Select(profile => profile.Sid);
         }
 
         return [ActionApplier.EffectiveSid(action, interactiveSid)];

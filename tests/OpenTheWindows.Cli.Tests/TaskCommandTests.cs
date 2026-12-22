@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
@@ -223,7 +226,7 @@ public sealed class TaskCommandTests
     [Fact]
     public void Install_points_the_task_at_a_protected_copy_of_a_profile_file()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-task-profile-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-task-profile-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, ProfileFixtures.ValidProfile);
         try
         {
@@ -233,7 +236,7 @@ public sealed class TaskCommandTests
             int code = CliTestHost.Invoke(root, stdout, stderr, "task", "install", "--profile", path);
 
             Assert.Equal(ExitCodes.Success, code);
-            string staged = Path.Combine(TestCli.StagingDirectory, Path.GetFileName(path));
+            string staged = Path.Join(TestCli.StagingDirectory, Path.GetFileName(path));
             Assert.True(File.Exists(staged));
             Assert.Contains(staged, Assert.Single(installer.Installed).Arguments, StringComparison.Ordinal);
             Assert.DoesNotContain(path, Assert.Single(installer.Installed).Arguments, StringComparison.Ordinal);

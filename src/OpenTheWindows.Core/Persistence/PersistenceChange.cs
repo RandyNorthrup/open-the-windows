@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Persistence;
 
 /// <summary>How one autostart differs between the baseline and now: added (no <see cref="Before"/>), removed (no <see cref="After"/>), or changed.</summary>

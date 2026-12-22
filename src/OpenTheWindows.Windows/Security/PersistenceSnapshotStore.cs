@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
@@ -39,7 +42,7 @@ public sealed class PersistenceSnapshotStore : IPersistenceSnapshotStore
         _isTrustedFile = isTrustedFile;
     }
 
-    private string SnapshotPath => Path.Combine(_directory, FileName);
+    private string SnapshotPath => Path.Join(_directory, FileName);
 
     /// <inheritdoc />
     public PersistenceSnapshot? Load()

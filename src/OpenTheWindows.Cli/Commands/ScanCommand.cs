@@ -1,10 +1,12 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Globalization;
 using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Engine;
-using OpenTheWindows.Core.Profiles;
 using OpenTheWindows.Core.Reports;
 
 namespace OpenTheWindows.Cli.Commands;
@@ -47,10 +49,8 @@ internal static class ScanCommand
             return ExitCodes.Error;
         }
 
-        var policy = ProfilePolicy.Read(services.CreateRegistryReader());
-        if (!CommandSupport.TrySelectEntries(
-            catalog, facts, parseResult.GetValue(options.Common.Profile), parseResult.GetValue(options.Common.Only),
-            parseResult.GetValue(options.Common.IncludeDraft), policy, services.CreateTrustedKeys(), ExitCodes.InvalidInput, stderr,
+        if (!options.Common.TrySelectEntries(
+            services, parseResult, catalog, facts, stderr,
             out IReadOnlyList<TweakDefinition> entries, out string profileName, out int selectExit, out _))
         {
             return selectExit;
@@ -82,12 +82,9 @@ internal static class ScanCommand
             CultureInfo.InvariantCulture,
             $"{Quantity.Of(report.Results.Count, "entry", "entries")}: {report.CompliantCount} compliant, {report.DriftCount} drift, {report.ManagedCount} managed."));
 
-        foreach (TweakObservation observation in report.Results)
+        foreach (TweakObservation observation in report.Results.Where(o => o.State == ComplianceState.Drift))
         {
-            if (observation.State == ComplianceState.Drift)
-            {
-                stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  DRIFT  {observation.Id.Value}"));
-            }
+            stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  DRIFT  {observation.Id.Value}"));
         }
 
         stdout.WriteLine(report.IsCompliant ? "Compliant." : "Drift detected.");

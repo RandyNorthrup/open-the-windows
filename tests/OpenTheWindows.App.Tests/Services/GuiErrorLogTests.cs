@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.IO;
 using OpenTheWindows.App.Services;
 
@@ -11,8 +14,8 @@ public sealed class GuiErrorLogTests
     [Fact]
     public void Append_creates_the_folder_and_appends_each_fault()
     {
-        string folder = Path.Combine(Path.GetTempPath(), $"otw-gui-log-{Guid.NewGuid():N}");
-        string path = Path.Combine(folder, "gui-errors.log");
+        string folder = Path.Join(Path.GetTempPath(), $"otw-gui-log-{Guid.NewGuid():N}");
+        string path = Path.Join(folder, "gui-errors.log");
         try
         {
             Assert.True(GuiErrorLog.Append(path, At, new InvalidOperationException("first fault")));
@@ -36,7 +39,7 @@ public sealed class GuiErrorLogTests
         string blocker = Path.GetTempFileName();
         try
         {
-            Assert.False(GuiErrorLog.Append(Path.Combine(blocker, "gui-errors.log"), At, new InvalidOperationException("fault")));
+            Assert.False(GuiErrorLog.Append(Path.Join(blocker, "gui-errors.log"), At, new InvalidOperationException("fault")));
         }
         finally
         {
@@ -55,7 +58,7 @@ public sealed class GuiErrorLogTests
     public void The_default_path_is_under_local_app_data()
     {
         Assert.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), GuiErrorLog.DefaultPath, StringComparison.OrdinalIgnoreCase);
-        Assert.EndsWith(Path.Combine("OpenTheWindows", "gui-errors.log"), GuiErrorLog.DefaultPath, StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith(Path.Join("OpenTheWindows", "gui-errors.log"), GuiErrorLog.DefaultPath, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

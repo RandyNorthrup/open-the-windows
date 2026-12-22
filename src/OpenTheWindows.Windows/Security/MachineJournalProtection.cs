@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 
@@ -49,7 +52,7 @@ internal sealed class MachineJournalProtection : IJournalProtection
             return _key;
         }
 
-        string path = Path.Combine(_keyDirectory, KeyFileName);
+        string path = Path.Join(_keyDirectory, KeyFileName);
         try
         {
             if (create)

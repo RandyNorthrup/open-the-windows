@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Services;
 using OpenTheWindows.App.Tests.Fakes;
@@ -196,16 +199,11 @@ public sealed class CategoryPageViewModelTests
     [Fact]
     public void Entries_of_one_topic_are_listed_together()
     {
-        List<string> headings = [];
-        foreach (TweakItemViewModel item in Build(Category.Security).AllItems)
-        {
-            if (headings.Count == 0 || !string.Equals(headings[^1], item.GroupTitle, StringComparison.Ordinal))
-            {
-                headings.Add(item.GroupTitle);
-            }
-        }
+        string[] titles = [.. Build(Category.Security).AllItems.Select(item => item.GroupTitle)];
 
-        Assert.Equal(headings.Distinct(StringComparer.Ordinal).Count(), headings.Count);
+        int headings = titles.Where((title, i) => i == 0 || !string.Equals(titles[i - 1], title, StringComparison.Ordinal)).Count();
+
+        Assert.Equal(titles.Distinct(StringComparer.Ordinal).Count(), headings);
     }
 
     [Fact]

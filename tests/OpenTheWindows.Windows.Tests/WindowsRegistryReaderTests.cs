@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.Principal;
 using System.Text.Json;
 using OpenTheWindows.Core.Abstractions;
@@ -26,9 +29,9 @@ public sealed class WindowsRegistryReaderTests
 
         Assert.True(snapshot.Exists);
         Assert.Equal(RegistryValueType.Sz, snapshot.Type);
-        Assert.NotNull(snapshot.Data);
-        Assert.Equal(JsonValueKind.String, snapshot.Data.Value.ValueKind);
-        Assert.False(string.IsNullOrWhiteSpace(snapshot.Data.Value.GetString()));
+        JsonElement data = Assert.NotNull(snapshot.Data);
+        Assert.Equal(JsonValueKind.String, data.ValueKind);
+        Assert.False(string.IsNullOrWhiteSpace(data.GetString()));
     }
 
     [Fact]
@@ -40,9 +43,9 @@ public sealed class WindowsRegistryReaderTests
 
         Assert.True(snapshot.Exists);
         Assert.Equal(RegistryValueType.Dword, snapshot.Type);
-        Assert.NotNull(snapshot.Data);
-        Assert.Equal(JsonValueKind.Number, snapshot.Data.Value.ValueKind);
-        Assert.True(snapshot.Data.Value.GetUInt64() >= 10);
+        JsonElement data = Assert.NotNull(snapshot.Data);
+        Assert.Equal(JsonValueKind.Number, data.ValueKind);
+        Assert.True(data.GetUInt64() >= 10);
     }
 
     [Fact]

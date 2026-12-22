@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Abstractions;
 
 /// <summary>Runs the read-only machine health checks (Secure Boot, TPM, Defender, BitLocker, etc.).</summary>

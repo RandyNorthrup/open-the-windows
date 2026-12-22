@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Runtime.Versioning;
 using System.Text;
@@ -51,7 +54,7 @@ public sealed class WindowsJournalStore : IJournalStore
     }
 
     /// <summary>The per-user journal folder (<c>%LocalAppData%\OpenTheWindows\journal</c>) used by unelevated per-user runs.</summary>
-    public static string UserDirectory { get; } = Path.Combine(
+    public static string UserDirectory { get; } = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenTheWindows", "journal");
 
     /// <inheritdoc />
@@ -169,7 +172,7 @@ public sealed class WindowsJournalStore : IJournalStore
     private string PathFor(JournalRecord record)
     {
         string stamp = record.StartedAt.UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
-        return Path.Combine(_directory, string.Create(CultureInfo.InvariantCulture, $"{stamp}-{record.RunId:D}{JournalExtension}"));
+        return Path.Join(_directory, string.Create(CultureInfo.InvariantCulture, $"{stamp}-{record.RunId:D}{JournalExtension}"));
     }
 
     private string? NewestHash()

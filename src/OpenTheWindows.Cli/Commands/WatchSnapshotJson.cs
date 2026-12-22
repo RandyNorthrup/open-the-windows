@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>The <c>watch snapshot --json</c> result.</summary>

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Core.Catalog.Actions;
 using OpenTheWindows.Core.Model;
@@ -128,13 +131,9 @@ public static class CatalogValidator
             return;
         }
 
-        foreach (Uri uri in entry.Sources)
-        {
-            if (!uri.IsAbsoluteUri || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
-            {
-                issues.Add(Error(source, entry, "source-https", $"Source '{uri}' must be an absolute https URL."));
-            }
-        }
+        issues.AddRange(entry.Sources
+            .Where(uri => !uri.IsAbsoluteUri || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
+            .Select(uri => Error(source, entry, "source-https", $"Source '{uri}' must be an absolute https URL.")));
     }
 
     private static void ValidateStatus(TweakDefinition entry, string source, List<CatalogIssue> issues)

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.App.Controls;
 
 /// <summary>One part of a <see cref="SegmentRing"/> or <see cref="SegmentBar"/>.</summary>

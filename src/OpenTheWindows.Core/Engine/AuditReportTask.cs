@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using OpenTheWindows.Core.Abstractions;
 
@@ -16,7 +19,7 @@ public static class AuditReportTask
     public const string TaskPath = @"\OpenTheWindows\Audit";
 
     /// <summary>The default report file the task writes (<c>%ProgramData%\OpenTheWindows\reports\last-audit.json</c>).</summary>
-    public static string DefaultReportPath { get; } = Path.Combine(
+    public static string DefaultReportPath { get; } = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
         "OpenTheWindows",
         "reports",

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using Microsoft.Win32;
 using OpenTheWindows.Core.Abstractions;
@@ -52,7 +55,7 @@ public sealed class WindowsUserHiveEnumerator : IUserHiveEnumerator
 
             // A profile whose hive file is gone (a deleted or half-removed account) cannot be
             // loaded; it is not a user to re-enforce.
-            if (loadedHive is null && !File.Exists(Path.Combine(expanded, HiveFileName)))
+            if (loadedHive is null && !File.Exists(Path.Join(expanded, HiveFileName)))
             {
                 continue;
             }

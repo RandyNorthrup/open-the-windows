@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>Origin of a catalog source; higher values override lower ones by id.</summary>

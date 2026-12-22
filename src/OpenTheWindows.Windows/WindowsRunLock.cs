@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using OpenTheWindows.Core.Abstractions;
 
@@ -38,47 +41,40 @@ public sealed class WindowsRunLock : IRunLock
 
     /// <inheritdoc />
     public IDisposable? TryAcquire(TimeSpan timeout)
-    {
-        HeldLock? held = new(_name);
-        try
-        {
-            if (!held.TryEnter(timeout))
-            {
-                return null;
-            }
+        => HeldLock.TryEnter(_name, timeout);
 
-            HeldLock acquired = held;
-            held = null;
-            return acquired;
-        }
-        finally
-        {
-            held?.Dispose();
-        }
-    }
-
-    /// <summary>Owns one handle to the named mutex and releases it on dispose when it was entered.</summary>
+    /// <summary>Owns one handle to the entered mutex; releases and closes it on dispose.</summary>
     private sealed class HeldLock : IDisposable
     {
         private readonly Mutex _mutex;
-        private bool _entered;
         private bool _disposed;
 
-        public HeldLock(string name) => _mutex = new Mutex(initiallyOwned: false, name);
+        private HeldLock(Mutex mutex) => _mutex = mutex;
 
-        public bool TryEnter(TimeSpan timeout)
+        /// <summary>Returns the held lock, or null when another run kept it for all of <paramref name="timeout"/>.</summary>
+        public static HeldLock? TryEnter(string name, TimeSpan timeout)
+        {
+            var mutex = new Mutex(initiallyOwned: false, name);
+            if (!Enter(mutex, timeout))
+            {
+                mutex.Dispose();
+                return null;
+            }
+
+            return new HeldLock(mutex);
+        }
+
+        private static bool Enter(Mutex mutex, TimeSpan timeout)
         {
             try
             {
-                _entered = _mutex.WaitOne(timeout);
+                return mutex.WaitOne(timeout);
             }
             catch (AbandonedMutexException)
             {
                 // The previous holder exited without releasing: this thread now owns the mutex.
-                _entered = true;
+                return true;
             }
-
-            return _entered;
         }
 
         public void Dispose()
@@ -89,11 +85,7 @@ public sealed class WindowsRunLock : IRunLock
             }
 
             _disposed = true;
-            if (_entered)
-            {
-                _mutex.ReleaseMutex();
-            }
-
+            _mutex.ReleaseMutex();
             _mutex.Dispose();
         }
     }

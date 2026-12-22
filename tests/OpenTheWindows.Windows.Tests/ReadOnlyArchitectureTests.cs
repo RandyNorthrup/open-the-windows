@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Windows.Tests;
 
 /// <summary>
@@ -28,19 +31,15 @@ public sealed class ReadOnlyArchitectureTests
             return;
         }
 
-        string readers = Path.Combine(root, "src", "OpenTheWindows.Windows", "Readers");
+        string readers = Path.Join(root, "src", "OpenTheWindows.Windows", "Readers");
         var violations = new List<string>();
 
         foreach (string file in Directory.EnumerateFiles(readers, "*.cs"))
         {
             string text = File.ReadAllText(file);
-            foreach (string token in ForbiddenInReaders)
-            {
-                if (text.Contains(token, StringComparison.Ordinal))
-                {
-                    violations.Add(string.Concat(Path.GetFileName(file), ": ", token));
-                }
-            }
+            violations.AddRange(ForbiddenInReaders
+                .Where(token => text.Contains(token, StringComparison.Ordinal))
+                .Select(token => string.Concat(Path.GetFileName(file), ": ", token)));
         }
 
         Assert.True(violations.Count == 0, "Reader references a mutating API: " + string.Join(", ", violations));
@@ -56,7 +55,7 @@ public sealed class ReadOnlyArchitectureTests
             return;
         }
 
-        string source = Path.Combine(root, "src");
+        string source = Path.Join(root, "src");
         var offenders = new List<string>();
 
         foreach (string file in Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories))
@@ -78,7 +77,7 @@ public sealed class ReadOnlyArchitectureTests
     private static string? FindRepoRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OpenTheWindows.slnx")))
+        while (directory is not null && !File.Exists(Path.Join(directory.FullName, "OpenTheWindows.slnx")))
         {
             directory = directory.Parent;
         }

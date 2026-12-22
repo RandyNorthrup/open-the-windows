@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Audit;
 
 /// <summary>A one-line summary of a baseline for <c>otw audit list</c>.</summary>

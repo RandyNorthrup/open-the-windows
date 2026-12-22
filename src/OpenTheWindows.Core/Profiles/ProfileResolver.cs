@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Model;
@@ -41,24 +44,12 @@ public static class ProfileResolver
             IEnumerable<TweakDefinition> byLevel = catalog
                 .Select(category, profile.LevelFor(category), profile.IncludeDraft)
                 .Where(entry => IsRiskAllowed(entry.Risk, profile.Options));
-            foreach (TweakDefinition entry in byLevel)
-            {
-                selected.Add(entry.Id);
-            }
+            selected.UnionWith(byLevel.Select(entry => entry.Id));
         }
 
-        foreach (TweakId id in profile.Include)
-        {
-            if (catalog.TryGet(id, out TweakDefinition? entry) && entry.Status != TweakStatus.Deprecated)
-            {
-                selected.Add(id);
-            }
-        }
-
-        foreach (TweakId id in profile.Exclude)
-        {
-            selected.Remove(id);
-        }
+        selected.UnionWith(profile.Include.Where(
+            id => catalog.TryGet(id, out TweakDefinition? entry) && entry.Status != TweakStatus.Deprecated));
+        selected.ExceptWith(profile.Exclude);
 
         List<TweakDefinition> resolved =
             [.. catalog.Entries.Where(e => selected.Contains(e.Id) && e.AppliesTo.Matches(facts))];

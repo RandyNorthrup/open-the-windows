@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog.Actions;
 
 /// <summary>Sets a power setting on the active scheme (AC and DC values).</summary>

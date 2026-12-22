@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Buffers.Binary;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;

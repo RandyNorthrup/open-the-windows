@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Model;
 using static OpenTheWindows.Core.Tests.Catalog.CatalogTestData;
@@ -14,13 +17,13 @@ public sealed class CatalogLoaderTests
 
     private static CatalogLoadResult LoadWithFiles(params (string Name, string Json)[] files)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "otw-catalog-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Join(Path.GetTempPath(), "otw-catalog-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
         {
             foreach ((string name, string json) in files)
             {
-                File.WriteAllText(Path.Combine(dir, name), json);
+                File.WriteAllText(Path.Join(dir, name), json);
             }
 
             return CatalogLoader.LoadWithDirectory(dir);
@@ -125,7 +128,7 @@ public sealed class CatalogLoaderTests
     [Fact]
     public void A_missing_directory_reports_directory_missing()
     {
-        string missing = Path.Combine(Path.GetTempPath(), "otw-not-here-" + Guid.NewGuid().ToString("N"));
+        string missing = Path.Join(Path.GetTempPath(), "otw-not-here-" + Guid.NewGuid().ToString("N"));
 
         CatalogLoadResult result = CatalogLoader.LoadWithDirectory(missing);
 
@@ -149,7 +152,7 @@ public sealed class CatalogLoaderTests
         string dir = Directory.CreateTempSubdirectory("otw-catalog-gate").FullName;
         try
         {
-            File.WriteAllText(Path.Combine(dir, "override.json"), DocumentJson(EntryJson("privacy.advertising-id.disable", "X")));
+            File.WriteAllText(Path.Join(dir, "override.json"), DocumentJson(EntryJson("privacy.advertising-id.disable", "X")));
 
             CatalogLoadResult result = CatalogLoader.LoadWithDirectory(dir, source =>
                 [new CatalogIssue(CatalogIssueSeverity.Error, source.Name, "/", "untrusted-profile", "unsigned")]);

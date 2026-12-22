@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Catalog.Actions;
@@ -62,6 +65,24 @@ public sealed class ApplyEngineTests
         var machine = new FakeMachine();
         SeedDword(machine, "A", 0);
         SeedDword(machine, "B", 0);
+        return (FakeApplyEngine.Create(machine), machine);
+    }
+
+    /// <summary>An engine that has applied "test.alpha" and then "test.beta", one run each.</summary>
+    private static ApplyHarness AppliedAlphaThenBeta()
+    {
+        (ApplyHarness h, _) = SeededAb();
+        h.Engine.Apply([Entry("test.alpha", [Reg("A", 1)])], Opts());
+        h.Engine.Apply([Entry("test.beta", [Reg("B", 1)])], Opts());
+        return h;
+    }
+
+    /// <summary>A machine whose value A is 0 and owned by policy.</summary>
+    private static (ApplyHarness Harness, FakeMachine Machine) ManagedA()
+    {
+        var machine = new FakeMachine();
+        SeedDword(machine, "A", 0);
+        machine.SetManaged(RegistryHive.LocalMachine, Path, "A");
         return (FakeApplyEngine.Create(machine), machine);
     }
 
@@ -220,10 +241,7 @@ public sealed class ApplyEngineTests
     [Fact]
     public void Successive_runs_form_a_valid_hash_chain()
     {
-        (ApplyHarness h, _) = SeededAb();
-
-        h.Engine.Apply([Entry("test.alpha", [Reg("A", 1)])], Opts());
-        h.Engine.Apply([Entry("test.beta", [Reg("B", 1)])], Opts());
+        ApplyHarness h = AppliedAlphaThenBeta();
 
         Assert.Equal(2, h.Journal.Records.Count);
         Assert.Null(h.Journal.Records[0].PreviousHash);
@@ -379,10 +397,7 @@ public sealed class ApplyEngineTests
     [Fact]
     public void Managed_setting_is_skipped_without_break_glass()
     {
-        var machine = new FakeMachine();
-        SeedDword(machine, "A", 0);
-        machine.SetManaged(RegistryHive.LocalMachine, Path, "A");
-        ApplyHarness h = FakeApplyEngine.Create(machine);
+        (ApplyHarness h, FakeMachine machine) = ManagedA();
 
         ApplyResult result = h.Engine.Apply([Entry("test.alpha", [Reg("A", 1)])], Opts());
 
@@ -395,10 +410,7 @@ public sealed class ApplyEngineTests
     [Fact]
     public void Break_glass_applies_over_a_managed_setting_and_audits_it()
     {
-        var machine = new FakeMachine();
-        SeedDword(machine, "A", 0);
-        machine.SetManaged(RegistryHive.LocalMachine, Path, "A");
-        ApplyHarness h = FakeApplyEngine.Create(machine);
+        (ApplyHarness h, FakeMachine machine) = ManagedA();
 
         ApplyResult result = h.Engine.Apply([Entry("test.alpha", [Reg("A", 1)])], Opts(breakGlass: true));
 
@@ -734,9 +746,7 @@ public sealed class ApplyEngineTests
     [Fact]
     public void History_lists_runs_newest_first()
     {
-        (ApplyHarness h, _) = SeededAb();
-        h.Engine.Apply([Entry("test.alpha", [Reg("A", 1)])], Opts());
-        h.Engine.Apply([Entry("test.beta", [Reg("B", 1)])], Opts());
+        ApplyHarness h = AppliedAlphaThenBeta();
 
         IReadOnlyList<JournalSummary> history = h.Engine.History();
 

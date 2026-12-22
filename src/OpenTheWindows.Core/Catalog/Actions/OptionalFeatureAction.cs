@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog.Actions;
 
 /// <summary>Enables or disables a Windows optional feature (DISM feature name).</summary>

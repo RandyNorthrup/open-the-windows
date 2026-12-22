@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Journal;
 
 /// <summary>The OS identity recorded in a journal, so a run can be understood after the fact.</summary>

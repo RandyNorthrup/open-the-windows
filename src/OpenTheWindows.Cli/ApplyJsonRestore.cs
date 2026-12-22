@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Cli;
 
 /// <summary>The restore-point outcome in <see cref="ApplyJsonReport"/>.</summary>

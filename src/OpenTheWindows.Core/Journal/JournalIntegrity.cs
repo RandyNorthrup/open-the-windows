@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Journal;
 
 /// <summary>Whether a journal on disk can be trusted for revert and recovery.</summary>

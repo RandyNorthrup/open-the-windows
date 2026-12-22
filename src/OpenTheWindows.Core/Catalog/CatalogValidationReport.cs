@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>Machine-readable outcome of <c>otw catalog validate</c>.</summary>

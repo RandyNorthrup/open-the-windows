@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Journal;
@@ -235,14 +238,21 @@ public sealed class UpdateControlServiceTests
         Assert.False(status.CurrentVersionWithinWarning);
     }
 
-    [Fact]
-    public void Resume_ends_a_pause_set_in_the_settings_app_reversibly()
+    /// <summary>A machine the Settings app has paused for ten more days, and the stored end time.</summary>
+    private static (FakeMachine Machine, string Until) PausedInTheSettingsApp()
     {
         var machine = new FakeMachine();
         string until = PauseCalculator.Format(FakeApplyEngine.DefaultInstant.AddDays(10));
         machine.SetRegistry(
             RegistryHive.LocalMachine, null, WindowsUpdateSettings.UxSettingsPath,
             WindowsUpdateSettings.PauseUpdatesExpiryTime, RegistryValueType.Sz, CatalogTestData.Text(until));
+        return (machine, until);
+    }
+
+    [Fact]
+    public void Resume_ends_a_pause_set_in_the_settings_app_reversibly()
+    {
+        (FakeMachine machine, string until) = PausedInTheSettingsApp();
         (UpdateControlService service, ApplyHarness harness) = FakeUpdateControl.Create(machine);
 
         ResumeOutcome outcome = service.Resume();
@@ -262,11 +272,7 @@ public sealed class UpdateControlServiceTests
     [Fact]
     public void Resume_what_if_of_a_settings_app_pause_changes_nothing()
     {
-        var machine = new FakeMachine();
-        string until = PauseCalculator.Format(FakeApplyEngine.DefaultInstant.AddDays(10));
-        machine.SetRegistry(
-            RegistryHive.LocalMachine, null, WindowsUpdateSettings.UxSettingsPath,
-            WindowsUpdateSettings.PauseUpdatesExpiryTime, RegistryValueType.Sz, CatalogTestData.Text(until));
+        (FakeMachine machine, string until) = PausedInTheSettingsApp();
         (UpdateControlService service, _) = FakeUpdateControl.Create(machine);
 
         ResumeOutcome outcome = service.Resume(whatIf: true);

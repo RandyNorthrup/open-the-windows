@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Journal;
 
 namespace OpenTheWindows.Windows.Tests;
@@ -11,7 +14,7 @@ public sealed class WindowsJournalStoreTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("otw-journal-test").FullName;
 
-    private WindowsJournalStore NewStore() => new(Path.Combine(_root, "journal"));
+    private WindowsJournalStore NewStore() => new(Path.Join(_root, "journal"));
 
     private static JournalRecord Record(Guid runId, DateTimeOffset startedAt) => new()
     {
@@ -102,9 +105,9 @@ public sealed class WindowsJournalStoreTests : IDisposable
     private static readonly byte[] MachineKey = [.. Enumerable.Range(1, 32).Select(i => (byte)i)];
 
     private WindowsJournalStore KeyedStore(byte[]? key = null, Func<string, bool>? trusted = null)
-        => new(Path.Combine(_root, "journal"), new TestProtection(key ?? MachineKey, trusted ?? (_ => true)));
+        => new(Path.Join(_root, "journal"), new TestProtection(key ?? MachineKey, trusted ?? (_ => true)));
 
-    private string OnlyJournalFile() => Assert.Single(Directory.GetFiles(Path.Combine(_root, "journal"), "*.json"));
+    private string OnlyJournalFile() => Assert.Single(Directory.GetFiles(Path.Join(_root, "journal"), "*.json"));
 
     [Fact]
     public void A_machine_keyed_journal_is_sealed_with_a_mac_and_verifies()
@@ -151,7 +154,7 @@ public sealed class WindowsJournalStoreTests : IDisposable
         var runId = Guid.NewGuid();
         KeyedStore().Begin(Record(runId, new DateTimeOffset(2026, 8, 17, 1, 0, 0, TimeSpan.Zero)));
 
-        var unelevated = new WindowsJournalStore(Path.Combine(_root, "journal"), new TestProtection(null, _ => true));
+        var unelevated = new WindowsJournalStore(Path.Join(_root, "journal"), new TestProtection(null, _ => true));
 
         Assert.Equal(JournalIntegrity.Unverified, Assert.Single(unelevated.List()).Integrity);
         Assert.Throws<JournalIntegrityException>(() => unelevated.Load(runId));
@@ -161,9 +164,9 @@ public sealed class WindowsJournalStoreTests : IDisposable
     public void A_torn_journal_is_listed_as_unreadable_and_does_not_block_new_runs()
     {
         WindowsJournalStore store = NewStore();
-        Directory.CreateDirectory(Path.Combine(_root, "journal"));
+        Directory.CreateDirectory(Path.Join(_root, "journal"));
         var tornId = Guid.NewGuid();
-        File.WriteAllText(Path.Combine(_root, "journal", $"20260817-010000-{tornId:D}.json"), "{\"schemaVersion\": 1, \"runId\"");
+        File.WriteAllText(Path.Join(_root, "journal", $"20260817-010000-{tornId:D}.json"), "{\"schemaVersion\": 1, \"runId\"");
 
         var next = Guid.NewGuid();
         store.Begin(Record(next, new DateTimeOffset(2026, 8, 17, 2, 0, 0, TimeSpan.Zero)));
@@ -183,7 +186,7 @@ public sealed class WindowsJournalStoreTests : IDisposable
         record.Result = RunState.RolledBack;
         store.Update(record);
 
-        Assert.Empty(Directory.GetFiles(Path.Combine(_root, "journal"), "*.tmp"));
+        Assert.Empty(Directory.GetFiles(Path.Join(_root, "journal"), "*.tmp"));
         Assert.Equal(RunState.RolledBack, store.Load(record.RunId).Result);
     }
 }

@@ -1,5 +1,7 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Catalog;
-using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.Core.Audit;
 
@@ -82,21 +84,13 @@ public static class BaselineValidator
             issues.Add(Error(source, rule.RuleId, "sources-required", "Each rule needs at least one documentation source URL."));
         }
 
-        foreach (Uri uri in rule.Sources)
-        {
-            if (!uri.IsAbsoluteUri || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
-            {
-                issues.Add(Error(source, rule.RuleId, "source-https", $"Source '{uri}' must be an absolute https URL."));
-            }
-        }
+        issues.AddRange(rule.Sources
+            .Where(uri => !uri.IsAbsoluteUri || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal))
+            .Select(uri => Error(source, rule.RuleId, "source-https", $"Source '{uri}' must be an absolute https URL.")));
 
-        foreach (TweakId tweakId in rule.TweakIds)
-        {
-            if (!catalog.TryGet(tweakId, out _))
-            {
-                issues.Add(Error(source, rule.RuleId, "unknown-tweak", $"tweakIds references unknown catalog id '{tweakId}'."));
-            }
-        }
+        issues.AddRange(rule.TweakIds
+            .Where(id => !catalog.TryGet(id, out _))
+            .Select(id => Error(source, rule.RuleId, "unknown-tweak", $"tweakIds references unknown catalog id '{id}'.")));
 
         if (rule.CheckOnly is { } check && !knownHealthCheckIds.Contains(check.HealthCheckId))
         {

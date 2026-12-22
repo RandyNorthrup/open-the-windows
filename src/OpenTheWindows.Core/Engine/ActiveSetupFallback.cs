@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using OpenTheWindows.Core.Abstractions;
 
@@ -67,16 +70,5 @@ public static class ActiveSetupFallback
 
     /// <summary>Whether <paramref name="id"/> is made only of lower-case letters, digits and hyphens.</summary>
     private static bool IsSafeId(string id)
-    {
-        foreach (char c in id)
-        {
-            bool ok = c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-';
-            if (!ok)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+        => id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-');
 }

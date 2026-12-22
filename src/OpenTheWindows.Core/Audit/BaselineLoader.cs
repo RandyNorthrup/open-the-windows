@@ -1,6 +1,7 @@
-using System.Reflection;
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
-using Json.Schema;
 using OpenTheWindows.Core.Catalog;
 
 namespace OpenTheWindows.Core.Audit;
@@ -22,28 +23,18 @@ public static class BaselineLoader
     /// <summary>Logical name prefix of the embedded built-in baseline files.</summary>
     public const string EmbeddedPrefix = "baselines/";
 
-    private const string JsonExtension = ".json";
-
-    private static readonly JsonDocumentOptions DocumentOptions = new()
-    {
-        CommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
-
-    private static readonly Lazy<JsonSchema> Schema = new(LoadSchema);
-
-    private static Assembly Assembly => typeof(BaselineLoader).Assembly;
+    private static readonly EmbeddedDocumentSet Embedded = new(EmbeddedPrefix, SchemaResourceName, "baseline schema");
 
     /// <summary>The embedded schema text (for tooling and tests).</summary>
-    public static string SchemaText => EmbeddedResources.Read(Assembly, SchemaResourceName);
+    public static string SchemaText => Embedded.SchemaText;
 
     /// <summary>Ids of the embedded built-in baselines, sorted.</summary>
     public static IReadOnlyList<string> BuiltInIds
-        => [.. EmbeddedNames().Select(NameToId).Order(StringComparer.Ordinal)];
+        => Embedded.Ids;
 
     /// <summary>Loads and validates every embedded built-in baseline, sorted by id.</summary>
     public static BaselineSetLoadResult LoadBuiltIn()
-        => LoadSet(EmbeddedNames().Order(StringComparer.Ordinal).Select(name => (name, EmbeddedResources.Read(Assembly, name))));
+        => LoadSet(BuiltInSources());
 
     /// <summary>
     /// Loads the built-in baselines plus every <c>*.json</c> file under
@@ -62,9 +53,8 @@ public static class BaselineLoader
             ]);
         }
 
-        List<(string Name, string Json)> sources =
-            [.. EmbeddedNames().Order(StringComparer.Ordinal).Select(name => (name, EmbeddedResources.Read(Assembly, name)))];
-        foreach (string file in Directory.EnumerateFiles(directory, "*" + JsonExtension, SearchOption.AllDirectories)
+        List<(string Name, string Json)> sources = [.. BuiltInSources()];
+        foreach (string file in Directory.EnumerateFiles(directory, "*" + EmbeddedDocumentSet.JsonExtension, SearchOption.AllDirectories)
                      .Order(StringComparer.OrdinalIgnoreCase))
         {
             sources.Add((file, File.ReadAllText(file)));
@@ -80,9 +70,8 @@ public static class BaselineLoader
     public static BaselineLoadResult? TryLoadBuiltIn(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        string resource = EmbeddedPrefix + id + JsonExtension;
-        return EmbeddedNames().Contains(resource, StringComparer.Ordinal)
-            ? LoadText(resource, EmbeddedResources.Read(Assembly, resource))
+        return Embedded.FindName(id) is { } name
+            ? LoadText(name, EmbeddedDocumentSet.Read(name))
             : null;
     }
 
@@ -109,18 +98,9 @@ public static class BaselineLoader
         ArgumentNullException.ThrowIfNull(json);
 
         List<CatalogIssue> issues = [];
-        JsonDocument? document = EmbeddedResources.Parse(sourceName, json, DocumentOptions, issues);
-        if (document is null)
+        if (!Embedded.Validate(sourceName, json, issues))
         {
             return new BaselineLoadResult(null, issues);
-        }
-
-        using (document)
-        {
-            if (!SchemaEvaluation.Validate(Schema.Value, document.RootElement, sourceName, "baseline schema", issues))
-            {
-                return new BaselineLoadResult(null, issues);
-            }
         }
 
         try
@@ -175,13 +155,6 @@ public static class BaselineLoader
         return new BaselineSetLoadResult(baselines, issues);
     }
 
-    private static IEnumerable<string> EmbeddedNames()
-        => EmbeddedResources.ManifestNames(Assembly).Keys
-            .Where(n => n.StartsWith(EmbeddedPrefix, StringComparison.Ordinal)
-                && n.EndsWith(JsonExtension, StringComparison.Ordinal));
-
-    private static string NameToId(string resourceName)
-        => resourceName[EmbeddedPrefix.Length..^JsonExtension.Length];
-
-    private static JsonSchema LoadSchema() => JsonSchema.FromText(SchemaText);
+    private static IEnumerable<(string Name, string Json)> BuiltInSources()
+        => Embedded.Names.Select(name => (name, EmbeddedDocumentSet.Read(name)));
 }

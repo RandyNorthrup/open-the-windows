@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
 
   <!-- Install layout: %ProgramFiles%\Open the Windows\{app,cli},

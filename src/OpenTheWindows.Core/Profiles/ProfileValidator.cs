@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Model;
 
@@ -46,14 +49,10 @@ public static class ProfileValidator
             }
         }
 
-        foreach (TweakId id in profile.Exclude)
-        {
-            if (!catalog.TryGet(id, out _))
-            {
-                issues.Add(new CatalogIssue(CatalogIssueSeverity.Warning, source, id.Value, "exclude-unknown",
-                    $"exclude references unknown entry '{id}'; it has no effect."));
-            }
-        }
+        issues.AddRange(profile.Exclude
+            .Where(id => !catalog.TryGet(id, out _))
+            .Select(id => new CatalogIssue(CatalogIssueSeverity.Warning, source, id.Value, "exclude-unknown",
+                $"exclude references unknown entry '{id}'; it has no effect.")));
 
         foreach (TweakId id in profile.Include.Intersect(profile.Exclude))
         {

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Globalization;
 using System.Text.Json;
@@ -171,7 +174,7 @@ public sealed class ApplyCommandTests
     [Fact]
     public void Policy_on_rejects_an_unsigned_profile_file()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-apply-unsigned-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-apply-unsigned-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, ProfileFixtures.ValidProfile);
         try
         {
@@ -193,7 +196,7 @@ public sealed class ApplyCommandTests
     {
         // ValidProfile sets restorePoint:true; flip it off and confirm apply does not request one.
         string json = ProfileFixtures.ValidProfile.Replace("\"restorePoint\": true", "\"restorePoint\": false", StringComparison.Ordinal);
-        string path = Path.Combine(Path.GetTempPath(), "otw-rp-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-rp-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, json);
         try
         {
@@ -247,7 +250,7 @@ public sealed class ApplyCommandTests
             Assert.Equal("{OTW-custom-all-users}", component.ComponentKey);
             // A profile file is staged into the protected folder and the stub names the staged copy,
             // never the operator's original (which a standard user might be able to edit).
-            string staged = Path.Combine(TestCli.StagingDirectory, Path.GetFileName(path));
+            string staged = Path.Join(TestCli.StagingDirectory, Path.GetFileName(path));
             Assert.Contains(string.Create(CultureInfo.InvariantCulture, $"remediate --user-scope --profile \"{staged}\""), component.StubPath, StringComparison.Ordinal);
             Assert.True(File.Exists(staged));
         }
@@ -274,7 +277,7 @@ public sealed class ApplyCommandTests
 
     private static string WriteTempProfile(string json)
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-profile-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-profile-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, json);
         return path;
     }
@@ -282,7 +285,7 @@ public sealed class ApplyCommandTests
     /// <summary>Runs <c>apply --what-if --json</c> for a profile file and returns the (risk, result, note) of one planned entry.</summary>
     private static (string Risk, string Result, string Note) WhatIfEntry(string profileJson, string id)
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-adv-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-adv-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, profileJson);
         try
         {

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -51,7 +54,7 @@ public sealed class WindowsAuditSink : IAuditSink
     }
 
     /// <summary>The per-user audit folder (<c>%LocalAppData%\OpenTheWindows\audit</c>) used by unelevated per-user runs.</summary>
-    public static string UserDirectory { get; } = Path.Combine(
+    public static string UserDirectory { get; } = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenTheWindows", "audit");
 
     /// <summary><see langword="true"/> when the Event Log source is available for writing.</summary>
@@ -95,7 +98,7 @@ public sealed class WindowsAuditSink : IAuditSink
         }
 
         string month = auditEvent.At.UtcDateTime.ToString("yyyyMM", CultureInfo.InvariantCulture);
-        string file = Path.Combine(_auditDirectory, string.Create(CultureInfo.InvariantCulture, $"otw-{month}.jsonl"));
+        string file = Path.Join(_auditDirectory, string.Create(CultureInfo.InvariantCulture, $"otw-{month}.jsonl"));
         string line = JsonSerializer.Serialize(auditEvent, AuditJsonContext.Default.AuditEvent);
         File.AppendAllText(file, line + "\n", Encoding.UTF8);
     }

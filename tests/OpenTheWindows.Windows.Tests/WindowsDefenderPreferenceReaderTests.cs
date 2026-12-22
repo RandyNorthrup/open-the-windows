@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Windows.Readers;
 
@@ -15,10 +18,9 @@ public sealed class WindowsDefenderPreferenceReaderTests
         var reader = new WindowsDefenderPreferenceReader();
 
         // PUAProtection is an enum stored as a small integer.
-        JsonElement? value = reader.Read("PUAProtection");
+        JsonElement value = Assert.NotNull(reader.Read("PUAProtection"));
 
-        Assert.NotNull(value);
-        Assert.Equal(JsonValueKind.Number, value.Value.ValueKind);
+        Assert.Equal(JsonValueKind.Number, value.ValueKind);
     }
 
     [Fact]
@@ -26,10 +28,9 @@ public sealed class WindowsDefenderPreferenceReaderTests
     {
         var reader = new WindowsDefenderPreferenceReader();
 
-        JsonElement? value = reader.Read("DisableRealtimeMonitoring");
+        JsonElement value = Assert.NotNull(reader.Read("DisableRealtimeMonitoring"));
 
-        Assert.NotNull(value);
-        Assert.True(value.Value.ValueKind is JsonValueKind.True or JsonValueKind.False);
+        Assert.True(value.ValueKind is JsonValueKind.True or JsonValueKind.False);
     }
 
     [Fact]

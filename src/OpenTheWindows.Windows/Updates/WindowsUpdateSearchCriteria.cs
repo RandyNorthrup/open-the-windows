@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Windows.Updates;
 
 /// <summary>WUA search strings used by hide/unhide.</summary>

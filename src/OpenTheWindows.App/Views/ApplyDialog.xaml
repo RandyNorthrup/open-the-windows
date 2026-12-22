@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <Window x:Class="OpenTheWindows.App.Views.ApplyDialog"
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

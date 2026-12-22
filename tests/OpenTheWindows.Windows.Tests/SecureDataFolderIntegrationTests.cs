@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.AccessControl;
 using System.Security.Principal;
 using OpenTheWindows.Windows.Security;
@@ -13,7 +16,7 @@ public sealed class SecureDataFolderIntegrationTests : IDisposable
 {
     private static readonly SecurityIdentifier Me = WindowsIdentity.GetCurrent().User!;
 
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "otw-repair-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Join(Path.GetTempPath(), "otw-repair-" + Guid.NewGuid().ToString("N"));
     private readonly string _elsewhere = Directory.CreateTempSubdirectory("otw-link-target").FullName;
 
     private static bool IsEnabled
@@ -35,11 +38,11 @@ public sealed class SecureDataFolderIntegrationTests : IDisposable
     public void Repair_takes_ownership_locks_permissions_and_removes_planted_files_but_keeps_journals()
     {
         Assert.SkipUnless(IsEnabled, "Integration test: set OTW_INTEGRATION=1 (elevated, lab machine) to run.");
-        string audit = Directory.CreateDirectory(Path.Combine(_root, "audit")).FullName;
-        string journal = Directory.CreateDirectory(Path.Combine(_root, WindowsDataPaths.JournalFolderName)).FullName;
+        string audit = Directory.CreateDirectory(Path.Join(_root, "audit")).FullName;
+        string journal = Directory.CreateDirectory(Path.Join(_root, WindowsDataPaths.JournalFolderName)).FullName;
         GrantUsersModify(audit);
-        PlantOwnedByMe(Path.Combine(audit, "otw-209912.jsonl"), "{\"forged\":true}");
-        PlantOwnedByMe(Path.Combine(journal, "20990101-000000-" + Guid.NewGuid().ToString("D") + ".json"), "{}");
+        PlantOwnedByMe(Path.Join(audit, "otw-209912.jsonl"), "{\"forged\":true}");
+        PlantOwnedByMe(Path.Join(journal, "20990101-000000-" + Guid.NewGuid().ToString("D") + ".json"), "{}");
         var directories = new WindowsSecureDirectory(_root, privileged: true, DistrustMe);
 
         directories.EnsureSafeForWrite(audit);
@@ -58,9 +61,9 @@ public sealed class SecureDataFolderIntegrationTests : IDisposable
     {
         Assert.SkipUnless(IsEnabled, "Integration test: set OTW_INTEGRATION=1 (elevated, lab machine) to run.");
         Directory.CreateDirectory(_root);
-        string sentinel = Path.Combine(_elsewhere, "keep.txt");
+        string sentinel = Path.Join(_elsewhere, "keep.txt");
         File.WriteAllText(sentinel, "target");
-        string reports = Path.Combine(_root, "reports");
+        string reports = Path.Join(_root, "reports");
         Directory.CreateSymbolicLink(reports, _elsewhere);
 
         new WindowsSecureDirectory(_root, privileged: true, DistrustMe).EnsureSafeForWrite(reports);

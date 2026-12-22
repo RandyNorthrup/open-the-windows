@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Text.Json;
 using OpenTheWindows.Core;
@@ -117,7 +120,7 @@ public sealed class ScanCommandTests
     [Fact]
     public void Profile_file_path_is_resolved()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-scan-profile-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-scan-profile-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, ProfileFixtures.ValidProfile);
         try
         {
@@ -139,7 +142,7 @@ public sealed class ScanCommandTests
     public void Out_file_writes_csv_report()
     {
         var (root, stdout, stderr) = Build();
-        string path = Path.Combine(Path.GetTempPath(), "otw-scan-" + Guid.NewGuid().ToString("N") + ".csv");
+        string path = Path.Join(Path.GetTempPath(), "otw-scan-" + Guid.NewGuid().ToString("N") + ".csv");
         try
         {
             int code = CliTestHost.Invoke(
@@ -162,7 +165,7 @@ public sealed class ScanCommandTests
     [Fact]
     public void Policy_on_rejects_an_unsigned_profile_file()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-unsigned-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-unsigned-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, ProfileFixtures.ValidProfile);
         try
         {

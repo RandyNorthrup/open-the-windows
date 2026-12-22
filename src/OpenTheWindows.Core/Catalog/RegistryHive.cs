@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>Registry root a registry action targets. User hives are resolved per scope at apply time.</summary>

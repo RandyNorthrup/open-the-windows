@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Startup;
 
 /// <summary>Where Windows finds an app to start at sign-in (the places Task Manager's Startup apps lists).</summary>

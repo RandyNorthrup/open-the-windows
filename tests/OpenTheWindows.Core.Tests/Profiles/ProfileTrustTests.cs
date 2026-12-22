@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.Cryptography;
 using System.Text.Json;
 using OpenTheWindows.Core.Catalog;
@@ -21,10 +24,10 @@ public sealed class ProfileTrustTests : IDisposable
 
     public ProfileTrustTests()
     {
-        _root = Path.Combine(Path.GetTempPath(), "otw-trust-" + Guid.NewGuid().ToString("N"));
-        _trustStore = Path.Combine(_root, "trusted-keys");
+        _root = Path.Join(Path.GetTempPath(), "otw-trust-" + Guid.NewGuid().ToString("N"));
+        _trustStore = Path.Join(_root, "trusted-keys");
         Directory.CreateDirectory(_trustStore);
-        _profilePath = Path.Combine(_root, "profile.json");
+        _profilePath = Path.Join(_root, "profile.json");
         File.WriteAllText(_profilePath, ProfileJson);
     }
 
@@ -44,7 +47,7 @@ public sealed class ProfileTrustTests : IDisposable
     private static ECDsa NewKey() => ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
     private void Trust(ECDsa key, string fileName = "signer.pem")
-        => File.WriteAllText(Path.Combine(_trustStore, fileName), key.ExportSubjectPublicKeyInfoPem());
+        => File.WriteAllText(Path.Join(_trustStore, fileName), key.ExportSubjectPublicKeyInfoPem());
 
     private void Sign(ECDsa key)
     {

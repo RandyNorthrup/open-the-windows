@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.Principal;
 using System.Text;
 using OpenTheWindows.Core.Persistence;
@@ -27,8 +30,8 @@ public sealed class ActivitySourcesTests : IDisposable
     [Fact]
     public void Startup_folder_items_are_listed_without_desktop_ini_and_user_entries_need_a_sid()
     {
-        File.WriteAllText(Path.Combine(_folder, "Tool.lnk"), "x");
-        File.WriteAllText(Path.Combine(_folder, "desktop.ini"), "x");
+        File.WriteAllText(Path.Join(_folder, "Tool.lnk"), "x");
+        File.WriteAllText(Path.Join(_folder, "desktop.ini"), "x");
         var source = new WindowsStartupSource(_folder);
 
         IReadOnlyList<StartupEntry> machine = source.List(null);
@@ -36,10 +39,10 @@ public sealed class ActivitySourcesTests : IDisposable
 
         StartupEntry tool = Assert.Single(machine, e => e.Location == StartupLocation.MachineStartupFolder);
         Assert.Equal("Tool.lnk", tool.Name);
-        Assert.Equal(Path.Combine(_folder, "Tool.lnk"), tool.Command);
+        Assert.Equal(Path.Join(_folder, "Tool.lnk"), tool.Command);
         Assert.DoesNotContain(machine, e => e.Location is StartupLocation.UserRun or StartupLocation.UserStartupFolder);
         Assert.True(withUser.Count >= machine.Count);
-        Assert.DoesNotContain(new WindowsStartupSource(Path.Combine(_folder, "missing")).List(null), e => e.Location == StartupLocation.MachineStartupFolder);
+        Assert.DoesNotContain(new WindowsStartupSource(Path.Join(_folder, "missing")).List(null), e => e.Location == StartupLocation.MachineStartupFolder);
     }
 
     [Fact]
@@ -94,10 +97,10 @@ public sealed class ActivitySourcesTests : IDisposable
     public void A_capture_covers_every_kind_including_startup_files()
     {
         var startup = new FakeStartupSource();
-        string file = Path.Combine(_folder, "Tool.lnk");
+        string file = Path.Join(_folder, "Tool.lnk");
         File.WriteAllText(file, "abc");
         startup.Entries.Add(new StartupEntry(StartupLocation.MachineStartupFolder, "Tool.lnk", file));
-        startup.Entries.Add(new StartupEntry(StartupLocation.MachineStartupFolder, "Gone.lnk", Path.Combine(_folder, "Gone.lnk")));
+        startup.Entries.Add(new StartupEntry(StartupLocation.MachineStartupFolder, "Gone.lnk", Path.Join(_folder, "Gone.lnk")));
         startup.Entries.Add(new StartupEntry(StartupLocation.MachineRun, "NotAFile", "x.exe"));
 
         IReadOnlyList<PersistenceItem> items = new WindowsPersistenceSource(startup).Capture(MySid);
@@ -121,11 +124,11 @@ public sealed class ActivitySourcesTests : IDisposable
         PersistenceSnapshot loaded = store.Load()!;
         Assert.Equal(At, loaded.TakenAt);
         Assert.Equal(snapshot.Items, loaded.Items);
-        Assert.False(File.Exists(Path.Combine(_folder, "persistence-baseline.json.tmp")));
+        Assert.False(File.Exists(Path.Join(_folder, "persistence-baseline.json.tmp")));
 
         Assert.Null(new PersistenceSnapshotStore(_folder, null, _ => false).Load());
 
-        string path = Path.Combine(_folder, "persistence-baseline.json");
+        string path = Path.Join(_folder, "persistence-baseline.json");
         File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 1", "\"schemaVersion\": 99", StringComparison.Ordinal), Encoding.UTF8);
         Assert.Null(store.Load());
         File.WriteAllText(path, "{ not json", Encoding.UTF8);
@@ -136,11 +139,11 @@ public sealed class ActivitySourcesTests : IDisposable
     public void Saving_goes_through_the_folder_guard()
     {
         var guard = new FakeSecureDirectory();
-        var store = new PersistenceSnapshotStore(Path.Combine(_folder, "state"), guard, _ => true);
+        var store = new PersistenceSnapshotStore(Path.Join(_folder, "state"), guard, _ => true);
 
         store.Save(new PersistenceSnapshot(PersistenceSnapshot.CurrentSchemaVersion, At, []));
 
-        Assert.Contains(Path.Combine(_folder, "state"), guard.Prepared, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains(Path.Join(_folder, "state"), guard.Prepared, StringComparer.OrdinalIgnoreCase);
         Assert.Throws<ArgumentNullException>(() => store.Save(null!));
         Assert.Throws<ArgumentException>(() => new PersistenceSnapshotStore(" ", null, _ => true));
         Assert.Throws<ArgumentNullException>(() => new PersistenceSnapshotStore(_folder, null, null!));

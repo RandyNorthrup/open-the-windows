@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.IO;
 using System.Text.Json;
 using OpenTheWindows.Core;
@@ -18,7 +21,7 @@ internal sealed class FileGuiSettingsStore : IGuiSettingsStore
 
     /// <summary>Creates a store at the default LocalAppData path.</summary>
     public FileGuiSettingsStore()
-        : this(Path.Combine(
+        : this(Path.Join(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             AppInfo.DataDirectoryName,
             FileName))

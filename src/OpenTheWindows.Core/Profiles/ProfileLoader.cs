@@ -1,6 +1,7 @@
-using System.Reflection;
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
-using Json.Schema;
 using OpenTheWindows.Core.Catalog;
 
 namespace OpenTheWindows.Core.Profiles;
@@ -21,28 +22,18 @@ public static class ProfileLoader
     /// <summary>Logical name prefix of the embedded built-in profile files.</summary>
     public const string EmbeddedPrefix = "profiles/";
 
-    private const string JsonExtension = ".json";
-
-    private static readonly JsonDocumentOptions DocumentOptions = new()
-    {
-        CommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
-
-    private static readonly Lazy<JsonSchema> Schema = new(LoadSchema);
+    private static readonly EmbeddedDocumentSet Embedded = new(EmbeddedPrefix, SchemaResourceName, "profile schema");
 
     /// <summary>The embedded schema text (for tooling and tests).</summary>
-    public static string SchemaText => ReadResource(SchemaResourceName);
+    public static string SchemaText => Embedded.SchemaText;
 
     /// <summary>Ids of the embedded built-in profiles, sorted.</summary>
     public static IReadOnlyList<string> BuiltInIds
-        => [.. EmbeddedNames().Select(NameToId).Order(StringComparer.Ordinal)];
+        => Embedded.Ids;
 
     /// <summary>Loads and validates every embedded built-in profile, sorted by file name.</summary>
     public static IReadOnlyList<ProfileLoadResult> LoadBuiltIns()
-        => [.. EmbeddedNames()
-            .Order(StringComparer.Ordinal)
-            .Select(name => LoadText(name, ReadResource(name)))];
+        => [.. Embedded.Names.Select(name => LoadText(name, EmbeddedDocumentSet.Read(name)))];
 
     /// <summary>
     /// Loads and validates the embedded built-in profile whose id is
@@ -52,9 +43,8 @@ public static class ProfileLoader
     public static ProfileLoadResult? TryLoadBuiltIn(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        string resource = EmbeddedPrefix + id + JsonExtension;
-        return EmbeddedNames().Contains(resource, StringComparer.Ordinal)
-            ? LoadText(resource, ReadResource(resource))
+        return Embedded.FindName(id) is { } name
+            ? LoadText(name, EmbeddedDocumentSet.Read(name))
             : null;
     }
 
@@ -81,18 +71,9 @@ public static class ProfileLoader
         ArgumentNullException.ThrowIfNull(json);
 
         List<CatalogIssue> issues = [];
-        JsonDocument? document = ParseDocument(sourceName, json, issues);
-        if (document is null)
+        if (!Embedded.Validate(sourceName, json, issues))
         {
             return new ProfileLoadResult(null, issues);
-        }
-
-        using (document)
-        {
-            if (!SchemaEvaluation.Validate(Schema.Value, document.RootElement, sourceName, "profile schema", issues))
-            {
-                return new ProfileLoadResult(null, issues);
-            }
         }
 
         try
@@ -118,42 +99,5 @@ public static class ProfileLoader
             issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, sourceName, ex.Path ?? string.Empty, "json", ex.Message));
             return new ProfileLoadResult(null, issues);
         }
-    }
-
-    private static JsonDocument? ParseDocument(string sourceName, string json, List<CatalogIssue> issues)
-    {
-        try
-        {
-            return JsonDocument.Parse(json, DocumentOptions);
-        }
-        catch (JsonException ex)
-        {
-            issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, sourceName, ex.Path ?? string.Empty, "json", ex.Message));
-            return null;
-        }
-    }
-
-    private static IEnumerable<string> EmbeddedNames()
-        => ResourceNames().Keys
-            .Where(n => n.StartsWith(EmbeddedPrefix, StringComparison.Ordinal)
-                && n.EndsWith(JsonExtension, StringComparison.Ordinal));
-
-    private static string NameToId(string resourceName)
-        => resourceName[EmbeddedPrefix.Length..^JsonExtension.Length];
-
-    private static Dictionary<string, string> ResourceNames()
-        => typeof(ProfileLoader).Assembly.GetManifestResourceNames()
-            .ToDictionary(n => n.Replace('\\', '/'), n => n, StringComparer.Ordinal);
-
-    private static JsonSchema LoadSchema() => JsonSchema.FromText(SchemaText);
-
-    private static string ReadResource(string logicalName)
-    {
-        Assembly assembly = typeof(ProfileLoader).Assembly;
-        string actualName = ResourceNames().GetValueOrDefault(logicalName.Replace('\\', '/'), logicalName);
-        using Stream stream = assembly.GetManifestResourceStream(actualName)
-            ?? throw new InvalidOperationException($"Embedded resource '{logicalName}' is missing.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
     }
 }

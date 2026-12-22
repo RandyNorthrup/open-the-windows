@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Reports;
 
 /// <summary>RFC 4180 CSV field escaping and row writing, shared by the report writers.</summary>

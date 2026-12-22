@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Cli;
 
 /// <summary>Stable JSON shape for <c>otw apply --json</c> / <c>otw revert --json</c>.</summary>

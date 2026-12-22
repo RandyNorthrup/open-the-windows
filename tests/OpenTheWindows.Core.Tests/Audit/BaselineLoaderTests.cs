@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Core.Audit;
 
@@ -65,7 +68,7 @@ public sealed class BaselineLoaderTests
     [Fact]
     public void A_missing_file_is_reported_not_thrown()
     {
-        BaselineLoadResult result = BaselineLoader.LoadFile(Path.Combine(Path.GetTempPath(), "otw-no-such-baseline-xyz.json"));
+        BaselineLoadResult result = BaselineLoader.LoadFile(Path.Join(Path.GetTempPath(), "otw-no-such-baseline-xyz.json"));
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => string.Equals(e.Rule, "file-missing", StringComparison.Ordinal));

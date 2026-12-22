@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.App.ViewModels;
 
 /// <summary>The signing state of a profile shown on the Profiles page.</summary>

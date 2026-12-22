@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -49,7 +52,7 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void A_safe_existing_folder_is_accepted_for_writing_without_privilege()
     {
-        string journal = Directory.CreateDirectory(Path.Combine(_root, "journal")).FullName;
+        string journal = Directory.CreateDirectory(Path.Join(_root, "journal")).FullName;
 
         Directories(TrustMe).EnsureSafeForWrite(journal);
 
@@ -59,7 +62,7 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void A_folder_owned_by_an_untrusted_account_is_refused_without_privilege()
     {
-        string journal = Directory.CreateDirectory(Path.Combine(_root, "journal")).FullName;
+        string journal = Directory.CreateDirectory(Path.Join(_root, "journal")).FullName;
 
         Assert.Throws<UnauthorizedAccessException>(() => Directories(DistrustMe).EnsureSafeForWrite(journal));
         Assert.False(Directories(DistrustMe).IsTrustworthy(journal));
@@ -68,28 +71,28 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void A_missing_folder_holds_nothing_to_distrust()
     {
-        string missingRoot = Path.Combine(_root, "absent-root");
+        string missingRoot = Path.Join(_root, "absent-root");
 
-        Assert.True(new WindowsSecureDirectory(missingRoot, privileged: false, DistrustMe).IsTrustworthy(Path.Combine(missingRoot, "journal")));
-        Assert.True(Directories(TrustMe).IsTrustworthy(Path.Combine(_root, "absent")));
+        Assert.True(new WindowsSecureDirectory(missingRoot, privileged: false, DistrustMe).IsTrustworthy(Path.Join(missingRoot, "journal")));
+        Assert.True(Directories(TrustMe).IsTrustworthy(Path.Join(_root, "absent")));
     }
 
     [Fact]
     public void A_file_is_trusted_and_private_only_when_its_owner_is()
     {
-        string file = Path.Combine(_root, "x.pem");
+        string file = Path.Join(_root, "x.pem");
         File.WriteAllText(file, "x");
 
         Assert.True(Directories(TrustMe).IsTrustedFile(file));
         Assert.True(Directories(TrustMe).IsPrivateFile(file));
         Assert.False(Directories(DistrustMe).IsTrustedFile(file));
-        Assert.False(Directories(TrustMe).IsTrustedFile(Path.Combine(_root, "missing.pem")));
+        Assert.False(Directories(TrustMe).IsTrustedFile(Path.Join(_root, "missing.pem")));
     }
 
     [Fact]
     public void The_journal_key_is_created_once_and_read_back_by_a_later_process()
     {
-        string keys = Path.Combine(_root, WindowsDataPaths.KeysFolderName);
+        string keys = Path.Join(_root, WindowsDataPaths.KeysFolderName);
         Directory.CreateDirectory(keys);
 
         byte[]? created = new MachineJournalProtection(Directories(TrustMe), keys).Key(create: true);
@@ -103,8 +106,8 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void A_key_file_an_untrusted_account_owns_is_never_used()
     {
-        string keys = Directory.CreateDirectory(Path.Combine(_root, WindowsDataPaths.KeysFolderName)).FullName;
-        File.WriteAllBytes(Path.Combine(keys, "journal.key"), RandomNumberGenerator.GetBytes(32));
+        string keys = Directory.CreateDirectory(Path.Join(_root, WindowsDataPaths.KeysFolderName)).FullName;
+        File.WriteAllBytes(Path.Join(keys, "journal.key"), RandomNumberGenerator.GetBytes(32));
 
         Assert.Null(new MachineJournalProtection(Directories(DistrustMe), keys).Key(create: false));
     }
@@ -112,8 +115,8 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void Trusted_keys_are_read_only_from_a_trusted_folder()
     {
-        string store = Directory.CreateDirectory(Path.Combine(_root, "trusted-keys")).FullName;
-        File.WriteAllText(Path.Combine(store, "signer.pem"), "-----BEGIN PUBLIC KEY-----");
+        string store = Directory.CreateDirectory(Path.Join(_root, "trusted-keys")).FullName;
+        File.WriteAllText(Path.Join(store, "signer.pem"), "-----BEGIN PUBLIC KEY-----");
 
         Assert.Single(new WindowsTrustedKeySource(store, Directories(TrustMe)).ReadPublicKeysPem());
         Assert.Empty(new WindowsTrustedKeySource(store, Directories(DistrustMe)).ReadPublicKeysPem());
@@ -122,7 +125,7 @@ public sealed class SecureDataFolderTests : IDisposable
     [Fact]
     public void An_executable_under_a_folder_a_standard_account_controls_is_flagged()
     {
-        string exe = Path.Combine(_root, "otw.exe");
+        string exe = Path.Join(_root, "otw.exe");
         File.WriteAllText(exe, "MZ");
 
         Assert.Contains("non-administrators", new WindowsExecutableLocationGuard(DistrustMe).FindWeakness(exe), StringComparison.Ordinal);

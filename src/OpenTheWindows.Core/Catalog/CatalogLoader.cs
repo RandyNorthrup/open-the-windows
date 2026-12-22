@@ -1,6 +1,7 @@
-using System.Reflection;
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
-using Json.Schema;
 using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.Core.Catalog;
@@ -19,19 +20,10 @@ public static class CatalogLoader
     /// <summary>Logical name of the embedded JSON Schema.</summary>
     public const string SchemaResourceName = "catalog/schema/tweak.schema.json";
 
-    private const string SchemaFolder = "catalog/schema/";
-    private const string JsonExtension = ".json";
-
-    private static readonly JsonDocumentOptions DocumentOptions = new()
-    {
-        CommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
-
-    private static readonly Lazy<JsonSchema> Schema = new(LoadSchema);
+    private static readonly EmbeddedDocumentSet Embedded = new(EmbeddedPrefix, SchemaResourceName, "catalog schema");
 
     /// <summary>The embedded schema text (for tooling and tests).</summary>
-    public static string SchemaText => ReadResource(SchemaResourceName);
+    public static string SchemaText => Embedded.SchemaText;
 
     /// <summary>Loads and validates the catalog embedded in this assembly.</summary>
     public static CatalogLoadResult LoadBuiltIn() => Load(BuiltInSources());
@@ -66,7 +58,7 @@ public static class CatalogLoader
 
         List<CatalogSource> sources = [.. BuiltInSources()];
         List<CatalogIssue> rejected = [];
-        foreach (string file in Directory.EnumerateFiles(directory, "*" + JsonExtension, SearchOption.AllDirectories)
+        foreach (string file in Directory.EnumerateFiles(directory, "*" + EmbeddedDocumentSet.JsonExtension, SearchOption.AllDirectories)
                      .Order(StringComparer.OrdinalIgnoreCase))
         {
             var source = new CatalogSource(file, File.ReadAllText(file), CatalogOrigin.Override);
@@ -133,36 +125,16 @@ public static class CatalogLoader
     {
         ArgumentNullException.ThrowIfNull(source);
         List<CatalogIssue> issues = [];
-        using JsonDocument? document = ParseDocument(source, issues);
-        if (document is not null)
-        {
-            EvaluateSchema(source, document.RootElement, issues);
-        }
-
+        Embedded.Validate(source.Name, source.Json, issues);
         return issues;
     }
 
     private static IEnumerable<CatalogSource> BuiltInSources()
-        => ResourceNames().Keys
-            .Where(n => n.StartsWith(EmbeddedPrefix, StringComparison.Ordinal)
-                && n.EndsWith(JsonExtension, StringComparison.Ordinal)
-                && !n.StartsWith(SchemaFolder, StringComparison.Ordinal))
-            .Order(StringComparer.Ordinal)
-            .Select(n => new CatalogSource(n, ReadResource(n), CatalogOrigin.BuiltIn));
-
-    /// <summary>
-    /// Normalized logical name (forward slashes) to the actual manifest name.
-    /// MSBuild's %(RecursiveDir) yields backslashes on Windows, so the embedded
-    /// names contain a backslash before the file name; callers use "catalog/privacy/file.json".
-    /// </summary>
-    private static Dictionary<string, string> ResourceNames()
-        => typeof(CatalogLoader).Assembly.GetManifestResourceNames()
-            .ToDictionary(n => n.Replace('\\', '/'), n => n, StringComparer.Ordinal);
+        => Embedded.Names.Select(n => new CatalogSource(n, EmbeddedDocumentSet.Read(n), CatalogOrigin.BuiltIn));
 
     private static IReadOnlyList<TweakDefinition>? Parse(CatalogSource source, List<CatalogIssue> issues)
     {
-        using JsonDocument? parsed = ParseDocument(source, issues);
-        if (parsed is null || !EvaluateSchema(source, parsed.RootElement, issues))
+        if (!Embedded.Validate(source.Name, source.Json, issues))
         {
             return null;
         }
@@ -183,33 +155,5 @@ public static class CatalogLoader
             issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, source.Name, ex.Path ?? string.Empty, "json", ex.Message));
             return null;
         }
-    }
-
-    private static JsonDocument? ParseDocument(CatalogSource source, List<CatalogIssue> issues)
-    {
-        try
-        {
-            return JsonDocument.Parse(source.Json, DocumentOptions);
-        }
-        catch (JsonException ex)
-        {
-            issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, source.Name, ex.Path ?? string.Empty, "json", ex.Message));
-            return null;
-        }
-    }
-
-    private static bool EvaluateSchema(CatalogSource source, JsonElement root, List<CatalogIssue> issues)
-        => SchemaEvaluation.Validate(Schema.Value, root, source.Name, "catalog schema", issues);
-
-    private static JsonSchema LoadSchema() => JsonSchema.FromText(SchemaText);
-
-    private static string ReadResource(string logicalName)
-    {
-        Assembly assembly = typeof(CatalogLoader).Assembly;
-        string actualName = ResourceNames().GetValueOrDefault(logicalName.Replace('\\', '/'), logicalName);
-        using Stream stream = assembly.GetManifestResourceStream(actualName)
-            ?? throw new InvalidOperationException($"Embedded resource '{logicalName}' is missing.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
     }
 }

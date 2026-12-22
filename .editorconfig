@@ -34,6 +34,7 @@ indent_size = 4
 [*.cs]
 
 # --- Organization --------------------------------------------------------
+file_header_template = SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup\nSPDX-License-Identifier: MIT
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
@@ -251,6 +252,7 @@ dotnet_diagnostic.IDE0051.severity = warning   # unused private member
 dotnet_diagnostic.IDE0052.severity = warning   # unread private member
 dotnet_diagnostic.IDE0059.severity = warning   # unnecessary value assignment
 dotnet_diagnostic.IDE0060.severity = warning   # unused parameter
+dotnet_diagnostic.IDE0073.severity = warning   # missing license header
 dotnet_diagnostic.IDE0079.severity = warning   # unnecessary suppression
 dotnet_diagnostic.IDE0100.severity = warning   # redundant equality
 dotnet_diagnostic.IDE0110.severity = warning   # redundant discard

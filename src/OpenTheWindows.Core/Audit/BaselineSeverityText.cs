@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Audit;
 
 /// <summary>The framework label for a <see cref="BaselineSeverity"/> (no reflection).</summary>

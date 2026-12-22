@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Persistence;
 
 /// <summary>Every autostart found on the machine at one moment, kept as the baseline later states are compared with.</summary>

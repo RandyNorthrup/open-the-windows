@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.Versioning;
@@ -211,7 +214,7 @@ public sealed class WindowsSecureDirectory : ISecureDirectory
             AccessControlType.Allow));
 
     private bool UsersMayRead(string level)
-        => !string.Equals(level, Path.Combine(_root, WindowsDataPaths.KeysFolderName), StringComparison.OrdinalIgnoreCase);
+        => !string.Equals(level, Path.Join(_root, WindowsDataPaths.KeysFolderName), StringComparison.OrdinalIgnoreCase);
 
     private bool IsUnderRoot(string full)
         => string.Equals(full, _root, StringComparison.OrdinalIgnoreCase)
@@ -224,7 +227,7 @@ public sealed class WindowsSecureDirectory : ISecureDirectory
         string current = _root;
         foreach (string segment in full[_root.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
         {
-            current = Path.Combine(current, segment);
+            current = Path.Join(current, segment);
             yield return current;
         }
     }

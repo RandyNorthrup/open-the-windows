@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Windows.Interop;
 
 /// <summary>CLSID of Microsoft.Update.Session (wuapi).</summary>

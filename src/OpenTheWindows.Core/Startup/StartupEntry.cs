@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Startup;
 
 /// <summary>A Run-key value or Startup-folder item as registered, before its startup switch is read.</summary>

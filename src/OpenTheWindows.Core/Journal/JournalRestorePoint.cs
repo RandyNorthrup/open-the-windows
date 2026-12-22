@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Journal;
 
 /// <summary>The System Restore point outcome for a run, recorded truthfully.</summary>

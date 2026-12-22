@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -40,7 +43,7 @@ public sealed class AuditCommandTests
 
     private static string TempFile(string content, string extension)
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-audit-tests", Guid.NewGuid().ToString("N") + extension);
+        string path = Path.Join(Path.GetTempPath(), "otw-audit-tests", Guid.NewGuid().ToString("N") + extension);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;
@@ -274,9 +277,9 @@ public sealed class AuditCommandTests
           ]
         }
         """;
-        string dir = Path.Combine(Path.GetTempPath(), "otw-audit-tests", Guid.NewGuid().ToString("N"));
+        string dir = Path.Join(Path.GetTempPath(), "otw-audit-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "bad.json"), Json);
+        File.WriteAllText(Path.Join(dir, "bad.json"), Json);
         try
         {
             (RootCommand root, StringWriter stdout, StringWriter stderr) = CliTestHost.DefaultHost();

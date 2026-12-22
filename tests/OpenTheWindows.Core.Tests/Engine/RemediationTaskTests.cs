@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Engine;
 
@@ -50,7 +53,7 @@ public sealed class RemediationTaskTests
     [Fact]
     public void Default_report_path_is_the_program_data_reports_file()
         => Assert.EndsWith(
-            Path.Combine("OpenTheWindows", "reports", "last-remediate.json"),
+            Path.Join("OpenTheWindows", "reports", "last-remediate.json"),
             RemediationTask.DefaultReportPath,
             StringComparison.Ordinal);
 }

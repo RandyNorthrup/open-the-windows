@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Reports;
 
 /// <summary>One counted outcome on an HTML report: a tile, and a part of the bar when <paramref name="InBar"/> is set.</summary>

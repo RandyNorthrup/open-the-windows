@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using Microsoft.Win32;
 
 namespace OpenTheWindows.App.Services;

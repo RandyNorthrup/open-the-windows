@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -18,12 +21,33 @@ public static class JournalSerializer
         return JsonSerializer.Serialize(record, JournalJsonContext.Default.JournalRecord);
     }
 
-    /// <summary>Deserializes a record from its on-disk JSON form.</summary>
+    /// <summary>
+    /// Deserializes a record from its on-disk JSON form. A document that parses but
+    /// cannot be used (an entry or action is null, or a value holds text that .NET
+    /// cannot read back) is refused here, so callers never meet it half-way.
+    /// </summary>
+    /// <exception cref="JsonException">The document is not a usable journal.</exception>
     public static JournalRecord Deserialize(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
-        return JsonSerializer.Deserialize(json, JournalJsonContext.Default.JournalRecord)
+        JournalRecord record = JsonSerializer.Deserialize(json, JournalJsonContext.Default.JournalRecord)
             ?? throw new JsonException("Journal document deserialized to null.");
+        if (record.Entries is null || record.Entries.Any(e => e?.Actions is null || e.Actions.Any(a => a is null)))
+        {
+            throw new JsonException("Journal document has a null entry or action.");
+        }
+
+        try
+        {
+            // A missing value, or half of a surrogate pair, parses but cannot be written
+            // again; every later step (hashing, display, undo) would fail on it.
+            _ = Serialize(record);
+            return record;
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new JsonException("Journal document has a missing or unreadable value.", ex);
+        }
     }
 
     /// <summary>

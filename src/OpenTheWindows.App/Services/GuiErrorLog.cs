@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -12,7 +15,7 @@ namespace OpenTheWindows.App.Services;
 internal static class GuiErrorLog
 {
     /// <summary>The default log location.</summary>
-    public static string DefaultPath { get; } = Path.Combine(
+    public static string DefaultPath { get; } = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenTheWindows", "gui-errors.log");
 
     /// <summary>Appends <paramref name="error"/> (with its type, message and stack) under a UTC timestamp; returns whether it was written.</summary>

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.IO;
 using OpenTheWindows.App.Services;
 using OpenTheWindows.App.ViewModels;
@@ -17,7 +20,7 @@ public sealed class AppSettingsPersistenceTests
     [Fact]
     public void Store_backed_settings_load_and_save()
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-appsettings", Guid.NewGuid().ToString("N"), "gui-settings.json");
+        string path = Path.Join(Path.GetTempPath(), "otw-appsettings", Guid.NewGuid().ToString("N"), "gui-settings.json");
         var store = new FileGuiSettingsStore(path);
         store.Save(new GuiSettingsSnapshot(GuiSettingsSnapshot.CurrentSchemaVersion, false, true, true, AppTheme.Dark));
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Journal;
@@ -62,20 +65,14 @@ internal sealed class RunRollback
     public IReadOnlyList<Guid> RecoverInterrupted()
     {
         List<Guid> recovered = [];
-        foreach (JournalSummary summary in _journal.Store.List()
-                     .Where(s => s.Result == RunState.InProgress && s.Integrity == JournalIntegrity.Verified))
+        foreach (JournalRecord record in _journal.Store.List()
+                     .Where(s => s.Result == RunState.InProgress && s.Integrity == JournalIntegrity.Verified)
+                     .Select(s => _journal.Store.Load(s.RunId)))
         {
-            JournalRecord record = _journal.Store.Load(summary.RunId);
             List<JournalAction> actions = [.. record.Entries.SelectMany(e => e.Actions)];
             JournalAction? inFlight = actions.Find(a => a.Result == ApplyState.Pending);
-            if (inFlight is null && actions.TrueForAll(a => a.Result != ApplyState.Failed))
-            {
-                record.Result = RunState.Completed;
-            }
-            else
-            {
-                record.Result = RollBack(record, record.RunId, failedEntry: null, inFlight);
-            }
+            bool finished = inFlight is null && actions.TrueForAll(a => a.Result != ApplyState.Failed);
+            record.Result = finished ? RunState.Completed : RollBack(record, record.RunId, failedEntry: null, inFlight);
 
             _journal.TryUpdate(record);
             _journal.Audit(AuditEventId.Rollback,

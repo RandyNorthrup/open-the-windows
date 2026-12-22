@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Privacy;
 
 /// <summary>When an app last used a privacy-sensitive capability (camera, microphone, location…).</summary>

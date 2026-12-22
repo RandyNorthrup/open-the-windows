@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.Versioning;
@@ -33,8 +36,8 @@ public sealed class WindowsUpdateRepair : IUpdateRepair
 
     private static string[] Caches { get; } =
     [
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SoftwareDistribution"),
-        Path.Combine(Environment.SystemDirectory, "catroot2"),
+        Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SoftwareDistribution"),
+        Path.Join(Environment.SystemDirectory, "catroot2"),
     ];
 
     /// <inheritdoc />

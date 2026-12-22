@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
@@ -34,17 +37,12 @@ internal static class RegistryEnumeration
             return [];
         }
 
-        List<KeyValuePair<string, string>> values = [];
-        foreach (string name in key.GetValueNames().Where(n => n.Length > 0))
-        {
-            if (key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string text)
-            {
-                values.Add(new(name, text));
-            }
-        }
-
-        return values;
+        return [.. key.GetValueNames().Where(name => name.Length > 0).SelectMany(name => StringValue(key, name))];
     }
+
+    // The value as a pair when it holds a string; nothing otherwise.
+    private static KeyValuePair<string, string>[] StringValue(RegistryKey key, string name)
+        => key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string text ? [new(name, text)] : [];
 
     /// <summary>A QWORD value as a signed 64-bit number, or 0 when absent or of another type.</summary>
     public static long QWord(RegistryKey key, string name) => key.GetValue(name) is long value ? value : 0;

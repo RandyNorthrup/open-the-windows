@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Text.Json;
 using OpenTheWindows.Core;
@@ -80,7 +83,7 @@ public sealed class RemediateCommandTests
     public void Applies_and_writes_report_to_out_creating_its_directory()
     {
         var (root, stdout, stderr) = Build(engine: FakeApplyEngine.Create(new FakeMachine()).Engine);
-        string path = Path.Combine(Path.GetTempPath(), "otw-remediate-" + Guid.NewGuid().ToString("N"), "last-remediate.json");
+        string path = Path.Join(Path.GetTempPath(), "otw-remediate-" + Guid.NewGuid().ToString("N"), "last-remediate.json");
         try
         {
             int code = CliTestHost.Invoke(
@@ -188,7 +191,7 @@ public sealed class RemediateCommandTests
 
     private static string WriteTempProfile(string json)
     {
-        string path = Path.Combine(Path.GetTempPath(), "otw-profile-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), "otw-profile-" + Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(path, json);
         return path;
     }
@@ -250,7 +253,7 @@ public sealed class RemediateCommandTests
         var directories = new FakeSecureDirectory { RefuseAll = true };
         var (root, stdout, stderr) = TestCli.ApplyHost(
             hardening: TestCli.Hardening(() => FakeApplyEngine.Create(new FakeMachine()).Engine, directories: directories));
-        string outPath = Path.Combine(Path.GetTempPath(), "otw-report-" + Guid.NewGuid().ToString("N"), "last.json");
+        string outPath = Path.Join(Path.GetTempPath(), "otw-report-" + Guid.NewGuid().ToString("N"), "last.json");
 
         int code = CliTestHost.Invoke(root, stdout, stderr, "remediate", "--profile", "basic", "--what-if", "--out", outPath);
 

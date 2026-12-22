@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.ComponentModel;
 using System.Globalization;
 using System.Management;
@@ -361,7 +364,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
 
     private static (HealthStatus, string) CheckWinRe()
     {
-        string configuration = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "Recovery", "ReAgent.xml");
+        string configuration = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.System), "Recovery", "ReAgent.xml");
         try
         {
             return RecoveryStatus(XDocument.Load(configuration));
@@ -400,19 +403,10 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
             portProxies = tcp?.GetValueNames().Length ?? 0;
         }
 
-        string hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts");
-        int hostEntries = 0;
-        if (File.Exists(hosts))
-        {
-            foreach (string line in File.ReadLines(hosts))
-            {
-                string trimmed = line.TrimStart();
-                if (trimmed.Length > 0 && !trimmed.StartsWith('#'))
-                {
-                    hostEntries++;
-                }
-            }
-        }
+        string hosts = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts");
+        int hostEntries = File.Exists(hosts)
+            ? File.ReadLines(hosts).Select(line => line.TrimStart()).Count(line => line.Length > 0 && !line.StartsWith('#'))
+            : 0;
 
         string detail = string.Create(CultureInfo.InvariantCulture,
             $"{Quantity.Of(portProxies, "port-proxy rule")}; {Quantity.Of(hostEntries, "active hosts-file entry", "active hosts-file entries")}.");

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Engine;
 
@@ -32,5 +35,5 @@ public sealed class AuditReportTaskTests
 
     [Fact]
     public void The_default_report_path_ends_in_the_program_data_reports_file()
-        => Assert.EndsWith(Path.Combine("OpenTheWindows", "reports", "last-audit.json"), AuditReportTask.DefaultReportPath, StringComparison.Ordinal);
+        => Assert.EndsWith(Path.Join("OpenTheWindows", "reports", "last-audit.json"), AuditReportTask.DefaultReportPath, StringComparison.Ordinal);
 }

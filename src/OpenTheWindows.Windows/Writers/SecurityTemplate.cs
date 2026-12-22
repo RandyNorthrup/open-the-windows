@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using System.Text;
 using OpenTheWindows.Core.Catalog;
@@ -32,9 +35,8 @@ internal static class SecurityTemplate
         string header = SectionHeader(section);
         bool inSection = false;
 
-        foreach (string raw in templateText.Split('\n'))
+        foreach (string line in templateText.Split('\n', StringSplitOptions.TrimEntries))
         {
-            string line = raw.Trim();
             if (line.StartsWith('[') && line.EndsWith(']'))
             {
                 inSection = string.Equals(line, header, StringComparison.OrdinalIgnoreCase);

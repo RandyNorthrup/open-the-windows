@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Text.Json;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Model;
@@ -73,7 +76,7 @@ public sealed class ProfileLoaderTests
     [Fact]
     public void A_missing_file_is_reported_not_thrown()
     {
-        ProfileLoadResult result = ProfileLoader.LoadFile(Path.Combine(Path.GetTempPath(), "otw-no-such-profile-xyz.json"));
+        ProfileLoadResult result = ProfileLoader.LoadFile(Path.Join(Path.GetTempPath(), "otw-no-such-profile-xyz.json"));
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => string.Equals(e.Rule, "file-missing", StringComparison.Ordinal));

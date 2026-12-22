@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Security.Principal;
 using System.Text.Json;
 using OpenTheWindows.Core.Abstractions;
@@ -37,9 +40,8 @@ public sealed class VmIntegrationTests
             RegistryHive.LocalMachine, null, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild");
 
         Assert.True(snapshot.Exists);
-        Assert.NotNull(snapshot.Data);
         // CurrentBuild is a REG_SZ; it equals the numeric build the OS facts report.
-        string build = snapshot.Data.Value.GetString() ?? string.Empty;
+        string build = Assert.NotNull(snapshot.Data).GetString() ?? string.Empty;
         Assert.Equal(os.GetFacts().Build.ToString(System.Globalization.CultureInfo.InvariantCulture), build);
     }
 
@@ -111,7 +113,7 @@ public sealed class VmIntegrationTests
         // Machine-scope policy value: exercises the Local GPO write path and gpupdate survival,
         // with no per-user hive (unavailable over a non-console session) and no Appx variance.
         const string PolicyPath = @"SOFTWARE\Policies\OpenTheWindows\IntegrationTest";
-        string journalDir = Path.Combine(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
+        string journalDir = Path.Join(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
         var reader = new WindowsRegistryReader();
         try
         {
@@ -155,7 +157,7 @@ public sealed class VmIntegrationTests
         var loader = new WindowsUserHiveLoader();
         string mountKey = "OTW-IntegrationTest-" + Guid.NewGuid().ToString("N");
         string systemDrive = Environment.GetEnvironmentVariable("SystemDrive") ?? "C:";
-        string hivePath = Path.Combine(systemDrive + @"\", "Users", "Default", "NTUSER.DAT");
+        string hivePath = Path.Join(systemDrive + @"\", "Users", "Default", "NTUSER.DAT");
         Assert.True(File.Exists(hivePath), $"Default profile hive missing at {hivePath}");
 
         using var users =
@@ -192,7 +194,7 @@ public sealed class VmIntegrationTests
         // exercises the enumerator + engine expansion + per-user-hive writer end to end.
         const string UserPath = @"Software\OpenTheWindows\IntegrationTestUser";
         string sid = WindowsIdentity.GetCurrent().User!.Value;
-        string journalDir = Path.Combine(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
+        string journalDir = Path.Join(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
         var reader = new WindowsRegistryReader();
         try
         {
@@ -272,7 +274,7 @@ public sealed class VmIntegrationTests
         // then confirm scan reports it Managed and apply refuses to overwrite it — the product
         // never fights Group Policy (M5 acceptance: managed value reported and not overwritten).
         const string PolicyPath = @"SOFTWARE\Policies\OpenTheWindows\ManagedTest";
-        string journalDir = Path.Combine(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
+        string journalDir = Path.Join(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
         var reader = new WindowsRegistryReader();
         try
         {
@@ -322,9 +324,9 @@ public sealed class VmIntegrationTests
         const string UserPath = @"Software\OpenTheWindows\OfflineUserTest";
         const string Sid = "S-1-5-21-3141592653-2718281828-1618033988-4242";
         string systemDrive = Environment.GetEnvironmentVariable("SystemDrive") ?? "C:";
-        string defaultHive = Path.Combine(systemDrive + @"\", "Users", "Default", "NTUSER.DAT");
-        string profileDir = Path.Combine(systemDrive + @"\", "otw-test", "offline-" + Guid.NewGuid().ToString("N"));
-        string journalDir = Path.Combine(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
+        string defaultHive = Path.Join(systemDrive + @"\", "Users", "Default", "NTUSER.DAT");
+        string profileDir = Path.Join(systemDrive + @"\", "otw-test", "offline-" + Guid.NewGuid().ToString("N"));
+        string journalDir = Path.Join(Path.GetTempPath(), "otw-int-" + Guid.NewGuid().ToString("N"));
         string currentSid = WindowsIdentity.GetCurrent().User!.Value;
         var loader = new WindowsUserHiveLoader();
 
@@ -364,7 +366,7 @@ public sealed class VmIntegrationTests
     private static void RegisterOfflineProfile(string profileListKey, string sid, string profileDir, string defaultHive)
     {
         Directory.CreateDirectory(profileDir);
-        File.Copy(defaultHive, Path.Combine(profileDir, "NTUSER.DAT"), overwrite: true);
+        File.Copy(defaultHive, Path.Join(profileDir, "NTUSER.DAT"), overwrite: true);
         using Microsoft.Win32.RegistryKey list =
             Microsoft.Win32.Registry.LocalMachine.CreateSubKey(profileListKey + @"\" + sid, writable: true);
         list.SetValue("ProfileImagePath", profileDir, Microsoft.Win32.RegistryValueKind.ExpandString);
@@ -416,7 +418,7 @@ public sealed class VmIntegrationTests
     private static int? ReadOfflineValue(WindowsUserHiveLoader loader, string profileDir, string name)
     {
         string mount = "OTW-Verify-" + Guid.NewGuid().ToString("N");
-        loader.Load(mount, Path.Combine(profileDir, "NTUSER.DAT"));
+        loader.Load(mount, Path.Join(profileDir, "NTUSER.DAT"));
         try
         {
             using var users =
@@ -434,7 +436,7 @@ public sealed class VmIntegrationTests
     {
         using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
         {
-            FileName = Path.Combine(Environment.SystemDirectory, "gpupdate.exe"),
+            FileName = Path.Join(Environment.SystemDirectory, "gpupdate.exe"),
             Arguments = "/target:computer /force",
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -443,7 +445,7 @@ public sealed class VmIntegrationTests
     }
 
     private static ApplyEngine RealEngine(string journalDir)
-        => WindowsApplyEngineFactory.Create(journalDir, Path.Combine(journalDir, "audit"));
+        => WindowsApplyEngineFactory.Create(journalDir, Path.Join(journalDir, "audit"));
 
     private static TweakDefinition RegistryEntry(string path, string name, RegistryValueKind valueKind)
     {

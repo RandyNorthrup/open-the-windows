@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.Runtime.Versioning;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
@@ -47,7 +50,7 @@ public sealed class WindowsManagedSettingDetector : IManagedSettingDetector
     /// device's MDM enrollment and domain membership.
     /// </summary>
     public WindowsManagedSettingDetector()
-        : this(Path.Combine(Environment.SystemDirectory, "GroupPolicy"), new Security.PolicyOwnershipLedger(), new WindowsRegistryReader(), Interop.DeviceManagement.Detect)
+        : this(Path.Join(Environment.SystemDirectory, "GroupPolicy"), new Security.PolicyOwnershipLedger(), new WindowsRegistryReader(), Interop.DeviceManagement.Detect)
     {
     }
 
@@ -63,8 +66,8 @@ public sealed class WindowsManagedSettingDetector : IManagedSettingDetector
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupPolicyRoot);
         ArgumentNullException.ThrowIfNull(organization);
-        _machinePolicyPath = Path.Combine(groupPolicyRoot, "Machine", RegistryPolFileName);
-        _userPolicyPath = Path.Combine(groupPolicyRoot, "User", RegistryPolFileName);
+        _machinePolicyPath = Path.Join(groupPolicyRoot, "Machine", RegistryPolFileName);
+        _userPolicyPath = Path.Join(groupPolicyRoot, "User", RegistryPolFileName);
         _ownership = ownership;
         _registry = registry;
         _organisation = new Lazy<ManagedState?>(organization);

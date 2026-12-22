@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <!--
   Isolation stub. The repository-root Directory.Build.props turns on the C#
   analyzer gate (Nullable, TreatWarningsAsErrors, AnalysisLevel latest-all,

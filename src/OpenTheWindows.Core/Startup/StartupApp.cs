@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 namespace OpenTheWindows.Core.Startup;
 
 /// <summary>One app Windows starts at sign-in, as found in a Run key or a Startup folder.</summary>

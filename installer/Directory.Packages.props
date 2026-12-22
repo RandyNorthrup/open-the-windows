@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <!--
   Isolation stub. The repository uses Central Package Management (versions live
   in the root Directory.Packages.props). The WiX installer project pins its one

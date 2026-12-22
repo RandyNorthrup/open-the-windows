@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Globalization;
 using System.Text.Json;
@@ -50,10 +53,8 @@ internal static class ApplyCommand
             return ExitCodes.ElevationRequired;
         }
 
-        var policy = ProfilePolicy.Read(services.CreateRegistryReader());
-        if (!CommandSupport.TrySelectEntries(
-            catalog, facts, parseResult.GetValue(options.Common.Profile), parseResult.GetValue(options.Common.Only),
-            parseResult.GetValue(options.Common.IncludeDraft), policy, services.CreateTrustedKeys(), ExitCodes.InvalidInput, stderr,
+        if (!options.Common.TrySelectEntries(
+            services, parseResult, catalog, facts, stderr,
             out IReadOnlyList<TweakDefinition> entries, out string profileName, out int selectExit, out Profile? selectedProfile))
         {
             return selectExit;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
+
 using System.CommandLine;
 using System.Globalization;
 using System.Text.Json;
@@ -304,19 +307,14 @@ internal static class UpdatesCommand
         }
 
         IUpdateHideService service = services.CreateUpdateHide();
-        UpdateHideOutcome outcome;
-        if (whatIf)
-        {
-            outcome = service.Preview(kb, hide);
-        }
-        else
-        {
-            outcome = hide ? service.Hide(kb) : service.Unhide(kb);
-        }
+        UpdateHideOutcome outcome = whatIf ? service.Preview(kb, hide) : SetHidden(service, kb, hide);
 
         stdout.WriteLine(parseResult.GetValue(jsonOption)
             ? JsonSerializer.Serialize(outcome, CliJsonContext.Default.UpdateHideOutcome)
             : outcome.Message);
         return outcome.Succeeded ? ExitCodes.Success : ExitCodes.Error;
     }
+
+    private static UpdateHideOutcome SetHidden(IUpdateHideService service, string kb, bool hide)
+        => hide ? service.Hide(kb) : service.Unhide(kb);
 }
