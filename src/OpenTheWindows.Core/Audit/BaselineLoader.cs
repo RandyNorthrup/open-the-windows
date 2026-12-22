@@ -30,7 +30,7 @@ public static class BaselineLoader
 
     /// <summary>Ids of the embedded built-in baselines, sorted.</summary>
     public static IReadOnlyList<string> BuiltInIds
-        => Embedded.Ids;
+        => Embedded.ListIds();
 
     /// <summary>Loads and validates every embedded built-in baseline, sorted by id.</summary>
     public static BaselineSetLoadResult LoadBuiltIn()

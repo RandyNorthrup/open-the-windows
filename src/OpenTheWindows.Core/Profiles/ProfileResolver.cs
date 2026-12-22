@@ -39,13 +39,10 @@ public static class ProfileResolver
 
         HashSet<TweakId> selected = [];
 
-        foreach (Category category in Enum.GetValues<Category>())
-        {
-            IEnumerable<TweakDefinition> byLevel = catalog
-                .Select(category, profile.LevelFor(category), profile.IncludeDraft)
-                .Where(entry => IsRiskAllowed(entry.Risk, profile.Options));
-            selected.UnionWith(byLevel.Select(entry => entry.Id));
-        }
+        selected.UnionWith(Enum.GetValues<Category>()
+            .SelectMany(category => catalog.Select(category, profile.LevelFor(category), profile.IncludeDraft))
+            .Where(entry => IsRiskAllowed(entry.Risk, profile.Options))
+            .Select(entry => entry.Id));
 
         selected.UnionWith(profile.Include.Where(
             id => catalog.TryGet(id, out TweakDefinition? entry) && entry.Status != TweakStatus.Deprecated));

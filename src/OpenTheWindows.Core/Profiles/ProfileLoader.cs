@@ -29,7 +29,7 @@ public static class ProfileLoader
 
     /// <summary>Ids of the embedded built-in profiles, sorted.</summary>
     public static IReadOnlyList<string> BuiltInIds
-        => Embedded.Ids;
+        => Embedded.ListIds();
 
     /// <summary>Loads and validates every embedded built-in profile, sorted by file name.</summary>
     public static IReadOnlyList<ProfileLoadResult> LoadBuiltIns()

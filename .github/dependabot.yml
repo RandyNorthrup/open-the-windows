@@ -23,6 +23,18 @@ updates:
     commit-message:
       prefix: "build(deps)"
 
+  # The SDK in global.json. A new patch also moves Microsoft.NET.ILLink.Tasks in the lock
+  # files: run `dotnet restore` on the pull request's branch and commit the result.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+
   # Actions are pinned by commit with a version comment; Dependabot moves both.
   - package-ecosystem: github-actions
     directory: /
@@ -53,16 +65,6 @@ updates:
     commit-message:
       prefix: "build(deps)"
 
-  # semgrep, installed with --require-hashes.
-  - package-ecosystem: pip
-    directory: /build
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 7
-    open-pull-requests-limit: 1
-    groups:
-      python-tools:
-        patterns: ["*"]
-    commit-message:
-      prefix: "build(deps)"
+# semgrep (build/requirements-tools.txt) is not listed: its packages only work in the
+# combination uv resolves, and raising each one separately breaks it. The file says how to
+# update it. Security alerts still cover it.

@@ -114,19 +114,23 @@ function Get-GitleaksPath {
 }
 
 function Get-SemgrepPath {
-    $cmd = Get-Command semgrep -ErrorAction SilentlyContinue
-    if ($cmd) {
-        return $cmd.Source
-    }
+    # Always the version pinned in requirements-tools.txt, never one that happens to be on PATH.
     $exe = if ($IsWindows) { Join-Path $semgrepVenv 'Scripts\semgrep.exe' } else { Join-Path $semgrepVenv 'bin/semgrep' }
-    if (-not (Test-Path $exe)) {
+    $requirements = Join-Path $repoRoot 'build/requirements-tools.txt'
+    $installed = Join-Path $semgrepVenv 'installed-requirements.txt'
+    $current = $false
+    if ((Test-Path $exe) -and (Test-Path $installed)) {
+        $current = (Get-FileHash $installed).Hash -eq (Get-FileHash $requirements).Hash
+    }
+    if (-not $current) {
         Write-Host "Creating semgrep virtual environment at $semgrepVenv" -ForegroundColor DarkGray
         $python = if ($IsWindows) { 'python' } else { 'python3' }
-        & $python -m venv $semgrepVenv
+        & $python -m venv --clear $semgrepVenv
         if ($LASTEXITCODE -ne 0) { throw 'python -m venv failed (Python 3.9+ required for semgrep).' }
         $pip = if ($IsWindows) { Join-Path $semgrepVenv 'Scripts\python.exe' } else { Join-Path $semgrepVenv 'bin/python' }
-        & $pip -m pip install --quiet --disable-pip-version-check -r (Join-Path $repoRoot 'build/requirements-tools.txt')
+        & $pip -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes -r $requirements
         if ($LASTEXITCODE -ne 0) { throw 'pip install of semgrep failed.' }
+        Copy-Item $requirements $installed
     }
     return $exe
 }
@@ -258,9 +262,24 @@ Invoke-Gate 'secrets' {
 
 Invoke-Gate 'sast' {
     $semgrep = Get-SemgrepPath
+
+    # The gate must report code that is vulnerable on purpose, so that it cannot pass
+    # because semgrep found no rules or no files. The file is named itself: semgrep skips
+    # folders called tests.
+    $bad = Join-Path $repoRoot 'tests/fixtures/sast-bad/InsecureDeserialization.cs'
+    $rejection = 0
+    try {
+        & $semgrep scan --config p/csharp --error --quiet --metrics=off $bad *> $null
+        $rejection = $LASTEXITCODE
+    }
+    catch {
+        $rejection = $LASTEXITCODE
+    }
+    if ($rejection -ne 1) { throw "semgrep did not report the vulnerable fixture at $bad (exit $rejection)." }
+
     & $semgrep scan --config p/csharp --config p/secrets --config p/github-actions `
         --error --quiet --metrics=off `
-        --exclude 'artifacts' --exclude 'node_modules' --exclude '.venv-tools' --exclude 'temp' .
+        --exclude 'artifacts' --exclude 'node_modules' --exclude '.venv-tools' --exclude 'temp' --exclude 'sast-bad' .
 }
 
 Invoke-Gate 'duplication' {

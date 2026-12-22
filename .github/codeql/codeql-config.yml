@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
 # SPDX-License-Identifier: MIT
 # Everything this repository ships, builds with and tests with is analyzed; only
-# build output and third-party packages are left out.
+# build output and third-party packages are left out. For C#, which is built first, the
+# workflow removes findings in build output, because paths-ignore does not cover them.
 name: Open the Windows
 paths-ignore:
   - artifacts/**

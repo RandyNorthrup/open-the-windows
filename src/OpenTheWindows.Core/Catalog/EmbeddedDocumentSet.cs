@@ -59,7 +59,7 @@ internal sealed class EmbeddedDocumentSet
             .Order(StringComparer.Ordinal);
 
     /// <summary>Ids (file names without prefix and extension) of the embedded documents, sorted.</summary>
-    public IReadOnlyList<string> Ids
+    public IReadOnlyList<string> ListIds()
         => [.. Names.Select(n => n[_prefix.Length..^JsonExtension.Length]).Order(StringComparer.Ordinal)];
 
     /// <summary>The logical name of the embedded document called <paramref name="id"/>, or null when there is none.</summary>

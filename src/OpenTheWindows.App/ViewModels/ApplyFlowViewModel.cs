@@ -25,6 +25,9 @@ namespace OpenTheWindows.App.ViewModels;
 internal sealed partial class ApplyFlowViewModel : ObservableObject
 {
     private static readonly string[] StepTitles = ["Review", "Apply", "Result"];
+    private static readonly IReadOnlyList<ApplyStep> StepsAtReview = StepsAt(1);
+    private static readonly IReadOnlyList<ApplyStep> StepsAtApply = StepsAt(2);
+    private static readonly IReadOnlyList<ApplyStep> StepsAtDone = StepsAt(3);
 
     private readonly IApplyCoordinator _coordinator;
     private readonly IDialogService _dialog;
@@ -79,16 +82,12 @@ internal sealed partial class ApplyFlowViewModel : ObservableObject
     /// <summary>The dialog's three steps, with the one being shown marked.</summary>
     public IReadOnlyList<ApplyStep> Steps
     {
-        get
+        get => Stage switch
         {
-            int current = Stage switch
-            {
-                ApplyFlowStage.Planning or ApplyFlowStage.Preview => 1,
-                ApplyFlowStage.Applying => 2,
-                _ => 3,
-            };
-            return [.. StepTitles.Select((title, index) => new ApplyStep(index + 1, title, index + 1 == current, index + 1 < current))];
-        }
+            ApplyFlowStage.Planning or ApplyFlowStage.Preview => StepsAtReview,
+            ApplyFlowStage.Applying => StepsAtApply,
+            _ => StepsAtDone,
+        };
     }
 
     /// <summary>The what-if plan rows, those that change something first.</summary>
@@ -269,4 +268,7 @@ internal sealed partial class ApplyFlowViewModel : ObservableObject
 
         return string.Join(" ", parts);
     }
+
+    private static ApplyStep[] StepsAt(int current)
+        => [.. StepTitles.Select((title, index) => new ApplyStep(index + 1, title, index + 1 == current, index + 1 < current))];
 }

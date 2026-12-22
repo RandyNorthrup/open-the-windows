@@ -69,5 +69,27 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        id: analyze
         with:
+          category: /language:${{ matrix.language }}
+          upload: never
+
+      # A built language is analyzed together with the files its compiler generates, and
+      # paths-ignore does not apply to them. They are not in the repository and cannot be
+      # fixed there, so only findings in the repository's own files are uploaded.
+      - name: Leave out compiler-generated files
+        shell: bash
+        env:
+          RESULTS: ${{ steps.analyze.outputs.sarif-output }}
+        run: |
+          for file in "$RESULTS"/*.sarif; do
+            jq '.runs[].results |= map(select((.locations[0].physicalLocation.artifactLocation.uri // "") | startswith("artifacts/") | not))' "$file" > filtered.json
+            echo "$(basename "$file"): $(jq '[.runs[].results[]] | length' "$file") findings, $(jq '[.runs[].results[]] | length' filtered.json) in the repository"
+            mv filtered.json "$file"
+          done
+
+      - name: Upload results to code scanning
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ steps.analyze.outputs.sarif-output }}
           category: /language:${{ matrix.language }}

@@ -175,7 +175,7 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
     public bool HasScan => AllItems.Any(i => i.HasState);
 
     /// <summary>The entries currently selected for apply.</summary>
-    public IReadOnlyList<TweakItemViewModel> SelectedItems => [.. AllItems.Where(i => i.IsSelected)];
+    public IEnumerable<TweakItemViewModel> SelectedItems => AllItems.Where(i => i.IsSelected);
 
     /// <summary>Whether a scan can start (none is running).</summary>
     public bool CanScan => !IsScanning;

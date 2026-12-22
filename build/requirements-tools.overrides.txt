@@ -1,0 +1,4 @@
+# semgrep asks for versions of these two packages that have known vulnerabilities; the
+# fixed ones work for the scan this project runs. Remove a line once semgrep allows it.
+mcp>=1.30.0,<2
+wcmatch>=11.2

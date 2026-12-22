@@ -6,13 +6,13 @@ is the product/user-facing document; everything a developer needs is here.
 
 ## Requirements (to build)
 
-- .NET SDK 10.0.400 (pinned in `global.json`), Node 22 (repo tooling only),
+- .NET SDK 10.0.405 (pinned in `global.json`), Node 22 (repo tooling only),
   PowerShell 7.4+, Git.
 - Optional for the full gate set: Python 3.9+ (semgrep) and gitleaks
   (`winget install Gitleaks.Gitleaks`).
 - Optional for signed builds: the Windows SDK (`signtool.exe`), a .NET 8 or later
   x64 runtime and the Azure CLI (see [Code signing](#code-signing)).
-- Visual Studio 2022 cannot load SDK 10.0.400 solutions; use the CLI, VS Code
+- Visual Studio 2022 cannot load SDK 10.0.405 solutions; use the CLI, VS Code
   or Visual Studio 2026.
 
 ## Build and run
@@ -167,7 +167,7 @@ pwsh build/quality.ps1 -Only test # a single gate
 | coverage | `dotnet reportgenerator … minimumCoverageThresholds:lineCoverage=90 minimumCoverageThresholds:branchCoverage=80` | exit 1 below threshold (bare token syntax; `-settings:` forms are silently ignored) |
 | catalog | built `otw.exe catalog validate` on the embedded catalog | non-zero fails; proven to reject `tests/fixtures/catalog-bad` (exit 4) so it is not decorative |
 | secrets | `gitleaks git … && gitleaks dir …` with `.gitleaks.toml` | `--exit-code 1`; history + working tree; custom rules for VM-inventory passwords and OpenSSH keys |
-| sast | `semgrep scan --config p/csharp --config p/secrets --config p/github-actions --error` | exit 1 on findings |
+| sast | `semgrep scan --config p/csharp --config p/secrets --config p/github-actions --error` | exit 1 on findings; first proves that it reports `tests/fixtures/sast-bad` |
 | duplication | `npx jscpd --config .jscpd.json .` | `threshold: 0`, `exitCode: 1` |
 | markdown | `npx markdownlint-cli2` | default rules, 120-col |
 | powershell | `Invoke-ScriptAnalyzer -Path build -Recurse -Settings PSScriptAnalyzerSettings.psd1` | runner fails on **any** record (not `-EnableExit`, which a wrapper can mask) |
@@ -199,7 +199,7 @@ OpenTheWindows.slnx          solution (slnx)
 Directory.Build.props        compiler + analyzer gates for every project
 Directory.Build.targets      exe-only relaxations, BannedSymbols wiring
 Directory.Packages.props     ALL package versions (central package management)
-global.json                  SDK 10.0.400 + Microsoft.Testing.Platform runner
+global.json                  SDK 10.0.405 + Microsoft.Testing.Platform runner
 BannedSymbols.txt            banned APIs for src/ (RS0030)
 .editorconfig                style + analyzer severities
 src/OpenTheWindows.Core      domain model, engine, catalog, audit, journal

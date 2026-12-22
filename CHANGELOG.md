@@ -35,6 +35,8 @@ All notable changes to this project are documented here. The format follows
 - The release workflow never replaces the files of a published release, and each job has only
   the permissions it needs. Downloaded build tools are verified by hash.
 - Duplicate-code detection covers XAML and project files, too.
+- Built with .NET SDK 10.0.405, and libraries, analyzers and build tools are up to date. The
+  static-analysis gate first proves that it still reports a file that is vulnerable on purpose.
 
 ## [0.4.0] - 2026-12-22
 
