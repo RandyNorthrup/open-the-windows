@@ -43,7 +43,7 @@
     <!-- MVVM source generators for the WPF app. -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- Dependency injection container shared by CLI and App. -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" />
     <!-- JSON Schema (draft 2020-12) validation of catalog files; MIT, AOT-friendly. -->
     <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
