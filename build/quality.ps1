@@ -26,8 +26,8 @@
       duplication  jscpd
       markdown     markdownlint-cli2
       powershell   PSScriptAnalyzer over build/ scripts (fails on any record)
-      mutation     Stryker.NET (opt-in only; NOT part of 'all'). Report-only; currently DEFERRED
-                   because Stryker does not support Microsoft.Testing.Platform yet
+      mutation     Stryker.NET (opt-in only; NOT part of 'all'). Report-only:
+                   a low score never fails; the report is in artifacts/mutation
 
     Every gate has been observed to fail on a deliberately broken input before
     being trusted.
@@ -327,14 +327,8 @@ Invoke-Gate 'powershell' {
 
 # Mutation testing (Stryker.NET) is opt-in: it is slow and report-only
 # (stryker-config.json sets break=0 so a low score never fails the build). It is
-# therefore never part of 'all'.
-#
-# Known upstream block: Stryker.NET does not yet support Microsoft.Testing.Platform
-# test projects (stryker-mutator/stryker-net#3094), and this repo mandates MTP
-# (no VSTest packages). Until Stryker adds MTP support the step cannot run its
-# tests; the gate detects exactly that condition and reports DEFERRED instead of a
-# spurious failure, while any OTHER Stryker error still fails the gate. The tool,
-# config and gate are wired so this activates unchanged once support lands.
+# therefore never part of 'all'. It runs from the test project's folder, because in a
+# folder with a solution Stryker ignores the configured test project.
 if ($runOnly -eq 'mutation') {
     Invoke-Gate 'mutation' {
         & $dotnetExe tool restore
@@ -347,14 +341,13 @@ if ($runOnly -eq 'mutation') {
             $env:DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR = $dotnetDir
         }
 
-        $strykerLog = Join-Path $coverageDir '..' 'stryker.log'
-        $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $strykerLog)
-        & $dotnetExe dotnet-stryker 2>&1 | Tee-Object -FilePath $strykerLog
-        $strykerExit = $LASTEXITCODE
-        if ($strykerExit -ne 0 -and (Select-String -Path $strykerLog -SimpleMatch 'Microsoft.Testing.Platform which is not yet supported' -Quiet)) {
-            Write-Host 'DEFERRED: Stryker.NET does not yet support Microsoft.Testing.Platform test projects (stryker-net#3094).' -ForegroundColor Yellow
-            Write-Host 'Mutation testing is report-only and activates when Stryker adds MTP support.' -ForegroundColor Yellow
-            $global:LASTEXITCODE = 0
+        Push-Location (Join-Path $repoRoot 'tests/OpenTheWindows.Core.Tests')
+        try {
+            & $dotnetExe dotnet-stryker --config-file (Join-Path $repoRoot 'stryker-config.json') `
+                --output (Join-Path $repoRoot 'artifacts/mutation')
+        }
+        finally {
+            Pop-Location
         }
     }
 }

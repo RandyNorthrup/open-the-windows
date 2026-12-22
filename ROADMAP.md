@@ -11,8 +11,9 @@ dates: this is a free project with one maintainer. Ideas are welcome as
   app that has left the Store, or a component missing from Windows 11 25H2. An entry becomes
   Verified after an apply, a check, an undo and a second check on a real PC, or it is removed.
 - **Windows 11 26H2.** Entries were confirmed on 25H2. They need to be confirmed again on 26H2.
-- **Mutation testing.** Set up, but waiting for Stryker.NET to support the test platform this
-  project uses ([stryker-net#3094](https://github.com/stryker-mutator/stryker-net/issues/3094)).
+- **Stronger engine tests.** Mutation testing changes the code on purpose and checks that a test
+  notices. For the engine, reports and policy code, tests notice about 63% of the changes. The goal
+  is 80%.
 
 ## Always
 

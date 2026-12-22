@@ -1,10 +1,7 @@
 {
   "stryker-config": {
-    "solution": "OpenTheWindows.slnx",
     "project": "OpenTheWindows.Core.csproj",
-    "test-projects": [
-      "tests/OpenTheWindows.Core.Tests/OpenTheWindows.Core.Tests.csproj"
-    ],
+    "test-runner": "mtp",
     "mutate": [
       "Engine/**/*.cs",
       "Reports/**/*.cs",

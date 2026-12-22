@@ -175,6 +175,10 @@ pwsh build/quality.ps1 -Only test # a single gate
 Every gate above has been observed to fail on a deliberately broken input before
 being trusted.
 
+Mutation testing is separate, because it takes about two minutes and only reports:
+`pwsh build/quality.ps1 -Only mutation` writes an HTML report to `artifacts/mutation`. It shows
+which deliberate changes to the engine, reports and policy code no test notices.
+
 GitHub runs more checks that need no local setup:
 
 | Workflow | When | What it does |
