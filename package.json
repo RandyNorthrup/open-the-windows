@@ -14,6 +14,6 @@
   },
   "devDependencies": {
     "jscpd": "5.0.15",
-    "markdownlint-cli2": "0.23.2"
+    "markdownlint-cli2": "0.23.3"
   }
 }
