@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+# Everything this repository ships, builds with and tests with is analyzed; only
+# build output and third-party packages are left out.
+name: Open the Windows
+paths-ignore:
+  - artifacts/**
+  - node_modules/**
