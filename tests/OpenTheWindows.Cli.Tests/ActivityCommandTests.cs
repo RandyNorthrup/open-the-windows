@@ -155,7 +155,7 @@ public sealed class ActivityCommandTests
         long earlier = new DateTimeOffset(2026, 11, 1, 8, 0, 0, TimeSpan.Zero).ToFileTime();
         long later = new DateTimeOffset(2026, 11, 6, 8, 0, 0, TimeSpan.Zero).ToFileTime();
         source.Records.Add(new ConsentStoreRecord("webcam", "Microsoft.WindowsCamera_8wekyb3d8bbwe", false, true, earlier, earlier + 1));
-        source.Records.Add(new ConsentStoreRecord("microphone", @"C:#Apps#chat.exe", true, true, later, 0));
+        source.Records.Add(new ConsentStoreRecord("microphone", "C:#Apps#chat.exe", true, true, later, 0));
         source.Records.Add(new ConsentStoreRecord("contacts", "Some.App_x", false, true, later, later + 1));
         CapabilityAccessService access = FakeActivitySources.Access(source, _machine);
 
@@ -163,7 +163,7 @@ public sealed class ActivityCommandTests
         Assert.Equal(ExitCodes.Success, CliTestHost.Invoke(root, stdout, stderr, "access"));
         string[] lines = stdout.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(2, lines.Length);
-        Assert.Contains(@"in use now", lines[0], StringComparison.Ordinal);
+        Assert.Contains("in use now", lines[0], StringComparison.Ordinal);
         Assert.Contains(@"C:\Apps\chat.exe", lines[0], StringComparison.Ordinal);
         Assert.Contains("Microsoft.WindowsCamera_8wekyb3d8bbwe", lines[1], StringComparison.Ordinal);
 

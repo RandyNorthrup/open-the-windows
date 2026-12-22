@@ -261,6 +261,23 @@ dotnet_diagnostic.IDE0161.severity = warning   # file-scoped namespace
 dotnet_diagnostic.IDE0290.severity = suggestion # primary ctor — optional
 dotnet_diagnostic.IDE0305.severity = suggestion # collection-expression fluent — noisy in LINQ chains
 
+# --- Roslynator -----------------------------------------------------------
+# Its rules are only hints by default, which never fail a build. All of them are gates
+# here, except the following, which keep their default level:
+dotnet_analyzer_diagnostic.category-roslynator.severity = warning
+# Documentation on every parameter and exception is busywork, like CS1591.
+dotnet_diagnostic.RCS1140.severity = suggestion
+dotnet_diagnostic.RCS1141.severity = suggestion
+dotnet_diagnostic.RCS1181.severity = suggestion
+# Numbering enum members says nothing here: they are stored by name.
+dotnet_diagnostic.RCS1161.severity = suggestion
+# "x?.Any() != false" hides the null case that "x is null || x.Any()" spells out.
+dotnet_diagnostic.RCS1146.severity = suggestion
+# Matters of taste, where the two forms are equally clear.
+dotnet_diagnostic.RCS1124.severity = suggestion
+dotnet_diagnostic.RCS1217.severity = suggestion
+dotnet_diagnostic.RCS1267.severity = suggestion
+
 # --- Deliberate CA relaxations (each one justified) ----------------------
 # CA1014: CLSCompliant — irrelevant for a Windows-only app with no public API surface.
 dotnet_diagnostic.CA1014.severity = none

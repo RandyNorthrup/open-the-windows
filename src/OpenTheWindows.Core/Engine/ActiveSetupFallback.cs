@@ -28,8 +28,8 @@ public static class ActiveSetupFallback
 
     /// <summary>
     /// Builds the component for <paramref name="profileId"/>. The stub runs
-    /// <paramref name="executablePath"/> as <c>remediate --user-scope --profile
-    /// &lt;id&gt;</c>, which a signing-in user applies to their own hive without
+    /// <paramref name="executablePath"/> as <code>remediate --user-scope --profile
+    /// &lt;id&gt;</code>, which a signing-in user applies to their own hive without
     /// elevation.
     /// </summary>
     /// <param name="profileId">The profile's kebab-case id; validated to <c>[a-z0-9-]</c> only.</param>

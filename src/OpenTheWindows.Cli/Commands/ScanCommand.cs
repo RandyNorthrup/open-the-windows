@@ -12,8 +12,8 @@ using OpenTheWindows.Core.Reports;
 namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
-/// <c>otw scan --profile &lt;name&gt; [--catalog-dir] [--include-draft]
-/// [--json|--csv|--html|--sarif] [--out &lt;file&gt;]</c>: read-only drift scan of
+/// <code>otw scan --profile &lt;name&gt; [--catalog-dir] [--include-draft]
+/// [--json|--csv|--html|--sarif] [--out &lt;file&gt;]</code>: read-only drift scan of
 /// a built-in level profile against the machine. Never changes anything.
 /// Exit codes: 0 compliant, 1 drift, 2 error, 3 unsupported OS.
 /// </summary>

@@ -142,8 +142,6 @@ public sealed class ViewRenderTests
             case HistoryViewModel history:
                 history.SelectedRun = history.Runs[0];
                 break;
-            default:
-                break;
         }
     }
 

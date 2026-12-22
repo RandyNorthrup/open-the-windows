@@ -153,7 +153,7 @@ public sealed class HistoryViewModelTests
         page.SelectedRun = page.Runs[0];
 
         Assert.Empty(page.Entries);
-        Assert.Contains("does not verify", page.DetailStatus!, StringComparison.Ordinal);
+        Assert.Contains("does not verify", page.DetailStatus, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class HistoryViewModelTests
 
         page.SelectedRun = page.Runs[0];
 
-        Assert.Contains("changed nothing", page.DetailStatus!, StringComparison.Ordinal);
+        Assert.Contains("changed nothing", page.DetailStatus, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class HistoryViewModelTests
         await page.RevertEntryCommand.ExecuteAsync(null);
 
         Assert.Equal(run.RunId, _coordinator.LastRevertRunId);
-        Assert.Equal(["a.b.one"], _coordinator.LastRevertOptions!.EntryIds!);
+        Assert.Equal(["a.b.one"], _coordinator.LastRevertOptions!.EntryIds);
         Assert.Contains("Done. The earlier values are back.", _dialog.Messages, StringComparer.Ordinal);
     }
 

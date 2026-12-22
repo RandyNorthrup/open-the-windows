@@ -714,7 +714,7 @@ public sealed class ApplyEngine
             Profile = original.Profile,
             Operator = _services.Elevation.ProcessUserName,
             TargetUser = original.TargetUser,
-            RestorePoint = new JournalRestorePoint(false, false, RestorePointStatus.NotRequested.ToString(), null),
+            RestorePoint = new JournalRestorePoint(false, false, nameof(RestorePointStatus.NotRequested), null),
             Entries = entries,
             Result = RunState.InProgress,
             RevertOf = original.RunId,

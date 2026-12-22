@@ -11,8 +11,8 @@ using OpenTheWindows.Core.Startup;
 namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
-/// <c>otw startup list [--json]</c> and <c>otw startup enable|disable &lt;name&gt; [--location &lt;loc&gt;]
-/// [--what-if] [--json]</c>: the apps Windows starts at sign-in, and the Task Manager / Settings
+/// <c>otw startup list [--json]</c> and <code>otw startup enable|disable &lt;name&gt; [--location &lt;loc&gt;]
+/// [--what-if] [--json]</code>: the apps Windows starts at sign-in, and the Task Manager / Settings
 /// startup switch for one of them. A change is a journaled run (profile <c>startup-apps</c>) that
 /// <c>otw revert</c> undoes; it takes effect at the next sign-in. Exit codes: 0 done, 2 failed,
 /// 3 unsupported OS, 4 no such app (or ambiguous without <c>--location</c>), 5 not elevated.

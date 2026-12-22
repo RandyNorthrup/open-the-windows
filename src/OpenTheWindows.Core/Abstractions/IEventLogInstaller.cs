@@ -4,7 +4,7 @@
 namespace OpenTheWindows.Core.Abstractions;
 
 /// <summary>
-/// Registers and removes the Open the Windows Windows Event Log source, so audit
+/// Registers and removes the Open the Windows Event Log source, so audit
 /// events have somewhere to be written before the first elevated operation runs
 /// (the installer creates the source at install time). Implementations are
 /// idempotent: installing an existing source, or uninstalling an absent one, is a

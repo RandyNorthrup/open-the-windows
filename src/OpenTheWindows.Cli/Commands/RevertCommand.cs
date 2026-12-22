@@ -171,8 +171,8 @@ internal static class RevertCommand
         => new(
             result.RunId.ToString(),
             result.State.ToString(),
-            OpenTheWindows.Core.Model.RestartRequirement.None.ToString(),
-            new ApplyJsonRestore(Core.Abstractions.RestorePointStatus.NotRequested.ToString(), null),
+            nameof(OpenTheWindows.Core.Model.RestartRequirement.None),
+            new ApplyJsonRestore(nameof(Core.Abstractions.RestorePointStatus.NotRequested), null),
             [],
             [.. result.Entries.Select(e => new ApplyJsonEntry(e.Id.Value, e.Result.ToString(), e.Risk.ToString(), e.Requires.ToString(), e.Note))]);
 

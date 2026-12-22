@@ -179,8 +179,6 @@ public sealed class BuiltInCatalogTests
                         Assert.False(DefenderSafety.RefusesDefender(defender),
                             string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{entry.Id.Value} disables a Defender protection."));
                         break;
-                    default:
-                        break;
                 }
             }
         }

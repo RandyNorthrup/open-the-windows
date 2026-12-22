@@ -15,9 +15,9 @@ using OpenTheWindows.Core.Profiles;
 namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
-/// <c>otw remediate --profile &lt;id|file&gt; [--include-draft] [--no-restore-point]
+/// <code>otw remediate --profile &lt;id|file&gt; [--include-draft] [--no-restore-point]
 /// [--allow-advanced] [--allow-breaking] [--restart-explorer] [--what-if] [--json]
-/// [--out &lt;file&gt;]</c>: unattended re-enforcement of a profile — scan, then apply
+/// [--out &lt;file&gt;]</code>: unattended re-enforcement of a profile — scan, then apply
 /// only the drifted entries, with no interactive confirmation. This is the entry
 /// point the drift scheduled task and the Intune remediation script call; it never
 /// break-glasses a managed setting. Writes the stable apply JSON report (to

@@ -37,6 +37,7 @@ All notable changes to this project are documented here. The format follows
 - Duplicate-code detection covers XAML and project files, too.
 - Built with .NET SDK 10.0.405, and libraries, analyzers and build tools are up to date. The
   static-analysis gate first proves that it still reports a file that is vulnerable on purpose.
+- Roslynator's rules fail the build. They were installed but only gave hints before.
 - Mutation testing (`pwsh build/quality.ps1 -Only mutation`) runs, now that Stryker.NET supports
   the test platform.
 

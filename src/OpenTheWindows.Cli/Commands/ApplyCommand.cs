@@ -14,9 +14,9 @@ using OpenTheWindows.Core.Profiles;
 namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
-/// <c>otw apply --profile &lt;name&gt; [--include-draft] [--what-if]
+/// <code>otw apply --profile &lt;name&gt; [--include-draft] [--what-if]
 /// [--no-restore-point] [--break-glass] [--allow-advanced] [--allow-breaking]
-/// [--yes] [--restart-explorer] [--json]</c>: transactionally apply a built-in
+/// [--yes] [--restart-explorer] [--json]</code>: transactionally apply a built-in
 /// level profile, journaling every prior state first and rolling back on any
 /// failure. Exit codes: 0 applied, 3010 reboot required, 2 error, 3 unsupported
 /// OS, 4 invalid input / conflict, 5 elevation required.

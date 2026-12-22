@@ -78,13 +78,13 @@ internal static class SecurityTemplate
         }
 
         var builder = new StringBuilder();
-        builder.Append("[Unicode]\r\n");
-        builder.Append("Unicode=yes\r\n");
-        builder.Append("[Version]\r\n");
-        builder.Append("signature=\"$CHICAGO$\"\r\n");
-        builder.Append("Revision=1\r\n");
-        builder.Append(SectionHeader(section)).Append("\r\n");
-        builder.Append(CultureInfo.InvariantCulture, $"{setting} = {value}\r\n");
+        builder.Append("[Unicode]\r\n")
+            .Append("Unicode=yes\r\n")
+            .Append("[Version]\r\n")
+            .Append("signature=\"$CHICAGO$\"\r\n")
+            .Append("Revision=1\r\n")
+            .Append(SectionHeader(section)).Append("\r\n")
+            .Append(CultureInfo.InvariantCulture, $"{setting} = {value}\r\n");
         return builder.ToString();
     }
 }

@@ -32,7 +32,7 @@ public sealed class AccessAndWatchTests
     {
         var source = new FakeConsentStoreSource();
         source.Records.Add(new ConsentStoreRecord("webcam", "Camera_x", false, false, At.AddDays(-3).ToFileTime(), At.AddDays(-3).ToFileTime() + 1));
-        source.Records.Add(new ConsentStoreRecord("Microphone", @"C:#Tools#rec.exe", true, true, At.AddDays(-1).ToFileTime(), At.AddDays(-1).ToFileTime() + 1));
+        source.Records.Add(new ConsentStoreRecord("Microphone", "C:#Tools#rec.exe", true, true, At.AddDays(-1).ToFileTime(), At.AddDays(-1).ToFileTime() + 1));
         source.Records.Add(new ConsentStoreRecord("location", "Maps_x", false, true, 0, 0));
         source.Records.Add(new ConsentStoreRecord("contacts", "People_x", false, true, At.ToFileTime(), 1));
         var machine = new FakeMachine { User = new InteractiveUser(Sid, "tester", true) };

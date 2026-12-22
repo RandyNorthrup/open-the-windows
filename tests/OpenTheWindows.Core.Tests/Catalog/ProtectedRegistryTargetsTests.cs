@@ -37,7 +37,7 @@ public sealed class ProtectedRegistryTargetsTests
     [Theory]
     [InlineData(@"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\x.exe")]
     [InlineData(@"\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\x.exe\")]
-    [InlineData(@"SOFTWARE/Microsoft/Windows NT/CurrentVersion/Image File Execution Options/x.exe")]
+    [InlineData("SOFTWARE/Microsoft/Windows NT/CurrentVersion/Image File Execution Options/x.exe")]
     public void A_rule_cannot_be_dodged_by_spelling_the_key_another_way(string path)
         => Assert.NotNull(ProtectedRegistryTargets.Refusal(path, "Debugger", Text("x"), restoring: false));
 

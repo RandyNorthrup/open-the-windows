@@ -41,9 +41,9 @@ internal sealed class RunRollback
     public RunState RollBack(JournalRecord record, Guid runId, JournalEntry? failedEntry, JournalAction? inFlight)
     {
         bool clean = true;
-        foreach (JournalEntry entry in Enumerable.Reverse(record.Entries))
+        foreach (JournalEntry entry in record.Entries.Reverse())
         {
-            foreach (JournalAction action in Enumerable.Reverse(entry.Actions).Where(a => NeedsRestore(a, inFlight)))
+            foreach (JournalAction action in entry.Actions.Reverse().Where(a => NeedsRestore(a, inFlight)))
             {
                 clean &= RestoreOne(action, runId, entry.Id);
                 _journal.TryUpdate(record);

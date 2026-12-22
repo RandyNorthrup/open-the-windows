@@ -8,6 +8,7 @@ using static OpenTheWindows.Core.Tests.Catalog.CatalogTestData;
 
 namespace OpenTheWindows.Core.Tests.Catalog;
 
+[Collection(TimingTestsGroup.Name)]
 public sealed class CatalogPerformanceTests
 {
     private const int BaselineCount = 100;

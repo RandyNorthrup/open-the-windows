@@ -203,8 +203,6 @@ public static class CatalogValidator
                     }
 
                     break;
-                default:
-                    break;
             }
         }
     }
