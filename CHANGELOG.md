@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - GUI Dashboard: **Check this PC** runs the 28 read-only health checks and a scan of every
@@ -1352,6 +1354,8 @@ Milestone M0: repository scaffold, quality gates, research.
   and on the lab VM (Windows 11 Pro 25H2 build 26200.9168, elevated).
 - GUI launched elevated and rendered the system check (screenshot captured).
 
-[Unreleased]: https://github.com/RandyNorthrup/open-the-windows/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/open-the-windows/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.4.0
+[0.3.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.3.0
 [0.2.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.2.0
 [0.1.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.1.0

@@ -54,13 +54,13 @@ Windows Server is refused. x64 and ARM64.
 
 ## Install
 
-Current release: **v0.3.0**, on the GitHub **Releases** page. Download the
+Current release: **v0.4.0**, on the GitHub **Releases** page. Download the
 per-machine **MSI** or a self-contained **portable ZIP** (x64 or ARM64); a
 smaller framework-dependent `-fdd` ZIP is also published for machines that
 already have the .NET 10 Desktop Runtime.
 
 ```powershell
-msiexec /i OpenTheWindows-0.3.0-win-x64.msi /qn   # silent, per-machine
+msiexec /i OpenTheWindows-0.4.0-win-x64.msi /qn   # silent, per-machine
 ```
 
 From v0.3.0 on, the programs, their own DLLs and the MSIs are
@@ -94,8 +94,8 @@ to get it back.
 | **History** | Every change, with undo for one setting, one run, or everything |
 | **Settings**, **How it works**, **About** | Restore points and theme; what every badge and level means; the version and an update check you start yourself |
 
-This describes the `main` branch. In v0.3.0 some pages and buttons have other names;
-the wiki [lists them](https://github.com/RandyNorthrup/open-the-windows/wiki/Desktop-App#if-you-use-v030).
+Coming from v0.3.0? Some pages and buttons have new names; the wiki
+[lists them](https://github.com/RandyNorthrup/open-the-windows/wiki/Desktop-App#if-you-use-v030).
 
 ### Screenshots
 

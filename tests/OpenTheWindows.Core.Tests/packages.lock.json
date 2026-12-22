@@ -226,7 +226,7 @@
       "openthewindows.testsupport": {
         "type": "Project",
         "dependencies": {
-          "OpenTheWindows.Core": "[0.3.0, )"
+          "OpenTheWindows.Core": "[0.4.0, )"
         }
       },
       "JsonSchema.Net": {
