@@ -131,6 +131,23 @@ Layering: `OpenTheWindows.Core` (pure .NET, all logic) → `OpenTheWindows.Windo
 9. **Docs stay honest.** README commands must have been run; `CHANGELOG.md` gets
    an entry for every meaningful change.
 
+## Proposing a change
+
+1. For anything larger than a fix, open an issue first, so that nobody writes code the
+   project cannot take. [ROADMAP.md](ROADMAP.md) lists what is wanted and what is refused.
+2. Fork, make one logical change per pull request, and fill in the checklist.
+3. Every check must pass, and the maintainer reviews every pull request. The review looks
+   at safety first (what can this do to a PC, and how is it undone), then correctness,
+   tests, and clarity.
+
+Contributions are accepted under the [MIT license](LICENSE) of the project. Sign off your
+commits (`git commit -s`) to certify that you may contribute the code, as described in the
+[Developer Certificate of Origin](https://developercertificate.org/). Everyone taking part
+follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+New source files start with the two license lines every other file has. For C# files the build
+checks this (IDE0073), and `dotnet format` adds them.
+
 ## Quality gates
 
 One command runs everything and fails on any blocking issue:
@@ -157,6 +174,18 @@ pwsh build/quality.ps1 -Only test # a single gate
 
 Every gate above has been observed to fail on a deliberately broken input before
 being trusted.
+
+GitHub runs more checks that need no local setup:
+
+| Workflow | When | What it does |
+| --- | --- | --- |
+| CI | every push and pull request | the gates above, plus actionlint, a published build and a CLI smoke test; on pull requests also a review of new dependencies |
+| CodeQL | every push and pull request, weekly | security and quality queries over the C# code and the workflows |
+| OpenSSF Scorecard | every push to `main`, weekly | rates the supply-chain practices of the repository |
+| Release | `v*` tags | builds, signs, attests and publishes |
+
+Findings are listed in the repository's Security tab. Fix them like any other finding: a
+dismissal needs the maintainer's approval, like a suppression.
 
 ## Environment variables
 

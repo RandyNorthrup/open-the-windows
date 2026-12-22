@@ -18,12 +18,15 @@ Please **do not** open a public issue for security reports.
 - e-mail the maintainer at the address on the GitHub profile with the
   subject line `[open-the-windows] security report`.
 
+The private report is the better choice: it is encrypted in transit, and only the
+maintainer can read it.
+
 Include: affected version or commit, Windows edition/build, exact steps or a
 profile/CLI invocation that reproduces the problem, and the observed vs.
 expected system state. Journals from `%ProgramData%\OpenTheWindows\journal`
 are useful; redact anything you consider sensitive.
 
-You will get an acknowledgement within 72 hours and a status update at least
+You will get an acknowledgment within 72 hours and a status update at least
 every 7 days until the report is resolved. We follow coordinated disclosure:
 we ask for up to 90 days to ship a fix before public disclosure, and we credit
 reporters in the release notes unless they prefer otherwise.
@@ -43,6 +46,24 @@ reporters in the release notes unless they prefer otherwise.
   bypass profile signature verification.
 - Supply-chain issues: dependency vulnerabilities flagged by `NuGetAudit`,
   build non-reproducibility, tampered release assets.
+
+## Threat model
+
+The app holds administrator rights, so the question is who could misuse them.
+
+| Threat | What stops it |
+| --- | --- |
+| A profile, baseline or catalog file from someone else asks for something harmful | Files are data. They are checked against a strict schema (unknown fields are errors) and can only name a closed set of typed actions. Rules in code, not in the file, refuse protected services, tasks and registry locations. A policy can require profiles to be signed by a trusted key. Damaged files are fuzz-tested on every build. |
+| A standard user plants or edits a journal, so that an undo writes values of their choice as administrator | Journals are sealed with an HMAC under a key only administrators and SYSTEM can read. The seal and the file's owner are checked before an undo, and the values must pass the same code rules. |
+| A standard user replaces a file or folder the elevated app uses | `%ProgramData%\OpenTheWindows` is owned and writable by administrators only, and links planted there are removed. A scheduled task is refused if `otw.exe` sits where a standard user can change it. |
+| A command is injected through a setting | One component starts processes. It takes a fixed list of Windows tools from `System32`, passes arguments as a list, and never uses a shell. |
+| Per-user settings land in the wrong account | The signed-in user's registry hive is addressed by SID; the API for "current user" is banned in the build. |
+| A crash or power cut leaves the PC half-changed | The state from before is written to disk before the first change; the next run settles an interrupted one. |
+| A tampered download or build | Signed programs and installers, SHA-256 sums, an SBOM and build provenance; actions, packages and tools pinned by hash; releases and their tags cannot be changed. |
+| A malicious or vulnerable dependency | Lock files, `NuGetAudit`, Dependabot alerts, and a seven-day wait before routine updates. |
+
+**Not covered:** someone who already is an administrator on the PC, malware that runs as SYSTEM,
+and flaws in Windows itself. An administrator can do everything this app does without it.
 
 ## What the project does to stay safe
 
@@ -76,5 +97,7 @@ reporters in the release notes unless they prefer otherwise.
   only sign with the one certificate profile.
 
 - Continuous checks: analyzers at maximum severity, `NuGetAudit` (all,
-  low), `gitleaks` on history and working tree, `semgrep`, `jscpd`, and the
-  full test suite on every push.
+  low), `gitleaks` on history and working tree, `semgrep`, `jscpd`, CodeQL
+  (security and quality queries) and the full test suite on every push, plus a
+  weekly CodeQL and [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/RandyNorthrup/open-the-windows)
+  run. GitHub secret scanning blocks a push that contains a credential.

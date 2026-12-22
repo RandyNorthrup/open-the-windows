@@ -6,10 +6,16 @@
 **Take back control of Windows 11.** Every change is journaled, verified and reversible.
 
 [![Latest release](https://img.shields.io/github/v/release/RandyNorthrup/open-the-windows?style=flat-square&color=1E88E5)](https://github.com/RandyNorthrup/open-the-windows/releases)
+[![Downloads](https://img.shields.io/github/downloads/RandyNorthrup/open-the-windows/total?style=flat-square&label=downloads&color=2EA043)](https://github.com/RandyNorthrup/open-the-windows/releases)
+[![GitHub stars](https://img.shields.io/github/stars/RandyNorthrup/open-the-windows?style=flat-square&label=stars&color=E3B341)](https://github.com/RandyNorthrup/open-the-windows/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/RandyNorthrup/open-the-windows/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/RandyNorthrup/open-the-windows/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/RandyNorthrup/open-the-windows/codeql.yml?branch=main&style=flat-square&label=CodeQL)](https://github.com/RandyNorthrup/open-the-windows/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/RandyNorthrup/open-the-windows?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/RandyNorthrup/open-the-windows)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0C3A78?style=flat-square)](LICENSE)
 [![Windows 11](https://img.shields.io/badge/Windows-11-1E88E5?style=flat-square)](#requirements)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
 [![Documentation](https://img.shields.io/badge/docs-wiki-4FC3F7?style=flat-square)](https://github.com/RandyNorthrup/open-the-windows/wiki)
+[![Sponsor on GitHub](https://img.shields.io/badge/sponsor-GitHub-DB61A2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RandyNorthrup)
 
 ![The Privacy page: a scan shows which settings this PC already has, with the selected setting explained on the right](assets/screenshots/privacy.png)
 
@@ -206,13 +212,15 @@ and [enterprise deployment](https://github.com/RandyNorthrup/open-the-windows/wi
 ## Contributing
 
 Build from source, the quality gates, project layout and coding standards are in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Also useful: [getting help](SUPPORT.md), the
+[roadmap](ROADMAP.md), [how decisions are made](GOVERNANCE.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 
 See [SECURITY.md](SECURITY.md) for reporting and the security model (closed
-action set, journal-first apply, no telemetry, no network unless you opt into
-the update check).
+action set, journal-first apply, threat model), and [PRIVACY.md](PRIVACY.md) for what
+the app stores and the few network requests it makes, all at your request.
 
 ## License
 
@@ -221,5 +229,6 @@ MIT — see [LICENSE](LICENSE). Free for everyone; no paid tier.
 ## Support this project
 
 If this project saves you time, you can
+[sponsor it on GitHub](https://github.com/sponsors/RandyNorthrup) or
 [buy me a coffee](https://www.paypal.com/donate/?hosted_button_id=Q9VC7B42R7K82)
 via PayPal. Thank you!
