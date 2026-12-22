@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     Launches the built WPF app, waits for its main window, captures a screenshot of it, closes it.

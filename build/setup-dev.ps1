@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     One-time developer setup: git hooks path, tool restore, node tooling.

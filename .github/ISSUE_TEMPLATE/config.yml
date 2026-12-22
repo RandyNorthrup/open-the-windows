@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+blank_issues_enabled: true
+contact_links:
+  - name: Wiki
+    url: https://github.com/RandyNorthrup/open-the-windows/wiki
+    about: How to use every page, setting and command, with troubleshooting.
+  - name: Report a security problem
+    url: https://github.com/RandyNorthrup/open-the-windows/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.

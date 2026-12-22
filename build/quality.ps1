@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     Runs every quality gate for Open the Windows and fails on any blocking issue.

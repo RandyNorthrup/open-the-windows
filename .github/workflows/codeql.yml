@@ -35,9 +35,12 @@ jobs:
         include:
           - language: actions
             os: ubuntu-24.04
-          # The app is WPF: its reference assemblies resolve on Windows.
+            build-mode: none
+          # The app is WPF, so it builds on Windows only. A real build shows CodeQL the
+          # code the source generators write; without it, observable fields look unused.
           - language: csharp
             os: windows-latest
+            build-mode: manual
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,9 +57,15 @@ jobs:
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
-          build-mode: none
+          build-mode: ${{ matrix.build-mode }}
           queries: security-and-quality
           config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Build
+        if: matrix.build-mode == 'manual'
+        run: |
+          dotnet restore OpenTheWindows.slnx --locked-mode
+          dotnet build OpenTheWindows.slnx -c Release --no-restore --no-incremental
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

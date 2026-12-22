@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     Publishes release binaries for Open the Windows: the CLI (otw.exe) and the WPF app.

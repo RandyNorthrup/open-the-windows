@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
     Strict PSScriptAnalyzer settings for the PowerShell scripts in this repo
     (build/, tools/, installer helpers). Run as a gate with:

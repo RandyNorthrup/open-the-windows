@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+#
 # Release pipeline for Open the Windows.
 #
 # Trigger: pushing a tag v* (e.g. v1.2.3). A manual workflow_dispatch (to retry a
@@ -27,10 +30,12 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write # create the GitHub Release
-  id-token: write # azure/login (code signing) and actions/attest-build-provenance
-  attestations: write # actions/attest-build-provenance
+permissions: {}
+
+# One release at a time; never cancel one halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: true
@@ -46,11 +51,16 @@ jobs:
     # Azure trusts GitHub's OIDC token only from this environment, which only v*
     # tags can use.
     environment: release
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # azure/login (code signing) and actions/attest-build-provenance
+      attestations: write # actions/attest-build-provenance
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up .NET (from global.json)
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -134,13 +144,28 @@ jobs:
         shell: pwsh
         run: pwsh build/package.ps1 -Version $env:VERSION -Sign
 
+      - name: Check the sums the way a user would
+        shell: bash
+        working-directory: artifacts/publish
+        run: sha256sum --check --strict SHA256SUMS.txt
+
       - name: Attest build provenance
+        id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             artifacts/publish/*.msi
             artifacts/publish/*.zip
             artifacts/publish/sbom.cdx.json
+            artifacts/publish/SHA256SUMS.txt
+
+      # The same attestation as a file, so a download can be verified offline.
+      - name: Keep the provenance bundle with the release
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        shell: pwsh
+        run: Copy-Item -Path $env:BUNDLE -Destination "artifacts/publish/OpenTheWindows-$env:VERSION.intoto.jsonl"
 
       - name: Extract release notes from CHANGELOG
         env:
@@ -173,12 +198,7 @@ jobs:
           $version = $env:VERSION
           $tag = "v$version"
           $assets = Get-ChildItem artifacts/publish -File |
-            Where-Object { $_.Extension -in '.msi', '.zip', '.txt', '.json' } |
+            Where-Object { $_.Extension -in '.msi', '.zip', '.txt', '.json', '.jsonl' } |
             ForEach-Object { $_.FullName }
-          $existing = gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag @assets --clobber
-          }
-          else {
-            gh release create $tag @assets --title "Open the Windows $version" --notes-file release-notes.md
-          }
+          # Published releases are immutable: a changed build needs a new version.
+          gh release create $tag @assets --verify-tag --title "Open the Windows $version" --notes-file release-notes.md

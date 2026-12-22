@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+name: Feature or setting request
+description: Suggest a new setting, or an improvement to the app, the CLI or the docs.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some things are refused on purpose, such as disabling Defender or UAC, breaking Windows Update for good, or blocking Microsoft's servers. [ROADMAP.md](https://github.com/RandyNorthrup/open-the-windows/blob/main/ROADMAP.md) lists them.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, not only the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source, for a new setting
+      description: A link that documents the setting, preferably from Microsoft, and how to put it back. A setting without a source and a way back cannot be added.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     Writes the settings reference pages of the wiki from the catalog.

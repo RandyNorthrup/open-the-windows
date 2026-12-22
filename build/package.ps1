@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+
 <#
 .SYNOPSIS
     Builds every release artifact for Open the Windows: portable ZIPs, MSIs, a
@@ -207,7 +210,8 @@ Write-Host '==> SHA256SUMS' -ForegroundColor Cyan
 $sums = Get-ChildItem $publishRoot -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
 }
-Set-Content -Path (Join-Path $publishRoot 'SHA256SUMS.txt') -Value $sums -Encoding ascii
+# Line feeds only: sha256sum --check reads a carriage return as part of the file name.
+[System.IO.File]::WriteAllText((Join-Path $publishRoot 'SHA256SUMS.txt'), ($sums -join "`n") + "`n")
 $sums | ForEach-Object { Write-Host $_ }
 
 if (-not $SkipMsi -and $Runtime -contains 'win-x64' -and $builtMsis.Count -eq 0) {

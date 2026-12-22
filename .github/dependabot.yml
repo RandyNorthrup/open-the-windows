@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+#
+# Weekly version updates, grouped so that each ecosystem opens at most one pull request
+# for its minor and patch updates. A release must be 7 days old before it is proposed, so
+# a compromised version that is pulled within days never reaches a pull request. Security
+# updates are switched on in the repository settings and do not wait for either.
+#
+# A NuGet update also changes the packages.lock.json files; CI restores in locked mode.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      nuget-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "build(deps)"
+
+  # Actions are pinned by commit with a version comment; Dependabot moves both.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(deps)"
+
+  # Repository tooling only (jscpd, markdownlint); nothing from npm ships.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    groups:
+      npm-tools:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build(deps)"
+
+  # semgrep, installed with --require-hashes.
+  - package-ecosystem: pip
+    directory: /build
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    groups:
+      python-tools:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build(deps)"

@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+name: Bug report
+description: Something does not work the way the app, the README or the wiki says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Reports and journals can hold your user name, PC name and installed apps: remove what you do not want to publish. For a security problem, use [private reporting](https://github.com/RandyNorthrup/open-the-windows/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Copy error messages word for word.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Open the Windows version
+      description: Shown on the About page, or by `otw --version`.
+      placeholder: "0.4.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and edition
+      description: Shown by Settings > System > About, or by `otw doctor`.
+      placeholder: "Windows 11 Pro 25H2 (build 26200), x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happens
+      options:
+        - Checking or scanning the PC
+        - Applying settings
+        - Undoing changes
+        - Windows Update controls
+        - Startup apps or App access
+        - The command line (otw)
+        - Installing or updating Open the Windows
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: setting
+    attributes:
+      label: Setting, if it is about one
+      description: The id under Technical details, or from `otw catalog list`.
+      placeholder: "privacy.recall.block-enablement"
+  - type: dropdown
+    id: managed
+    attributes:
+      label: Is the PC managed by work or school?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The result shown by the app, or the output of the command.
+      render: text

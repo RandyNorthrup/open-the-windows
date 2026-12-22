@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # Open the Windows pre-commit hook. Enable once per clone:
 #     pwsh build/setup-dev.ps1        (sets core.hooksPath=.githooks)
 # 1) If code/catalog changed, CHANGELOG.md must be part of the commit.
