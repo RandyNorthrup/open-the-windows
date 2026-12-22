@@ -3,7 +3,7 @@ using OpenTheWindows.Core.Engine;
 namespace OpenTheWindows.Core.Reports;
 
 /// <summary>
-/// Serialises a <see cref="ScanReport"/> to a stream in one export format.
+/// Serializes a <see cref="ScanReport"/> to a stream in one export format.
 /// Implementations never close the destination stream (the caller owns it).
 /// </summary>
 public interface IReportWriter

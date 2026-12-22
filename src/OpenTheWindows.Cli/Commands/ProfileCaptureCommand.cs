@@ -11,7 +11,7 @@ namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
 /// <c>otw profile capture --out &lt;file&gt; [--id &lt;id&gt;] [--name &lt;name&gt;] [--include-draft]</c>:
-/// scans this machine (read-only, no elevation) and writes a profile naming every catalogue
+/// scans this machine (read-only, no elevation) and writes a profile naming every catalog
 /// setting already in place, so the same configuration can be applied to other PCs. The
 /// written file is re-loaded and schema-validated before the command reports success.
 /// Exit codes: 0 written, 2 error, 3 unsupported OS, 4 invalid input.
@@ -25,7 +25,7 @@ internal static class ProfileCaptureCommand
         var id = new Option<string?>("--id") { Description = "The profile id (lower-case letters, digits and hyphens; default captured-<date>)." };
         var name = new Option<string?>("--name") { Description = "The profile's display name (default: Captured from <computer>)." };
         var includeDraft = new Option<bool>("--include-draft") { Description = "Also consider Draft entries (Verified only by default)." };
-        var command = new Command("capture", "Write a profile of the catalogue settings this machine already has, to apply them elsewhere.");
+        var command = new Command("capture", "Write a profile of the catalog settings this machine already has, to apply them elsewhere.");
         command.Options.Add(output);
         command.Options.Add(id);
         command.Options.Add(name);
@@ -51,7 +51,7 @@ internal static class ProfileCaptureCommand
         }
 
         TweakCatalog catalog = services.LoadCatalog(null).Catalog
-            ?? throw new InvalidOperationException("The built-in catalogue failed validation.");
+            ?? throw new InvalidOperationException("The built-in catalog failed validation.");
         bool includeDraft = parseResult.GetValue(options.IncludeDraft);
         IReadOnlyList<TweakDefinition> candidates = ProfileCapture.Candidates(catalog, facts, includeDraft);
 
@@ -75,7 +75,7 @@ internal static class ProfileCaptureCommand
 
         File.WriteAllText(path, json);
         stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"Wrote profile '{id}' to {path}: {profile.Include.Count} setting(s) of {candidates.Count} scanned were already in place."));
+            $"Wrote profile '{id}' to {path}: {Quantity.Of(profile.Include.Count, "setting")} of {candidates.Count} scanned were already in place."));
         return ExitCodes.Success;
     }
 

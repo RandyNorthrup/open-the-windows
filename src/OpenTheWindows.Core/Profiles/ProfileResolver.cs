@@ -5,7 +5,7 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Profiles;
 
 /// <summary>
-/// Turns a <see cref="Profile"/> into the concrete, ordered set of catalogue
+/// Turns a <see cref="Profile"/> into the concrete, ordered set of catalog
 /// entries it selects for a machine. Deterministic and side-effect free.
 /// </summary>
 /// <remarks>
@@ -21,9 +21,9 @@ namespace OpenTheWindows.Core.Profiles;
 /// the machine.</item>
 /// <item>Drop mutually-conflicting entries so the result is always applicable: within
 /// a conflict group the survivor is an explicitly included entry, else the higher level
-/// (the more aggressive choice the dial reached), else the earlier in catalogue order.</item>
+/// (the more aggressive choice the dial reached), else the earlier in catalog order.</item>
 /// </list>
-/// The result is returned in catalogue load order.
+/// The result is returned in catalog load order.
 /// </remarks>
 public static class ProfileResolver
 {
@@ -77,7 +77,7 @@ public static class ProfileResolver
     /// <summary>
     /// Removes mutually-conflicting entries in place until none remain, so a profile always
     /// yields an applicable plan (the engine would otherwise reject the run). <paramref name="entries"/>
-    /// is in catalogue order; the survivor of each conflict is decided by <see cref="LoserIndex"/>.
+    /// is in catalog order; the survivor of each conflict is decided by <see cref="LoserIndex"/>.
     /// </summary>
     internal static void ResolveConflicts(List<TweakDefinition> entries, HashSet<TweakId> included)
     {
@@ -113,7 +113,7 @@ public static class ProfileResolver
     /// <summary>
     /// Which of two conflicting entries loses: an explicitly included entry always wins over a
     /// level-selected one; otherwise the lower level loses to the higher (more aggressive) one;
-    /// otherwise the later in catalogue order (<paramref name="j"/>) loses. Since <paramref name="i"/>
+    /// otherwise the later in catalog order (<paramref name="j"/>) loses. Since <paramref name="i"/>
     /// precedes <paramref name="j"/>, keeping <paramref name="i"/> keeps the earlier entry.
     /// </summary>
     private static int LoserIndex(TweakDefinition a, TweakDefinition b, int i, int j, HashSet<TweakId> included)

@@ -5,7 +5,7 @@
       "id": "performance.visual.transparency-off",
       "title": "Turn off transparency effects",
       "description": "Disables Acrylic/Mica window transparency for the interactive user.",
-      "rationale": "Compositing the blurred backdrops costs GPU time; turning it off is a small but real win on integrated graphics, virtual machines and remote sessions. Default is on; the flat surfaces still respect the accent colour.",
+      "rationale": "Compositing the blurred backdrops costs GPU time; turning it off is a small but real win on integrated graphics, virtual machines and remote sessions. Default is on; the flat surfaces still respect the accent color.",
       "category": "Performance",
       "level": "Balanced",
       "risk": "Safe",
@@ -34,7 +34,7 @@
       "conflictsWith": [],
       "managedBy": null,
       "sideEffects": [
-        "Acrylic and Mica transparency in the Start menu, taskbar and window backdrops is replaced by solid colour."
+        "Acrylic and Mica transparency in the Start menu, taskbar and window backdrops is replaced by solid color."
       ],
       "sources": [
         "https://github.com/ChrisTitusTech/winutil"
@@ -54,7 +54,7 @@
     {
       "id": "performance.visual.animations-off",
       "title": "Turn off window and taskbar animations",
-      "description": "Disables minimise/maximise window animations and taskbar animations for the interactive user.",
+      "description": "Disables minimize/maximize window animations and taskbar animations for the interactive user.",
       "rationale": "The animation timelines add latency to every window and taskbar interaction; removing them makes the shell feel instant and saves a little GPU work, most noticeable on low-end hardware, VMs and RDP. Defaults are on.",
       "category": "Performance",
       "level": "Balanced",
@@ -162,7 +162,7 @@
     {
       "id": "performance.visual.aero-shake-off",
       "title": "Turn off Aero Shake (title-bar window shake)",
-      "description": "Disables the gesture that minimises other windows when you shake a title bar, for the interactive user.",
+      "description": "Disables the gesture that minimizes other windows when you shake a title bar, for the interactive user.",
       "rationale": "Removes an easily triggered accidental gesture. Windows 11 already hides the feature behind a Settings toggle; this makes the off state explicit. No performance cost either way.",
       "category": "Performance",
       "level": "Basic",
@@ -211,7 +211,7 @@
       "id": "performance.visual.snap-assist-off",
       "title": "Turn off Snap Assist suggestions and flyouts",
       "description": "Disables the Snap Assist window suggestions, the snap-layouts flyout and the top-of-screen snap bar, while leaving keyboard/drag snapping working.",
-      "rationale": "Removes the pop-ups that appear when you snap or hover the maximise button. Windows still snaps via drag and Win+arrow. This is a preference/annoyance change; the perceived benefit is real on lower-end hardware.",
+      "rationale": "Removes the pop-ups that appear when you snap or hover the maximize button. Windows still snaps via drag and Win+arrow. This is a preference/annoyance change; the perceived benefit is real on lower-end hardware.",
       "category": "Performance",
       "level": "Basic",
       "risk": "Safe",
@@ -260,7 +260,7 @@
       "conflictsWith": [],
       "managedBy": null,
       "sideEffects": [
-        "The 'snap another window' suggestion grid, the maximise-button layout flyout and the drag-to-top snap bar no longer appear."
+        "The 'snap another window' suggestion grid, the maximize-button layout flyout and the drag-to-top snap bar no longer appear."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat"
@@ -679,7 +679,7 @@
       "id": "performance.power.usb-selective-suspend-off",
       "title": "Disable USB selective suspend on AC",
       "description": "Sets the USB selective suspend power setting to disabled while plugged in, and leaves it enabled on battery.",
-      "rationale": "USB selective suspend can cause flaky USB audio interfaces, mice and hubs to drop out or fail to wake. Disabling it on AC fixes those issues at the cost of slightly higher idle power; battery keeps the power-saving behaviour.",
+      "rationale": "USB selective suspend can cause flaky USB audio interfaces, mice and hubs to drop out or fail to wake. Disabling it on AC fixes those issues at the cost of slightly higher idle power; battery keeps the power-saving behavior.",
       "category": "Performance",
       "level": "Strict",
       "risk": "Caution",
@@ -705,7 +705,7 @@
       "conflictsWith": [],
       "managedBy": null,
       "sideEffects": [
-        "Idle power draw rises slightly while plugged in; battery behaviour is unchanged (selective suspend stays on)."
+        "Idle power draw rises slightly while plugged in; battery behavior is unchanged (selective suspend stays on)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"
@@ -720,7 +720,7 @@
       "id": "performance.power.pcie-lspm-off",
       "title": "Disable PCI Express link-state power management on AC",
       "description": "Sets PCI Express Link State Power Management to Off while plugged in, keeping maximum power savings on battery.",
-      "rationale": "ASPM can introduce stutter on some NVMe drives and GPUs. Turning it off on AC can smooth that out at the cost of higher idle power; battery keeps maximum power savings so laptops are not penalised.",
+      "rationale": "ASPM can introduce stutter on some NVMe drives and GPUs. Turning it off on AC can smooth that out at the cost of higher idle power; battery keeps maximum power savings so laptops are not penalized.",
       "category": "Performance",
       "level": "Strict",
       "risk": "Caution",

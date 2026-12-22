@@ -195,8 +195,8 @@ internal static class UpdatesCommand
         if (status.EndOfServiceDate is { } eos && status.DaysUntilEndOfService is { } days)
         {
             string when = days < 0
-                ? string.Create(CultureInfo.InvariantCulture, $"ended {-days} day(s) ago")
-                : string.Create(CultureInfo.InvariantCulture, $"in {days} day(s)");
+                ? string.Create(CultureInfo.InvariantCulture, $"ended {Quantity.Of(-days, "day")} ago")
+                : string.Create(CultureInfo.InvariantCulture, $"in {Quantity.Of(days, "day")}");
             string marker = status.CurrentVersionWithinWarning ? "  <-- WARNING" : string.Empty;
             stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"End of servicing: {eos:yyyy-MM-dd} ({when}){marker}"));
         }
@@ -213,7 +213,7 @@ internal static class UpdatesCommand
         {
             string marker = status.TargetWithinWarning ? "  <-- WARNING" : string.Empty;
             string targetWhen = status.TargetDaysUntilEndOfService is { } targetDays
-                ? string.Create(CultureInfo.InvariantCulture, $", end of servicing in {targetDays} day(s)")
+                ? string.Create(CultureInfo.InvariantCulture, $", end of servicing in {Quantity.Of(targetDays, "day")}")
                 : string.Empty;
             stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Pinned to release {target}{targetWhen}{marker}"));
         }

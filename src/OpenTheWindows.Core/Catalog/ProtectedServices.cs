@@ -1,11 +1,11 @@
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Services the catalogue may never reconfigure. Changing their start type
+/// Services the catalog may never reconfigure. Changing their start type
 /// either breaks servicing/security (Windows Update, Defender, Security Center,
 /// licensing, event logging) or is undone by Windows itself (WaaSMedicSvc).
 /// Temporary stops inside the supervised update hold/repair flow are engine
-/// behaviour, not catalogue actions, and are therefore not affected by this list.
+/// behavior, not catalog actions, and are therefore not affected by this list.
 /// </summary>
 public static class ProtectedServices
 {
@@ -27,7 +27,7 @@ public static class ProtectedServices
         "TimeBrokerSvc", "Themes", "ShellHWDetection", "cbdhsvc",
     };
 
-    /// <summary>Returns <see langword="true"/> when the service must never be reconfigured by the catalogue.</summary>
+    /// <summary>Returns <see langword="true"/> when the service must never be reconfigured by the catalog.</summary>
     public static bool IsProtected(string serviceName)
         => !string.IsNullOrWhiteSpace(serviceName) && Names.Contains(serviceName);
 }

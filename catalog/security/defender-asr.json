@@ -4,7 +4,7 @@
     {
       "id": "security.defender.real-time-protection",
       "title": "Ensure Microsoft Defender real-time protection is on",
-      "description": "Pins Microsoft Defender Antivirus real-time protection, behaviour monitoring, on-access (IOAV) scanning and script scanning to the enabled state.",
+      "description": "Pins Microsoft Defender Antivirus real-time protection, behavior monitoring, on-access (IOAV) scanning and script scanning to the enabled state.",
       "rationale": "Real-time protection is the core of Defender. Setting the Disable* preferences to 0 keeps protection on even if another tool tried to turn it off. Never disabled here; the engine refuses a value that would turn protection off.",
       "category": "Security",
       "level": "Basic",

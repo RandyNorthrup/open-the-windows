@@ -8,7 +8,7 @@ namespace OpenTheWindows.Windows.Interop;
 /// <summary>
 /// Reads the direct members of a local group (for example BUILTIN\Administrators)
 /// through <c>NetLocalGroupGetMembers</c>, so a file or ACE held by an individual
-/// administrator account can be recognised as administrator-controlled.
+/// administrator account can be recognized as administrator-controlled.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class LocalGroups

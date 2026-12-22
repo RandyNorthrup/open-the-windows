@@ -5,7 +5,7 @@ namespace OpenTheWindows.Core.Audit;
 
 /// <summary>
 /// Structural rules for a baseline that the JSON Schema cannot express: every
-/// referenced tweak id must exist in the catalogue, every referenced health-check
+/// referenced tweak id must exist in the catalog, every referenced health-check
 /// id must be a known probe id, every rule needs at least one https source, and
 /// rule ids are unique within the baseline. CIS rules carry only a section id and
 /// a paraphrased title — the model has no field for verbatim benchmark text, so
@@ -23,7 +23,7 @@ public static class BaselineValidator
     /// </summary>
     /// <param name="baseline">The parsed baseline.</param>
     /// <param name="source">Source name (logical resource name or file path) for the findings.</param>
-    /// <param name="catalog">The loaded catalogue, used to resolve tweak ids.</param>
+    /// <param name="catalog">The loaded catalog, used to resolve tweak ids.</param>
     /// <param name="knownHealthCheckIds">The ids a health probe can emit (<see cref="Abstractions.HealthCheckIds.All"/>).</param>
     public static IReadOnlyList<CatalogIssue> Validate(
         Baseline baseline,
@@ -94,7 +94,7 @@ public static class BaselineValidator
         {
             if (!catalog.TryGet(tweakId, out _))
             {
-                issues.Add(Error(source, rule.RuleId, "unknown-tweak", $"tweakIds references unknown catalogue id '{tweakId}'."));
+                issues.Add(Error(source, rule.RuleId, "unknown-tweak", $"tweakIds references unknown catalog id '{tweakId}'."));
             }
         }
 

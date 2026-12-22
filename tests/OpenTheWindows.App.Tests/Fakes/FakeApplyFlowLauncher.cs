@@ -19,12 +19,16 @@ internal sealed class FakeApplyFlowLauncher : IApplyFlowLauncher
     /// <summary>The options of the last launch.</summary>
     public ApplyOptions? LastOptions { get; private set; }
 
+    /// <summary>Whether the user starts the run, which <see cref="Launch"/> returns.</summary>
+    public bool Runs { get; init; }
+
     /// <inheritdoc />
-    public void Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options)
+    public bool Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options)
     {
         LaunchCount++;
         LastTitle = title;
         LastEntries = entries;
         LastOptions = options;
+        return Runs;
     }
 }

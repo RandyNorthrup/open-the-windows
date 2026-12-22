@@ -2,58 +2,79 @@
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
         Title="Confirm"
-        SizeToContent="WidthAndHeight"
-        Width="460"
+        SizeToContent="Height"
+        Width="520"
+        MaxHeight="640"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
+        FocusManager.FocusedElement="{Binding ElementName=ConfirmationInput}"
         AutomationProperties.AutomationId="TypedConfirm_Window">
-    <Grid Margin="20">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="MessageText"
-                   Grid.Row="0"
-                   TextWrapping="Wrap"
-                   MaxWidth="420"
-                   AutomationProperties.AutomationId="TypedConfirm_Message" />
+        <DockPanel Grid.Row="0">
+            <TextBlock DockPanel.Dock="Left"
+                       Text="{x:Static res:Glyphs.Warning}"
+                       Style="{StaticResource IconText}"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                       FontSize="26"
+                       VerticalAlignment="Top"
+                       Margin="0,0,16,0" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="MessageText"
+                           TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="TypedConfirm_Message" />
+            </ScrollViewer>
+        </DockPanel>
 
-        <TextBlock x:Name="InstructionText"
-                   Grid.Row="1"
+        <TextBlock Grid.Row="1"
+                   Text="To go ahead, type this setting's id:"
                    TextWrapping="Wrap"
-                   MaxWidth="420"
-                   Margin="0,12,0,4"
-                   FontWeight="SemiBold"
-                   AutomationProperties.AutomationId="TypedConfirm_Instruction" />
+                   Margin="0,20,0,4" />
+
+        <TextBox x:Name="RequiredTextBox"
+                 Grid.Row="2"
+                 Style="{StaticResource CopyableText}"
+                 FontWeight="SemiBold"
+                 Margin="0,0,0,8"
+                 AutomationProperties.Name="The id to type"
+                 AutomationProperties.AutomationId="TypedConfirm_Instruction" />
 
         <TextBox x:Name="ConfirmationInput"
-                 Grid.Row="2"
+                 Grid.Row="3"
                  TextChanged="ConfirmationInput_TextChanged"
+                 AutomationProperties.Name="Type the id to confirm"
                  AutomationProperties.AutomationId="TypedConfirm_Input" />
 
-        <StackPanel Grid.Row="3"
+        <StackPanel Grid.Row="4"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
-                    Margin="0,16,0,0">
+                    Margin="0,20,0,0">
             <Button x:Name="ConfirmButton"
-                    Content="Confirm"
+                    Style="{DynamicResource AccentButtonStyle}"
                     IsEnabled="False"
                     IsDefault="True"
-                    MinWidth="88"
-                    Padding="12,4"
+                    MinWidth="96"
+                    Padding="14,6"
                     Click="ConfirmButton_Click"
-                    AutomationProperties.AutomationId="TypedConfirm_Confirm" />
+                    AutomationProperties.AutomationId="TypedConfirm_Confirm">
+                <AccessText Text="C_onfirm" />
+            </Button>
             <Button x:Name="CancelButton"
                     Content="Cancel"
                     IsCancel="True"
-                    MinWidth="88"
+                    MinWidth="96"
                     Margin="8,0,0,0"
-                    Padding="12,4"
+                    Padding="14,6"
                     AutomationProperties.AutomationId="TypedConfirm_Cancel" />
         </StackPanel>
     </Grid>

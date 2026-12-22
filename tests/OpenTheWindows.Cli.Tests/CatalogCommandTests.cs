@@ -102,7 +102,7 @@ public sealed class CatalogCommandTests
         int exit = Invoke(root, stdout, stderr, "catalog", "show", "privacy.does-not.exist");
 
         Assert.Equal(ExitCodes.InvalidInput, exit);
-        Assert.Contains("No catalogue entry", stderr.ToString(), StringComparison.Ordinal);
+        Assert.Contains("No catalog entry", stderr.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed class CatalogCommandTests
         int exit = Invoke(root, stdout, stderr, "catalog", "validate");
 
         Assert.Equal(ExitCodes.Success, exit);
-        Assert.Contains("Catalogue valid:", stdout.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Catalog valid:", stdout.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class CatalogCommandTests
 
         Assert.Equal(ExitCodes.InvalidInput, exit);
         string text = stdout.ToString();
-        Assert.Contains("Catalogue INVALID:", text, StringComparison.Ordinal);
+        Assert.Contains("Catalog INVALID:", text, StringComparison.Ordinal);
         Assert.Contains("schema", text, StringComparison.Ordinal);
     }
 }

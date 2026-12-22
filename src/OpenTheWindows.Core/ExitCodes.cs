@@ -19,7 +19,7 @@ public static class ExitCodes
     /// <summary>The OS is not a supported Windows 11 client build (see <c>otw doctor</c>).</summary>
     public const int UnsupportedPlatform = 3;
 
-    /// <summary>Invalid arguments, profile or catalogue input.</summary>
+    /// <summary>Invalid arguments, profile or catalog input.</summary>
     public const int InvalidInput = 4;
 
     /// <summary>The command needs an elevated token and the process does not have one.</summary>

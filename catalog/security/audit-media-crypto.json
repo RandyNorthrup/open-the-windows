@@ -83,8 +83,8 @@
     {
       "id": "security.audit.force-subcategory-policy",
       "title": "Force advanced audit subcategory settings",
-      "description": "Sets SCENoApplyLegacyAuditPolicy so Windows honours the advanced (subcategory) audit policy and ignores the nine legacy audit categories.",
-      "rationale": "Without this, a legacy category policy can silently override the granular subcategory auditing this catalogue configures. Required by the Microsoft baseline and STIG.",
+      "description": "Sets SCENoApplyLegacyAuditPolicy so Windows honors the advanced (subcategory) audit policy and ignores the nine legacy audit categories.",
+      "rationale": "Without this, a legacy category policy can silently override the granular subcategory auditing this catalog configures. Required by the Microsoft baseline and STIG.",
       "category": "Security",
       "level": "Basic",
       "risk": "Safe",
@@ -1384,7 +1384,7 @@
     {
       "id": "security.media.bitlocker-deny-write-removable",
       "title": "Require BitLocker to write to removable drives",
-      "description": "Denies write access to removable data drives that are not protected by BitLocker To Go (RDVDenyWriteAccess), without requiring the drive to belong to this organisation (RDVDenyCrossOrg cleared).",
+      "description": "Denies write access to removable data drives that are not protected by BitLocker To Go (RDVDenyWriteAccess), without requiring the drive to belong to this organization (RDVDenyCrossOrg cleared).",
       "rationale": "Ensures data copied to USB drives is encrypted, so a lost stick does not leak files. Users must encrypt a drive before writing to it.",
       "category": "Security",
       "level": "Strict",
@@ -1960,7 +1960,7 @@
         "groupPolicyPath": "Computer Configuration\\Windows Settings\\Security Settings\\Local Policies\\Security Options\\System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"
       },
       "sideEffects": [
-        "Applications that use MD5, RC4 or other non-validated crypto throw errors; some VPN and SSH clients break; BitLocker recovery-password behaviour changes. Enable only where regulation requires it."
+        "Applications that use MD5, RC4 or other non-validated crypto throw errors; some VPN and SSH clients break; BitLocker recovery-password behavior changes. Enable only where regulation requires it."
       ],
       "sources": [
         "https://stigaview.com/products/win11/v2r8/",

@@ -3,9 +3,9 @@ using OpenTheWindows.Core.Abstractions;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Which machines a catalogue entry applies to. Empty lists mean "any".
+/// Which machines a catalog entry applies to. Empty lists mean "any".
 /// </summary>
-/// <param name="Editions">Edition families the entry is honoured on. Empty = all editions.</param>
+/// <param name="Editions">Edition families the entry is honored on. Empty = all editions.</param>
 /// <param name="MinBuild">Lowest OS build (inclusive) the entry applies to; null = no lower bound beyond Windows 11.</param>
 /// <param name="MaxBuild">Highest OS build (inclusive); null = no upper bound.</param>
 /// <param name="Architectures">"x64", "arm64"; empty = all.</param>

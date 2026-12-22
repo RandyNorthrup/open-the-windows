@@ -96,7 +96,7 @@ internal static class TestCli
 
     /// <summary>
     /// A command host wired for the write commands (apply/remediate): the built-in
-    /// catalogue, a doctor reporting <paramref name="supported"/>, the given apply
+    /// catalog, a doctor reporting <paramref name="supported"/>, the given apply
     /// <paramref name="engine"/> (default in-memory) and an elevation context set by
     /// <paramref name="elevated"/>. Shared so apply and remediate tests do not repeat it.
     /// </summary>

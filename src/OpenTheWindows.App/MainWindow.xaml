@@ -10,10 +10,10 @@
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
         Title="{x:Static vm:MainWindowViewModel.WindowTitle}"
         Icon="Resources/OpenTheWindows.ico"
-        Width="960"
-        Height="640"
-        MinWidth="720"
-        MinHeight="480"
+        Width="1240"
+        Height="820"
+        MinWidth="860"
+        MinHeight="560"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
@@ -40,20 +40,30 @@
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
             <views:SettingsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GuideViewModel}">
+            <views:GuideView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:AboutViewModel}">
             <views:AboutView />
         </DataTemplate>
+        <CollectionViewSource x:Key="GroupedPages" Source="{Binding NavigationItems}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="228" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Navigation rail -->
         <Border Grid.Column="0"
-                Background="{DynamicResource RailBackgroundBrush}">
+                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,1,0">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="16,18,16,10">
                     <Image DockPanel.Dock="Left"
@@ -73,30 +83,40 @@
 
                 <TextBlock DockPanel.Dock="Bottom"
                            Text="{x:Static vm:MainWindowViewModel.Version}"
-                           Opacity="0.6"
-                           Margin="16,8,16,16"
+                           Style="{StaticResource CaptionText}"
+                           Margin="20,8,16,14"
                            ToolTip="Installed version of Open the Windows"
                            AutomationProperties.AutomationId="Shell_Version" />
 
-                <ListBox ItemsSource="{Binding NavigationItems}"
+                <ListBox ItemsSource="{Binding Source={StaticResource GroupedPages}}"
                          SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                         BorderThickness="0"
-                         Background="Transparent"
+                         Style="{StaticResource PlainList}"
                          Margin="8,0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="Pages"
                          AutomationProperties.AutomationId="Shell_Navigation">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource CaptionText}" Margin="12,8,0,2" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
                     <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Padding" Value="12,8" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListRow}">
+                            <Setter Property="Padding" Value="12,6" />
+                            <Setter Property="ToolTip" Value="{Binding Summary}" />
                             <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
                             <Setter Property="AutomationProperties.AutomationId" Value="{Binding Key, StringFormat=Nav_{0}}" />
                         </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Title}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>

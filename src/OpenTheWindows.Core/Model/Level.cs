@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Model;
 
 /// <summary>
-/// How aggressive a profile is within a category. Each catalogue entry declares
+/// How aggressive a profile is within a category. Each catalog entry declares
 /// the lowest level at which it is applied by default. Levels are ordered:
 /// a higher level includes every tweak of the lower levels.
 /// </summary>

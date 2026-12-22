@@ -6,7 +6,7 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Tests.Catalog;
 
 /// <summary>
-/// Builders for catalogue unit tests. <see cref="ValidEntry"/> is a canonical
+/// Builders for catalog unit tests. <see cref="ValidEntry"/> is a canonical
 /// entry that passes every structural rule; each rule test mutates one field of
 /// it with a <c>with</c> expression so the assertion isolates a single rule.
 /// </summary>
@@ -93,7 +93,7 @@ internal static class CatalogTestData
     }
     """;
 
-    /// <summary>Wraps entry bodies into one catalogue document (JSON text).</summary>
+    /// <summary>Wraps entry bodies into one catalog document (JSON text).</summary>
     public static string DocumentJson(params string[] entries) => $$"""
     { "entries": [ {{string.Join(",", entries)}} ] }
     """;

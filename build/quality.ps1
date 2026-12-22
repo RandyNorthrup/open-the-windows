@@ -17,7 +17,7 @@
                    dead code, banned APIs, unused references)
       test         dotnet test (Microsoft.Testing.Platform) with Cobertura coverage
       coverage     ReportGenerator merge + minimum thresholds (line/branch)
-      catalog      built otw.exe validates the embedded catalogue; proven to fail on tests/fixtures/catalog-bad
+      catalog      built otw.exe validates the embedded catalog; proven to fail on tests/fixtures/catalog-bad
       secrets      gitleaks over git history and the working tree
       sast         semgrep (p/csharp, p/secrets, p/github-actions)
       duplication  jscpd
@@ -90,8 +90,8 @@ function Invoke-Gate {
     }
     $stopwatch.Stop()
     $status = if ($failed) { 'FAIL' } else { 'PASS' }
-    $colour = if ($failed) { 'Red' } else { 'Green' }
-    Write-Host ("<== {0} {1} ({2:n1}s)" -f $Name, $status, $stopwatch.Elapsed.TotalSeconds) -ForegroundColor $colour
+    $color = if ($failed) { 'Red' } else { 'Green' }
+    Write-Host ("<== {0} {1} ({2:n1}s)" -f $Name, $status, $stopwatch.Elapsed.TotalSeconds) -ForegroundColor $color
     $results.Add([pscustomobject]@{ Gate = $Name; Status = $status; Seconds = [math]::Round($stopwatch.Elapsed.TotalSeconds, 1) })
 }
 
@@ -195,8 +195,8 @@ Invoke-Gate 'coverage' {
 }
 
 Invoke-Gate 'catalog' {
-    # The embedded catalogue must validate with the built CLI, and the gate must
-    # reject a deliberately broken catalogue directory so it cannot be decorative
+    # The embedded catalog must validate with the built CLI, and the gate must
+    # reject a deliberately broken catalog directory so it cannot be decorative
     # (proven against tests/fixtures/catalog-bad).
     $cli = Join-Path $repoRoot 'artifacts/bin/OpenTheWindows.Cli/release/otw.dll'
     if (-not (Test-Path $cli)) {
@@ -204,12 +204,12 @@ Invoke-Gate 'catalog' {
         if ($LASTEXITCODE -ne 0) { throw 'Building the CLI for the catalog gate failed.' }
     }
 
-    # 1) The shipped catalogue must be valid. A non-zero exit (or a terminating
+    # 1) The shipped catalog must be valid. A non-zero exit (or a terminating
     #    error from it) legitimately fails this gate.
     & $dotnetExe $cli catalog validate
-    if ($LASTEXITCODE -ne 0) { throw 'The built-in catalogue failed validation.' }
+    if ($LASTEXITCODE -ne 0) { throw 'The built-in catalog failed validation.' }
 
-    # 2) The gate must reject a broken catalogue. Depending on pwsh configuration
+    # 2) The gate must reject a broken catalog. Depending on pwsh configuration
     #    a non-zero native exit may surface as a terminating error; either way a
     #    rejection is what we require, so treat a throw as a (non-zero) rejection.
     $bad = Join-Path $repoRoot 'tests/fixtures/catalog-bad'
@@ -222,9 +222,9 @@ Invoke-Gate 'catalog' {
         $rejection = if ($LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
     }
     if ($rejection -eq 0) { throw "The catalog gate did not reject the broken fixture at $bad." }
-    Write-Host "Catalogue valid; broken fixture rejected (otw catalog validate exit $rejection)."
+    Write-Host "Catalog valid; broken fixture rejected (otw catalog validate exit $rejection)."
 
-    # 3) The built-in baselines (M8) must validate against the catalogue tweak ids
+    # 3) The built-in baselines (M8) must validate against the catalog tweak ids
     #    and the health-check ids, and the gate must reject a baseline that
     #    references an unknown tweak id (proven against tests/fixtures/baselines-bad).
     & $dotnetExe $cli audit validate

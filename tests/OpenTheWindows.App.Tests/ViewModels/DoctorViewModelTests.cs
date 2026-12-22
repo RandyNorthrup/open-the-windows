@@ -17,7 +17,7 @@ public sealed class DoctorViewModelTests
 
         Assert.Equal("Windows 11 Pro 24H2 (build 26100.4351, x64)", vm.OperatingSystemSummary);
         Assert.Equal("Professional / Client", vm.EditionSummary);
-        Assert.Equal(@"PC\admin (elevated)", vm.UserSummary);
+        Assert.Equal(@"PC\admin (with administrator rights)", vm.UserSummary);
         Assert.Equal(SupportStatus.Supported, vm.Status);
         Assert.True(vm.CanApply);
         Assert.Empty(vm.Notes);

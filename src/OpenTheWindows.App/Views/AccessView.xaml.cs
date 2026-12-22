@@ -5,6 +5,6 @@ namespace OpenTheWindows.App.Views;
 /// <summary>Code-behind for <c>AccessView</c>; presentation only, data-bound to the view model.</summary>
 internal partial class AccessView : UserControl
 {
-    /// <summary>Initialises the view.</summary>
+    /// <summary>Initializes the view.</summary>
     public AccessView() => InitializeComponent();
 }

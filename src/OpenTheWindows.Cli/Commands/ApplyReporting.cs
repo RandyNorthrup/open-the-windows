@@ -19,7 +19,7 @@ internal static class ApplyReporting
     /// <summary>
     /// Builds the run options: the CLI flag values with a resolved profile's own
     /// <paramref name="po"/> as the defaults. The enable-switches
-    /// (advanced/breaking/restart-explorer) turn a behaviour on; the restore point
+    /// (advanced/breaking/restart-explorer) turn a behavior on; the restore point
     /// is created unless <paramref name="noRestorePoint"/> or the profile opts out.
     /// A level name or <c>--only</c> passes <paramref name="po"/> as
     /// <see langword="null"/>, so the flags decide alone.

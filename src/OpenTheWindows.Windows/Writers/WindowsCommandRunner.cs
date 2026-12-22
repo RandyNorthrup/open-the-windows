@@ -20,7 +20,7 @@ public sealed class WindowsCommandRunner : ICommandRunner
     private const int TimedOutExitCode = -1;
 
     /// <summary>
-    /// Every executable the product may start: the catalogue's command allow-list plus the
+    /// Every executable the product may start: the catalog's command allow-list plus the
     /// tools the engine's own writers drive (DISM for optional features, secedit for
     /// security policy, the Update Session Orchestrator client for a scan after resume).
     /// Anything else, or any rooted path, is refused here as well as upstream.

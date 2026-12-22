@@ -5,7 +5,7 @@
       "id": "privacy.edge.diagnostic-data",
       "title": "Turn off Microsoft Edge diagnostic data",
       "description": "Sets the Microsoft Edge DiagnosticData policy to Off (0) so Edge sends no crash or usage diagnostic data to Microsoft.",
-      "rationale": "0 = Off, 1 = Required, 2 = Optional. Edge honours this policy natively from Edge 122 on Windows; earlier versions followed the Windows diagnostic-data level. Microsoft recommends Required (1), so full Off is offered only at the Strict level.",
+      "rationale": "0 = Off, 1 = Required, 2 = Optional. Edge honors this policy natively from Edge 122 on Windows; earlier versions followed the Windows diagnostic-data level. Microsoft recommends Required (1), so full Off is offered only at the Strict level.",
       "category": "Privacy",
       "level": "Strict",
       "risk": "Caution",
@@ -57,9 +57,9 @@
     },
     {
       "id": "privacy.edge.personalization-reporting",
-      "title": "Stop Edge personalisation reporting",
-      "description": "Sets PersonalizationReportingEnabled to 0 so Microsoft Edge stops sending browsing history, favourites, collections and usage data used for ad and content personalisation.",
-      "rationale": "Disables the personalisation data feed with no functional side effects; browsing is unaffected. Available since Edge 80.",
+      "title": "Stop Edge personalization reporting",
+      "description": "Sets PersonalizationReportingEnabled to 0 so Microsoft Edge stops sending browsing history, favorites, collections and usage data used for ad and content personalization.",
+      "rationale": "Disables the personalization data feed with no functional side effects; browsing is unaffected. Available since Edge 80.",
       "category": "Privacy",
       "level": "Basic",
       "risk": "Safe",
@@ -274,7 +274,7 @@
       "id": "privacy.edge.hide-first-run",
       "title": "Hide the Edge first-run experience",
       "description": "Sets HideFirstRunExperience to 1 so Microsoft Edge skips the first-run onboarding flow, its data-collection prompts and default import offers.",
-      "rationale": "The first-run experience prompts for personalisation, sign-in and data import; hiding it avoids those prompts. It does not change how Edge browses.",
+      "rationale": "The first-run experience prompts for personalization, sign-in and data import; hiding it avoids those prompts. It does not change how Edge browses.",
       "category": "Privacy",
       "level": "Basic",
       "risk": "Safe",
@@ -306,7 +306,7 @@
         "groupPolicyPath": "Computer Configuration\\Administrative Templates\\Microsoft Edge"
       },
       "sideEffects": [
-        "The first-run onboarding, personalisation and import prompts are skipped."
+        "The first-run onboarding, personalization and import prompts are skipped."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies"
@@ -327,7 +327,7 @@
       "id": "privacy.edge.spotlight",
       "title": "Turn off Edge Spotlight recommendations",
       "description": "Sets SpotlightExperiencesAndRecommendationsEnabled to 0 so Microsoft Edge stops Bing background images, text and suggestions on the new-tab page.",
-      "rationale": "Spotlight content is fetched and personalised from Microsoft services; disabling it produces a quieter new-tab page with no functional loss.",
+      "rationale": "Spotlight content is fetched and personalized from Microsoft services; disabling it produces a quieter new-tab page with no functional loss.",
       "category": "Privacy",
       "level": "Basic",
       "risk": "Safe",
@@ -518,7 +518,7 @@
       "id": "privacy.edge.web-widget",
       "title": "Disable the Microsoft Edge web widget",
       "description": "Sets WebWidgetAllowed to 0 so the Microsoft Edge web widget (the Edge-powered desktop widget) is disabled.",
-      "rationale": "The web widget surfaces a personalised Edge-powered feed on the desktop; disabling it removes that content feed with no impact on the browser itself.",
+      "rationale": "The web widget surfaces a personalized Edge-powered feed on the desktop; disabling it removes that content feed with no impact on the browser itself.",
       "category": "Privacy",
       "level": "Balanced",
       "risk": "Safe",

@@ -3,7 +3,7 @@ using OpenTheWindows.Core.Catalog;
 namespace OpenTheWindows.Core.Tests.Catalog;
 
 /// <summary>
-/// Argument shapes for the allow-listed catalogue commands, the scheduled-task folders
+/// Argument shapes for the allow-listed catalog commands, the scheduled-task folders
 /// that are never disabled, and the security-policy template values.
 /// </summary>
 public sealed class CommandAndTaskSafetyTests

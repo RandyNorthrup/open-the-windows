@@ -9,6 +9,6 @@ public enum RegistryValueKind
     /// <summary>User/machine preference; written directly.</summary>
     Preference = 0,
 
-    /// <summary>Policy value; greys out UI, wins over preferences, must survive gpupdate.</summary>
+    /// <summary>Policy value; grays out UI, wins over preferences, must survive gpupdate.</summary>
     Policy = 1,
 }

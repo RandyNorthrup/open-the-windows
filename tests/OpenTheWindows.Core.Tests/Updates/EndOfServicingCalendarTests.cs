@@ -1,3 +1,4 @@
+using System.Globalization;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Updates;
 
@@ -45,6 +46,12 @@ public sealed class EndOfServicingCalendarTests
     [Fact]
     public void Does_not_warn_when_far_from_end_of_service()
         => Assert.False(Calendar().IsWithinWarningWindow("25H2", EndOfServicingEditionFamily.Consumer, At));
+
+    [Theory]
+    [InlineData(EndOfServicingEditionFamily.Consumer, "2028-10-10")]
+    [InlineData(EndOfServicingEditionFamily.Enterprise, "2029-10-09")]
+    public void Knows_when_the_current_release_ends(EndOfServicingEditionFamily family, string expected)
+        => Assert.Equal(DateOnly.Parse(expected, CultureInfo.InvariantCulture), Calendar().Find("26H2", family)?.EndOfService);
 
     [Fact]
     public void Unknown_version_is_null_and_never_warns()

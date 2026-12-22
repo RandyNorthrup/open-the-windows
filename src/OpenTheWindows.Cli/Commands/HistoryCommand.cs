@@ -42,7 +42,7 @@ internal static class HistoryCommand
                     ? string.Create(CultureInfo.InvariantCulture, $"revert of {reverted}")
                     : "apply";
                 stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"{run.StartedAt:u}  {run.RunId}  {run.Profile,-10}  {run.Result,-10}  {run.EntryCount} entr(y/ies)  {kind}"));
+                    $"{run.StartedAt:u}  {run.RunId}  {run.Profile,-10}  {run.Result,-10}  {Quantity.Of(run.EntryCount, "entry", "entries")}  {kind}"));
             }
 
             return ExitCodes.Success;

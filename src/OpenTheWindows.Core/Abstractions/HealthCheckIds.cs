@@ -25,7 +25,7 @@ public static class HealthCheckIds
     /// <summary>BitLocker protects the OS volume.</summary>
     public const string BitLockerOsVolume = "bitlocker.os-volume";
 
-    /// <summary>Virtualisation-based security is running.</summary>
+    /// <summary>Virtualization-based security is running.</summary>
     public const string VbsDeviceGuard = "vbs.device-guard";
 
     /// <summary>LSA runs as a protected process (RunAsPPL).</summary>
@@ -43,7 +43,7 @@ public static class HealthCheckIds
     /// <summary>Device domain / workgroup join state.</summary>
     public const string JoinState = "identity.join-state";
 
-    /// <summary>Windows Hello enrolment (per-user; machine scope informational).</summary>
+    /// <summary>Windows Hello enrollment (per-user; machine scope informational).</summary>
     public const string WindowsHello = "identity.windows-hello";
 
     /// <summary>The Windows Firewall is enabled on all profiles.</summary>
@@ -91,7 +91,7 @@ public static class HealthCheckIds
     /// <summary>Registered antivirus products (Security Center).</summary>
     public const string ThirdPartyAv = "av.third-party";
 
-    /// <summary>MDM enrolment state.</summary>
+    /// <summary>MDM enrollment state.</summary>
     public const string MdmEnrollment = "management.enrollment";
 
     /// <summary>Every known health-check id (ordinal set).</summary>

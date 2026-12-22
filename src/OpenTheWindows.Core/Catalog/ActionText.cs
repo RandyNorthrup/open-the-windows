@@ -5,7 +5,7 @@ using OpenTheWindows.Core.Catalog.Actions;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// One plain-language sentence per catalogue action, for people reading what an entry does
+/// One plain-language sentence per catalog action, for people reading what an entry does
 /// (the GUI's detail pane): the registry value and the value it is set to, the service and
 /// its start type, the task, package, feature, preference, power setting, policy or command.
 /// </summary>

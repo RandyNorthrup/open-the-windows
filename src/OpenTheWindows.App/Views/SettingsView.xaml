@@ -4,61 +4,88 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
-             d:DesignWidth="640">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-            <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold"
-                       AutomationProperties.AutomationId="Settings_Title" />
+             d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,14,0" MaxWidth="860" HorizontalAlignment="Left">
+            <controls:PageHeader PageKey="{x:Static nav:PageKeys.Settings}" />
 
-            <TextBlock Text="Applying changes" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <CheckBox Content="Create a System Restore point before applying"
-                      Margin="0,4"
-                      IsChecked="{Binding Settings.CreateRestorePoint, Mode=TwoWay}"
-                      ToolTip="Snapshot the whole system before an apply, so you can roll Windows back if something goes wrong. Recommended."
-                      AutomationProperties.AutomationId="Settings_RestorePoint" />
-            <CheckBox Content="Restart Explorer automatically when a change needs it"
-                      Margin="0,4"
-                      IsChecked="{Binding Settings.RestartExplorerAutomatically, Mode=TwoWay}"
-                      ToolTip="Some shell tweaks need Explorer restarted to show. Do it automatically instead of asking each time."
-                      AutomationProperties.AutomationId="Settings_RestartExplorer" />
-            <CheckBox Content="Enterprise mode (hide the consumer-only profiles)"
-                      Margin="0,4"
-                      IsChecked="{Binding Settings.EnterpriseMode, Mode=TwoWay}"
-                      ToolTip="Hide the consumer-only built-in profiles (Home, Gamer) from the Profiles page."
-                      AutomationProperties.AutomationId="Settings_EnterpriseMode" />
+            <TextBlock Text="Applying changes" Style="{StaticResource SectionHeaderText}" Margin="0,4,0,8" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Clock}" Style="{StaticResource AccentIconText}" Margin="0,0,16,0" />
+                    <CheckBox DockPanel.Dock="Right" MinWidth="0" VerticalAlignment="Center" Margin="16,0,0,0"
+                              IsChecked="{Binding Settings.CreateRestorePoint, Mode=TwoWay}"
+                              AutomationProperties.Name="Create a System Restore point first"
+                              AutomationProperties.AutomationId="Settings_RestorePoint" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Create a System Restore point first" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="A second safety net beside History: Windows keeps a copy of its system state from before the change. Recommended." Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Restart}" Style="{StaticResource AccentIconText}" Margin="0,0,16,0" />
+                    <CheckBox DockPanel.Dock="Right" MinWidth="0" VerticalAlignment="Center" Margin="16,0,0,0"
+                              IsChecked="{Binding Settings.RestartExplorerAutomatically, Mode=TwoWay}"
+                              AutomationProperties.Name="Restart File Explorer when a change needs it"
+                              AutomationProperties.AutomationId="Settings_RestartExplorer" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Restart File Explorer when a change needs it" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="Some taskbar and File Explorer changes only show after a restart of Explorer. Your open folders close; your apps stay open." Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Briefcase}" Style="{StaticResource AccentIconText}" Margin="0,0,16,0" />
+                    <CheckBox DockPanel.Dock="Right" MinWidth="0" VerticalAlignment="Center" Margin="16,0,0,0"
+                              IsChecked="{Binding Settings.EnterpriseMode, Mode=TwoWay}"
+                              AutomationProperties.Name="Enterprise mode"
+                              AutomationProperties.AutomationId="Settings_EnterpriseMode" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Enterprise mode" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="Hides the profiles meant for home use (Home and Gamer)." Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-            <TextBlock Text="Appearance" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Theme" VerticalAlignment="Center" Margin="0,4" />
-                <ComboBox Grid.Row="0" Grid.Column="1" MinWidth="160" Margin="0,4"
-                          ItemsSource="{Binding Themes}"
-                          SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                          ToolTip="Follow the Windows setting, or force Light or Dark."
-                          AutomationProperties.Name="Theme"
-                          AutomationProperties.AutomationId="Settings_Theme" />
-
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Language" VerticalAlignment="Center" Margin="0,4" />
-                <ComboBox Grid.Row="1" Grid.Column="1" MinWidth="160" Margin="0,4"
-                          IsEnabled="False"
-                          ItemsSource="{Binding Languages}"
-                          SelectedItem="{Binding SelectedLanguage, Mode=OneWay}"
-                          ToolTipService.ShowOnDisabled="True"
-                          ToolTip="Only English (en-US) ships today. More languages are planned."
-                          AutomationProperties.Name="Language"
-                          AutomationProperties.AutomationId="Settings_Language" />
-            </Grid>
+            <TextBlock Text="Appearance" Style="{StaticResource SectionHeaderText}" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Screen}" Style="{StaticResource AccentIconText}" Margin="0,0,16,0" />
+                    <ComboBox DockPanel.Dock="Right" MinWidth="130" Margin="16,0,0,0" VerticalAlignment="Center"
+                              ItemsSource="{Binding Themes}"
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                              AutomationProperties.Name="Theme"
+                              AutomationProperties.AutomationId="Settings_Theme" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Theme" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="Follow Windows, or always use light or dark." Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Book}" Style="{StaticResource AccentIconText}" Margin="0,0,16,0" />
+                    <ComboBox DockPanel.Dock="Right" MinWidth="130" Margin="16,0,0,0" VerticalAlignment="Center"
+                              IsEnabled="False"
+                              ItemsSource="{Binding Languages}"
+                              SelectedItem="{Binding SelectedLanguage, Mode=OneWay}"
+                              AutomationProperties.Name="Language"
+                              AutomationProperties.AutomationId="Settings_Language" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Language" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="English (United States) is the only language for now." Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

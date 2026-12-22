@@ -14,7 +14,7 @@ namespace OpenTheWindows.Core.Engine;
 /// applies it journal-first: every prior state is written to the journal before the
 /// first machine change, each action is verified after it is applied, and any
 /// failure — including a failed journal update — rolls back every action of the run
-/// that was applied or part-applied, in reverse. Runs are serialised machine-wide,
+/// that was applied or part-applied, in reverse. Runs are serialized machine-wide,
 /// and a run a crash interrupted is rolled back before the next one starts. Revert
 /// replays a prior run's captured state from the (verified) journal alone.
 /// </summary>
@@ -197,7 +197,7 @@ public sealed class ApplyEngine
 
         _services.Journal.Begin(record);
         _journal.Audit(AuditEventId.ApplyStarted,
-            string.Create(CultureInfo.InvariantCulture, $"Apply '{options.ProfileName}' started ({record.Entries.Count} entr(y/ies))."),
+            string.Create(CultureInfo.InvariantCulture, $"Apply '{options.ProfileName}' started ({Quantity.Of(record.Entries.Count, "entry", "entries")})."),
             runId, null);
 
         RunState state = ExecuteApply(record, runId);

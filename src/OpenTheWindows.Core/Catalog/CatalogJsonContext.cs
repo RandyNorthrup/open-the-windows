@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Source-generated JSON contract for catalogue files. Strict on purpose:
+/// Source-generated JSON contract for catalog files. Strict on purpose:
 /// unknown members fail, enums are names, comments and trailing commas are
 /// tolerated for hand-edited files.
 /// </summary>

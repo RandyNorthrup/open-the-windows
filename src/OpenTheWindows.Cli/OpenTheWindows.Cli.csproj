@@ -21,7 +21,7 @@
     <RollForward>LatestPatch</RollForward>
     <IsTrimmable>true</IsTrimmable>
     <!-- An elevated tool must not load code named by the DOTNET_STARTUP_HOOKS environment
-         variable of whoever launched it (runtime feature switch, honoured at run time). -->
+         variable of whoever launched it (runtime feature switch, honored at run time). -->
     <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
 

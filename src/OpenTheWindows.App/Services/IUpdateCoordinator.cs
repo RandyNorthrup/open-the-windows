@@ -6,7 +6,7 @@ namespace OpenTheWindows.App.Services;
 
 /// <summary>
 /// The GUI's gateway to Windows Update control: the current status, whether the pause is
-/// owned by organisation policy, pause / resume, per-update hide, the feature-update
+/// owned by organization policy, pause / resume, per-update hide, the feature-update
 /// hold and the supervised repair — all off the UI thread. Abstracted so the Updates
 /// view model is testable with a fake.
 /// </summary>

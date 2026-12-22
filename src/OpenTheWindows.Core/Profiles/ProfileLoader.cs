@@ -10,7 +10,7 @@ namespace OpenTheWindows.Core.Profiles;
 /// validates each against the profile JSON Schema, and produces a
 /// <see cref="Profile"/>. Never throws for profile content problems; they are
 /// reported as <see cref="CatalogIssue"/>s on the <see cref="ProfileLoadResult"/>.
-/// Structural checks that need the catalogue (unknown include/exclude ids,
+/// Structural checks that need the catalog (unknown include/exclude ids,
 /// built-ins never Breaking) live in <see cref="ProfileValidator"/>.
 /// </summary>
 public static class ProfileLoader

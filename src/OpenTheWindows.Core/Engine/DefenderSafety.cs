@@ -6,10 +6,10 @@ namespace OpenTheWindows.Core.Engine;
 
 /// <summary>
 /// The Microsoft Defender safety boundary the engine never crosses, regardless of
-/// what a catalogue entry asks for: nothing may disable real-time protection or
+/// what a catalog entry asks for: nothing may disable real-time protection or
 /// interfere with signature (security-intelligence) updates. Refusing these is a
 /// product non-negotiable (AGENTS.md) and is also asserted directly
-/// against the shipped catalogue by a test.
+/// against the shipped catalog by a test.
 /// </summary>
 public static class DefenderSafety
 {

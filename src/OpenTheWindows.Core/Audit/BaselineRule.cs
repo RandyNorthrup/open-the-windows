@@ -4,7 +4,7 @@ namespace OpenTheWindows.Core.Audit;
 
 /// <summary>
 /// One rule of a <see cref="Baseline"/>: an external control id mapped to the
-/// catalogue tweaks and/or the read-only health check that satisfy it.
+/// catalog tweaks and/or the read-only health check that satisfy it.
 /// </summary>
 /// <remarks>
 /// A rule is <em>tweak-backed</em> when <see cref="TweakIds"/> is non-empty
@@ -18,7 +18,7 @@ namespace OpenTheWindows.Core.Audit;
 /// <param name="RuleId">The framework control id (STIG <c>V-253254</c>, a CIS section id, or a Microsoft baseline token). Also the SARIF rule id.</param>
 /// <param name="Title">A short paraphrased description of the control.</param>
 /// <param name="Severity">The framework severity / profile level.</param>
-/// <param name="TweakIds">Catalogue tweak ids that satisfy this rule (may be empty).</param>
+/// <param name="TweakIds">Catalog tweak ids that satisfy this rule (may be empty).</param>
 /// <param name="CheckOnly">A read-only health check to use instead of tweaks (may be <see langword="null"/>).</param>
 /// <param name="Sources">At least one https documentation source (the framework page).</param>
 public sealed record BaselineRule(

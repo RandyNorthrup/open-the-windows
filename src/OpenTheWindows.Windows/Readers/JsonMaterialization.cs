@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace OpenTheWindows.Windows.Readers;
 
 /// <summary>
-/// Materialises a value written through a <see cref="Utf8JsonWriter"/> into a
+/// Materializes a value written through a <see cref="Utf8JsonWriter"/> into a
 /// detached <see cref="JsonElement"/>. The OS readers use this instead of
-/// reflection-based serialisation (<c>JsonSerializer.SerializeToElement</c>) so
+/// reflection-based serialization (<c>JsonSerializer.SerializeToElement</c>) so
 /// the trimmable Windows project stays reflection-free (no IL2026).
 /// </summary>
 internal static class JsonMaterialization

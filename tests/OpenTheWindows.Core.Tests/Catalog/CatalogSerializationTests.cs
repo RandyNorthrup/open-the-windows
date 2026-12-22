@@ -53,7 +53,7 @@ public sealed class CatalogSerializationTests
     [Fact]
     public void Unknown_members_are_rejected_by_the_context()
     {
-        // Defence in depth: even if a document slipped past the schema, the
+        // Defense in depth: even if a document slipped past the schema, the
         // source-generated context disallows unmapped members.
         const string Json = """{ "entries": [], "unexpected": 1 }""";
 

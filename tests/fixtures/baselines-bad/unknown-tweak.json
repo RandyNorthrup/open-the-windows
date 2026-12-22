@@ -6,7 +6,7 @@
   "rules": [
     {
       "ruleId": "BAD-1",
-      "title": "References a catalogue tweak id that does not exist",
+      "title": "References a catalog tweak id that does not exist",
       "severity": "CAT I",
       "tweakIds": ["security.network.no-such-tweak-xyz"],
       "sources": ["https://example.test/bad"]

@@ -14,11 +14,11 @@ public sealed record CommandAction(
     IReadOnlyList<string> RevertArguments) : ITweakAction
 {
     /// <summary>
-    /// The closed allow-list of executables a catalogue command may invoke. Each one
+    /// The closed allow-list of executables a catalog command may invoke. Each one
     /// is further limited to specific argument shapes by
     /// <see cref="CommandArgumentPolicy"/>. Engine-internal tools (<c>dism</c>,
     /// <c>secedit</c>, <c>usoclient</c>) are run by their own writers, never by a
-    /// catalogue command.
+    /// catalog command.
     /// </summary>
     public static IReadOnlySet<string> AllowedExecutables { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {

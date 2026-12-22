@@ -5,7 +5,7 @@ using OpenTheWindows.Core.Catalog;
 namespace OpenTheWindows.Core.Profiles;
 
 /// <summary>
-/// Decides whether a signed JSON file (a profile, or an operator catalogue file) is
+/// Decides whether a signed JSON file (a profile, or an operator catalog file) is
 /// trusted enough to use, and holds the shared trust-store verification the
 /// <c>profile verify</c> command and the <see cref="ProfilePolicy.RequireSignedProfiles"/>
 /// gate both rely on. A file is trusted when a detached signature

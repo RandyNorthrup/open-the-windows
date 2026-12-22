@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Model;
 
 /// <summary>
-/// Stable identifier of a catalogue entry: lower-case kebab-case segments
+/// Stable identifier of a catalog entry: lower-case kebab-case segments
 /// separated by dots (e.g. <c>privacy.diagnostic-data.allow-telemetry</c>).
 /// Validated on construction so an invalid id can never reach the engine.
 /// </summary>

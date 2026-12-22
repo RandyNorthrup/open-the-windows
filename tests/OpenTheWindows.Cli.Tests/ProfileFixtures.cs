@@ -43,7 +43,7 @@ internal static class ProfileFixtures
     /// <summary>
     /// A valid all-users profile (id <c>custom-all-users</c>) whose levels are all Off, so
     /// it resolves to no entries and an apply of it completes trivially — used to exercise
-    /// the per-user logon fallback registration without depending on any catalogue entry
+    /// the per-user logon fallback registration without depending on any catalog entry
     /// applying cleanly against a fake machine. Derived from <see cref="ValidProfile"/> so
     /// only one profile document is hand-authored (the duplication gate flags a second copy).
     /// </summary>

@@ -123,8 +123,8 @@
     {
       "id": "privacy.search.disable-cortana",
       "title": "Disable Cortana (policy)",
-      "description": "Applies the AllowCortana=0 policy so the legacy Cortana assistant cannot run and cannot drive search behaviours.",
-      "rationale": "Cortana was removed as an inbox app in Windows 11 23H2, but the policy remains and still gates a few older search behaviours. No functional loss on modern builds. The policy value is absent by default.",
+      "description": "Applies the AllowCortana=0 policy so the legacy Cortana assistant cannot run and cannot drive search behaviors.",
+      "rationale": "Cortana was removed as an inbox app in Windows 11 23H2, but the policy remains and still gates a few older search behaviors. No functional loss on modern builds. The policy value is absent by default.",
       "category": "Privacy",
       "level": "Balanced",
       "risk": "Safe",

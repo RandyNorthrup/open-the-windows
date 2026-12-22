@@ -19,7 +19,7 @@ public sealed class AuditEngine
     private readonly IMachineHealthProbe _health;
     private readonly TweakCatalog _catalog;
 
-    /// <summary>Creates an audit engine over a scan engine, a health probe and the catalogue.</summary>
+    /// <summary>Creates an audit engine over a scan engine, a health probe and the catalog.</summary>
     public AuditEngine(ScanEngine scan, IMachineHealthProbe health, TweakCatalog catalog)
     {
         _scan = scan ?? throw new ArgumentNullException(nameof(scan));

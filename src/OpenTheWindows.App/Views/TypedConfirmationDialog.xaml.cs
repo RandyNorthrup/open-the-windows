@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -25,8 +24,7 @@ internal partial class TypedConfirmationDialog : Window
         InitializeComponent();
         Title = title;
         MessageText.Text = message;
-        InstructionText.Text = string.Create(
-            CultureInfo.CurrentCulture, $"Type {requiredText} to confirm.");
+        RequiredTextBox.Text = requiredText;
     }
 
     private void ConfirmationInput_TextChanged(object sender, TextChangedEventArgs e)

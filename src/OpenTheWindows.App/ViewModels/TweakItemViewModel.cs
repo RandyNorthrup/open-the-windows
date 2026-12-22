@@ -1,14 +1,16 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using OpenTheWindows.App.Controls;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.Core.Catalog;
+using OpenTheWindows.Core.Catalog.Actions;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.App.ViewModels;
 
 /// <summary>
-/// One catalogue entry as shown in a category list and detail pane: its
+/// One catalog entry as shown in a category list and detail pane: its
 /// selection checkbox, risk / restart badges and the detail fields (rationale,
 /// side effects, human-readable actions, sources) and, once the page has been
 /// scanned, what this PC currently has. Read-only over the <see cref="TweakDefinition"/>;
@@ -20,17 +22,22 @@ internal sealed partial class TweakItemViewModel : ObservableObject
     private bool _isSelected;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasState), nameof(StateLabel), nameof(IsInPlace), nameof(IsDrift))]
+    [NotifyPropertyChangedFor(nameof(HasState), nameof(StateLabel), nameof(StateTone), nameof(IsInPlace), nameof(IsDrift))]
     private ComplianceState? _state;
 
-    /// <summary>Wraps a catalogue entry.</summary>
-    public TweakItemViewModel(TweakDefinition entry)
+    /// <summary>Wraps a catalog entry, listed under <paramref name="groupTitle"/>.</summary>
+    public TweakItemViewModel(TweakDefinition entry, string groupTitle)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(groupTitle);
+        GroupTitle = groupTitle;
         Definition = entry;
         ActionSummaries = [.. entry.Actions.Select(ActionText.Describe)];
         Sources = [.. entry.Sources.Select(u => u.ToString())];
     }
+
+    /// <summary>The heading this entry is listed under.</summary>
+    public string GroupTitle { get; }
 
     /// <summary>The entry this item wraps (for the apply/plan engine).</summary>
     public TweakDefinition Definition { get; }
@@ -53,16 +60,27 @@ internal sealed partial class TweakItemViewModel : ObservableObject
     /// <summary>The risk tier.</summary>
     public RiskTier Risk => Definition.Risk;
 
-    /// <summary>The localised risk label.</summary>
+    /// <summary>The localized risk label.</summary>
     public string RiskLabel => DisplayLabels.For(Definition.Risk);
+
+    /// <summary>The risk badge's color.</summary>
+    public Tone RiskTone => Tones.For(Definition.Risk);
+
+    /// <summary>What the risk tier means.</summary>
+    public string RiskExplanation => DisplayLabels.Explain(Definition.Risk);
+
+    /// <summary>How the change can be undone.</summary>
+    public string UndoText => Definition.Actions.OfType<AppxAction>().FirstOrDefault() is { } removal
+        ? "Windows cannot put a removed app back by itself. " + removal.ReinstallHint
+        : "The current value is recorded first. Undo the change at any time from History.";
 
     /// <summary>The minimum dial level that selects this entry.</summary>
     public Level Level => Definition.Level;
 
-    /// <summary>The catalogue status (Draft / Verified / Deprecated).</summary>
+    /// <summary>The catalog status (Draft / Verified / Deprecated).</summary>
     public TweakStatus Status => Definition.Status;
 
-    /// <summary>The localised status label.</summary>
+    /// <summary>The localized status label.</summary>
     public string StatusLabel => DisplayLabels.For(Definition.Status);
 
     /// <summary>What a change needs to take effect.</summary>
@@ -71,7 +89,7 @@ internal sealed partial class TweakItemViewModel : ObservableObject
     /// <summary>True when applying needs a restart / sign-out / reboot.</summary>
     public bool RequiresRestart => Definition.Requires != RestartRequirement.None;
 
-    /// <summary>The localised restart-requirement label.</summary>
+    /// <summary>The localized restart-requirement label.</summary>
     public string RestartLabel => DisplayLabels.For(Definition.Requires);
 
     /// <summary>The documented side effects.</summary>
@@ -92,8 +110,11 @@ internal sealed partial class TweakItemViewModel : ObservableObject
     /// <summary>True once a scan has reported this entry's state on this PC.</summary>
     public bool HasState => State is not null;
 
-    /// <summary>The localised scanned state (empty before a scan).</summary>
+    /// <summary>The localized scanned state (empty before a scan).</summary>
     public string StateLabel => State is { } state ? DisplayLabels.For(state) : string.Empty;
+
+    /// <summary>The scanned state's badge color.</summary>
+    public Tone StateTone => State is { } state ? Tones.For(state) : Tone.Neutral;
 
     /// <summary>True when the scan found this entry already in its desired state.</summary>
     public bool IsInPlace => State == ComplianceState.Compliant;

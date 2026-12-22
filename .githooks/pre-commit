@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Open the Windows pre-commit hook. Enable once per clone:
 #     pwsh build/setup-dev.ps1        (sets core.hooksPath=.githooks)
-# 1) If code/catalogue changed, CHANGELOG.md must be part of the commit.
+# 1) If code/catalog changed, CHANGELOG.md must be part of the commit.
 # 2) Runs the fast gates (format, build, test) - CI runs the full set.
 set -e
 staged=$(git diff --cached --name-only)

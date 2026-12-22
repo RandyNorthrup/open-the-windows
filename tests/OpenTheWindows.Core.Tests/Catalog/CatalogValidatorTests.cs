@@ -73,7 +73,7 @@ public sealed class CatalogValidatorTests
     public void Advanced_risk_at_basic_reports_advanced_level()
     {
         AssertOnlyRule("advanced-level", CatalogIssueSeverity.Error,
-            ValidEntry() with { Risk = RiskTier.Advanced, Level = Level.Basic, SideEffects = ["Changes behaviour."] });
+            ValidEntry() with { Risk = RiskTier.Advanced, Level = Level.Basic, SideEffects = ["Changes behavior."] });
     }
 
     [Fact]

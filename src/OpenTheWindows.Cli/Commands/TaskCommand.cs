@@ -188,7 +188,7 @@ internal static class TaskCommand
         stdout.WriteLine(present
             ? string.Create(CultureInfo.InvariantCulture, $"Would remove task '{RemediationTask.TaskPath}'.")
             : string.Create(CultureInfo.InvariantCulture, $"No task '{RemediationTask.TaskPath}' to remove."));
-        stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Would remove {fallbacks} per-user logon fallback component(s). Nothing was changed."));
+        stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Would remove {Quantity.Of(fallbacks, "per-user logon fallback component")}. Nothing was changed."));
         return ExitCodes.Success;
     }
 
@@ -210,7 +210,7 @@ internal static class TaskCommand
         if (fallbacks > 0)
         {
             stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Removed {fallbacks} per-user logon fallback component(s)."));
+                $"Removed {Quantity.Of(fallbacks, "per-user logon fallback component")}."));
         }
 
         return ExitCodes.Success;

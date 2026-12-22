@@ -4,7 +4,7 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// One catalogue entry: everything the engine, the UI and an auditor need to
+/// One catalog entry: everything the engine, the UI and an auditor need to
 /// know about a tweak. Immutable; produced by <see cref="CatalogLoader"/>.
 /// </summary>
 /// <param name="Id">Stable identifier.</param>
@@ -21,7 +21,7 @@ namespace OpenTheWindows.Core.Catalog;
 /// <param name="Requires">Restart requirement after apply.</param>
 /// <param name="DependsOn">Entries that must be applied first.</param>
 /// <param name="ConflictsWith">Entries that must not be applied together.</param>
-/// <param name="ManagedBy">Where an organisation manages the same setting, if anywhere.</param>
+/// <param name="ManagedBy">Where an organization manages the same setting, if anywhere.</param>
 /// <param name="SideEffects">Known functional losses, one per item.</param>
 /// <param name="Sources">Documentation URLs (at least one).</param>
 /// <param name="VerifiedOn">Verification records per build.</param>

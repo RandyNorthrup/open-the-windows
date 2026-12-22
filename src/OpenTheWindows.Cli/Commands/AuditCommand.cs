@@ -159,7 +159,7 @@ internal static class AuditCommand
             $"{report.BaselineTitle} ({report.BaselineId}) on {report.Os.ProductName} build {report.Os.FullBuild}"));
         stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Score: {report.Score} / 100"));
         stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"{summary.Total} rule(s): {summary.Pass} pass, {summary.Fail} fail, {summary.NotApplicable} n/a, {summary.Manual} manual, {summary.Unknown} unknown."));
+            $"{Quantity.Of(summary.Total, "rule")}: {summary.Pass} pass, {summary.Fail} fail, {summary.NotApplicable} n/a, {summary.Manual} manual, {summary.Unknown} unknown."));
 
         foreach (AuditRuleResult result in report.Results)
         {
@@ -207,7 +207,7 @@ internal static class AuditCommand
     {
         var catalogDirOption = new Option<string?>("--catalog-dir")
         {
-            Description = "Directory of additional catalogue JSON files; entries override built-in ones by id.",
+            Description = "Directory of additional catalog JSON files; entries override built-in ones by id.",
         };
         var baselineDirOption = new Option<string?>("--baseline-dir")
         {
@@ -216,7 +216,7 @@ internal static class AuditCommand
         var jsonOption = new Option<bool>("--json") { Description = "Emit JSON on stdout (stable schema)." };
 
         var command = new Command("validate",
-            "Validate the built-in baselines (plus --baseline-dir) against the schema, the catalogue tweak ids and the health-check ids.");
+            "Validate the built-in baselines (plus --baseline-dir) against the schema, the catalog tweak ids and the health-check ids.");
         command.Options.Add(catalogDirOption);
         command.Options.Add(baselineDirOption);
         command.Options.Add(jsonOption);
@@ -250,8 +250,8 @@ internal static class AuditCommand
         else
         {
             issues.AddRange(catalogResult.Errors);
-            issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, "catalogue", string.Empty, "catalog-invalid",
-                "Catalogue failed to load, so baseline tweak-id references were not checked. Run 'otw catalog validate' for details."));
+            issues.Add(new CatalogIssue(CatalogIssueSeverity.Error, "catalog", string.Empty, "catalog-invalid",
+                "Catalog failed to load, so baseline tweak-id references were not checked. Run 'otw catalog validate' for details."));
         }
 
         int errorCount = issues.Count(i => i.Severity == CatalogIssueSeverity.Error);
@@ -272,8 +272,8 @@ internal static class AuditCommand
             }
 
             stdout.WriteLine(valid
-                ? string.Create(CultureInfo.InvariantCulture, $"Baselines valid: {set.Baselines.Count} baseline(s), {ruleCount} rule(s), {warningCount} warning(s).")
-                : string.Create(CultureInfo.InvariantCulture, $"Baselines INVALID: {errorCount} error(s), {warningCount} warning(s)."));
+                ? string.Create(CultureInfo.InvariantCulture, $"Baselines valid: {Quantity.Of(set.Baselines.Count, "baseline")}, {Quantity.Of(ruleCount, "rule")}, {Quantity.Of(warningCount, "warning")}.")
+                : string.Create(CultureInfo.InvariantCulture, $"Baselines INVALID: {Quantity.Of(errorCount, "error")}, {Quantity.Of(warningCount, "warning")}."));
         }
 
         return valid ? ExitCodes.Success : ExitCodes.InvalidInput;
@@ -289,7 +289,7 @@ internal static class AuditCommand
 
         public Option<string?> CatalogDir { get; } = new("--catalog-dir")
         {
-            Description = "Directory of additional catalogue JSON files; entries override built-in ones by id.",
+            Description = "Directory of additional catalog JSON files; entries override built-in ones by id.",
         };
 
         public Option<bool> Json { get; } = new("--json") { Description = "Write a JSON audit report (with an integrity hash; add --sign to sign it)." };

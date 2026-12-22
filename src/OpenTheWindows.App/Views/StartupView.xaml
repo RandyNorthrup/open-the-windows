@@ -4,101 +4,106 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:StartupViewModel}"
-             d:DesignWidth="900"
-             d:DesignHeight="640">
+             d:DesignWidth="900">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="3*" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" MinHeight="90" />
+            <RowDefinition Height="2*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Startup" Style="{StaticResource PageTitleText}"
-                   AutomationProperties.AutomationId="Startup_Title" />
+        <controls:PageHeader PageKey="{x:Static nav:PageKeys.Startup}" />
 
-        <DockPanel Grid.Row="1" Margin="0,16,0,10">
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Re_fresh" Padding="14,5" Margin="0,0,8,0" Command="{Binding RefreshCommand}"
+                <Button Content="Re_fresh" Padding="14,6" Margin="0,0,8,0" Command="{Binding RefreshCommand}"
                         ToolTip="Read the startup apps again."
                         AutomationProperties.AutomationId="Startup_Refresh" />
-                <Button Content="Turn _on" Padding="14,5" Margin="0,0,8,0" Command="{Binding TurnOnCommand}"
+                <Button Content="Turn _on" Padding="14,6" Margin="0,0,8,0" Command="{Binding TurnOnCommand}"
                         ToolTipService.ShowOnDisabled="True"
                         ToolTip="Let the selected app start when you sign in again. Select an app that is off first."
                         AutomationProperties.AutomationId="Startup_TurnOn" />
-                <Button Content="Turn o_ff…" Padding="14,5" Command="{Binding TurnOffCommand}"
+                <Button Content="Turn o_ff…" Padding="14,6" Command="{Binding TurnOffCommand}"
                         ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Stop the selected app starting when you sign in. It stays installed; the change is recorded in History and can be reverted. Select an app that is on first."
+                        ToolTip="Stop the selected app from starting when you sign in. It stays installed, and History can undo the change. Select an app that is on first."
                         AutomationProperties.AutomationId="Startup_TurnOff" />
             </StackPanel>
-            <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap"
+            <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.AutomationId="Startup_Status" />
         </DockPanel>
 
-        <ListBox Grid.Row="2"
-                 ItemsSource="{Binding Apps}"
-                 SelectedItem="{Binding SelectedApp, Mode=TwoWay}"
-                 HorizontalContentAlignment="Stretch"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 AutomationProperties.Name="Startup apps"
-                 AutomationProperties.AutomationId="Startup_List">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Grid Margin="0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="48" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding StateLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding LocationLabel}" FontSize="12" Opacity="0.75" />
-                            <TextBlock Text="{Binding Command}" FontSize="11" Opacity="0.6" FontFamily="Consolas" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="6">
+            <ListBox ItemsSource="{Binding Apps}"
+                     SelectedItem="{Binding SelectedApp, Mode=TwoWay}"
+                     Style="{StaticResource PlainList}"
+                     AutomationProperties.Name="Startup apps"
+                     AutomationProperties.AutomationId="Startup_List">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Apps}" Style="{StaticResource AccentIconText}" Margin="0,0,14,0" />
+                            <controls:Pill DockPanel.Dock="Right" Text="{Binding StateLabel}" Tone="{Binding StateTone}" Margin="12,0,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource CardHeaderText}" />
+                                <TextBlock Text="{Binding LocationLabel, StringFormat=Starts for: {0}}" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Command}" Style="{StaticResource CodeText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Command}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
 
-        <TextBlock Grid.Row="3" Text="Persistence watch" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,4" />
-        <DockPanel Grid.Row="4" Margin="0,0,0,8">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Record _baseline…" Padding="14,5" Margin="0,0,8,0" Command="{Binding TakeSnapshotCommand}"
-                        ToolTip="Record every service, scheduled task, Run entry and Startup-folder item now, to compare with later. Replaces any earlier baseline."
-                        AutomationProperties.AutomationId="Startup_Snapshot" />
-                <Button Content="_Compare" Padding="14,5" Command="{Binding CompareCommand}"
-                        ToolTip="List what was added, removed or changed since the baseline — the places unwanted software hides to survive a restart."
-                        AutomationProperties.AutomationId="Startup_Compare" />
-            </StackPanel>
-            <TextBlock Text="{Binding WatchStatus}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Polite"
-                       AutomationProperties.AutomationId="Startup_WatchStatus" />
-        </DockPanel>
+        <StackPanel Grid.Row="3">
+            <TextBlock Text="Find out what adds itself" Style="{StaticResource SectionHeaderText}" Margin="0,20,0,4" />
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Top">
+                    <Button Content="Record _baseline…" Padding="14,6" Margin="0,0,8,0" Command="{Binding TakeSnapshotCommand}"
+                            ToolTip="Write down every service, scheduled task, Run entry and Startup-folder item as it is now, to compare with later. Replaces any earlier baseline."
+                            AutomationProperties.AutomationId="Startup_Snapshot" />
+                    <Button Content="_Compare" Padding="14,6" Command="{Binding CompareCommand}"
+                            ToolTip="List what was added, removed or changed since the baseline."
+                            AutomationProperties.AutomationId="Startup_Compare" />
+                </StackPanel>
+                <TextBlock Text="{Binding WatchStatus}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="Startup_WatchStatus" />
+            </DockPanel>
+        </StackPanel>
 
-        <ListBox Grid.Row="5"
-                 ItemsSource="{Binding Changes}"
-                 HorizontalContentAlignment="Stretch"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 AutomationProperties.Name="Changes since the baseline"
-                 AutomationProperties.AutomationId="Startup_Changes">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Margin="0,4">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding ChangeLabel}" FontWeight="SemiBold" MinWidth="70" />
-                            <TextBlock Text="{Binding KindLabel}" Opacity="0.75" MinWidth="110" />
-                            <TextBlock Text="{Binding Key}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.65" FontFamily="Consolas" TextWrapping="Wrap" Margin="70,2,0,0" />
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="6">
+            <Grid>
+                <TextBlock Text="Changes since the baseline show up here." Style="{StaticResource MutedText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding Changes.Count, Converter={StaticResource EnumToVisibility}, ConverterParameter=0}" />
+                <ListBox ItemsSource="{Binding Changes}"
+                         Style="{StaticResource PlainList}"
+                         AutomationProperties.Name="Changes since the baseline"
+                         AutomationProperties.AutomationId="Startup_Changes">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Left" MinWidth="82" Margin="0,2,12,0">
+                                    <controls:Pill Text="{Binding ChangeLabel}" Tone="{Binding ChangeTone}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                                </Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Key}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding KindLabel}" Style="{StaticResource CaptionText}" />
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource CodeText}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

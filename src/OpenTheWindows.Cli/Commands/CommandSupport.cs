@@ -21,7 +21,7 @@ internal static class CommandSupport
 {
     /// <summary>
     /// Runs the shared preamble of a profile command: supported platform and a
-    /// loadable catalogue. Also yields the machine facts so the caller can resolve
+    /// loadable catalog. Also yields the machine facts so the caller can resolve
     /// a profile. On failure writes the reason and yields the exit code.
     /// </summary>
     public static bool TryResolveProfileCatalog(
@@ -48,7 +48,7 @@ internal static class CommandSupport
                 stderr.WriteLine(issue.ToString());
             }
 
-            stderr.WriteLine("Catalogue failed validation; run 'otw catalog validate' for details.");
+            stderr.WriteLine("Catalog failed validation; run 'otw catalog validate' for details.");
             exitCode = ExitCodes.Error;
             return false;
         }
@@ -112,7 +112,7 @@ internal static class CommandSupport
     /// order: a built-in level name (<c>basic</c>..<c>paranoid</c>, applied uniformly
     /// with <paramref name="includeDraft"/>); a built-in profile id or a path to a
     /// profile <c>.json</c> file (resolved through <see cref="ProfileResolver"/>,
-    /// which honours the profile's own dials, include/exclude, risk gate and draft
+    /// which honors the profile's own dials, include/exclude, risk gate and draft
     /// setting). On an unknown or unloadable value it writes the reason and yields
     /// <paramref name="unknownProfileExit"/>.
     /// When <paramref name="profileValue"/> is a file and <paramref name="policy"/>
@@ -147,7 +147,7 @@ internal static class CommandSupport
             TweakDefinition? entry = catalog.Entries.FirstOrDefault(e => string.Equals(e.Id.Value, onlyId, StringComparison.Ordinal));
             if (entry is null)
             {
-                stderr.WriteLine(string.Create(CultureInfo.InvariantCulture, $"No catalogue entry with id '{onlyId}'."));
+                stderr.WriteLine(string.Create(CultureInfo.InvariantCulture, $"No catalog entry with id '{onlyId}'."));
                 exitCode = unknownProfileExit;
                 return false;
             }
@@ -177,7 +177,7 @@ internal static class CommandSupport
 
     /// <summary>
     /// <paramref name="entry"/> preceded by every entry it (transitively) depends on, in
-    /// catalogue order, so a single-entry run satisfies its own requirements. An entry that does
+    /// catalog order, so a single-entry run satisfies its own requirements. An entry that does
     /// not apply to this edition or build brings in nothing: it will be reported not applicable,
     /// and its dependencies must not be applied on its behalf.
     /// </summary>
@@ -384,7 +384,7 @@ internal static class CommandSupport
     /// <summary>The shared <c>--catalog-dir</c> option.</summary>
     public static Option<string?> CatalogDirOption() => new("--catalog-dir")
     {
-        Description = "Directory of additional catalogue JSON files; entries override built-in ones by id.",
+        Description = "Directory of additional catalog JSON files; entries override built-in ones by id.",
     };
 
     /// <summary>The shared <c>--include-draft</c> option.</summary>

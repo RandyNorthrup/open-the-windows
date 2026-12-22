@@ -5,7 +5,7 @@ namespace OpenTheWindows.Core.Journal;
 
 /// <summary>
 /// Source-generated JSON contract for journal files (no reflection-based
-/// serialisation; trim/AOT safe). Strict: unknown members fail on read, enums
+/// serialization; trim/AOT safe). Strict: unknown members fail on read, enums
 /// are names, null union fields are omitted so each action carries only the
 /// fields relevant to its kind.
 /// </summary>

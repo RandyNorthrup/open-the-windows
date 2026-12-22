@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Origin of a catalogue source; higher values override lower ones by id.</summary>
+/// <summary>Origin of a catalog source; higher values override lower ones by id.</summary>
 public enum CatalogOrigin
 {
     /// <summary>Embedded in the product.</summary>

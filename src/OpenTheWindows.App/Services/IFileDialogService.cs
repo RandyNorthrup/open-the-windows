@@ -6,9 +6,9 @@ namespace OpenTheWindows.App.Services;
 /// </summary>
 internal interface IFileDialogService
 {
-    /// <summary>Asks for an existing profile <c>.json</c> file; returns its path, or <see langword="null"/> if cancelled.</summary>
+    /// <summary>Asks for an existing profile <c>.json</c> file; returns its path, or <see langword="null"/> if canceled.</summary>
     string? OpenProfile();
 
-    /// <summary>Asks where to save a profile, seeded with <paramref name="suggestedFileName"/>; returns the path, or <see langword="null"/> if cancelled.</summary>
+    /// <summary>Asks where to save a profile, seeded with <paramref name="suggestedFileName"/>; returns the path, or <see langword="null"/> if canceled.</summary>
     string? SaveProfile(string suggestedFileName);
 }

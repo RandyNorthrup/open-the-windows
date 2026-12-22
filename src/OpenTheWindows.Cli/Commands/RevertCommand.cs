@@ -191,7 +191,7 @@ internal static class RevertCommand
 
         stdout.WriteLine(problems == 0
             ? "Every change this product made has been reverted."
-            : string.Create(CultureInfo.InvariantCulture, $"{problems} run(s) could not be reverted; see above."));
+            : string.Create(CultureInfo.InvariantCulture, $"{Quantity.Of(problems, "run")} could not be reverted; see above."));
         return problems == 0 ? ExitCodes.Success : ExitCodes.Error;
     }
 

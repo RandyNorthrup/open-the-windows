@@ -7,9 +7,10 @@ namespace OpenTheWindows.App.Converters;
 /// <summary>
 /// Shows an element when an enum value matches the converter parameter. The
 /// parameter may be a comma-separated list of names, so one section can be
-/// visible for several states (e.g. <c>Completed,Failed</c>). One-way.
+/// visible for several states (e.g. <c>Completed,Failed</c>). Also takes a <see cref="bool"/>
+/// (<c>False</c> shows the element when the value is not set) or a count (<c>0</c>). One-way.
 /// </summary>
-[ValueConversion(typeof(Enum), typeof(Visibility))]
+[ValueConversion(typeof(object), typeof(Visibility))]
 internal sealed class EnumToVisibilityConverter : IValueConverter
 {
     /// <inheritdoc />

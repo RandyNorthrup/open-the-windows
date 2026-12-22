@@ -1,5 +1,8 @@
 using System.Globalization;
+using OpenTheWindows.App.Controls;
 using OpenTheWindows.App.Resources;
+using OpenTheWindows.Core;
+using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Journal;
 
 namespace OpenTheWindows.App.ViewModels;
@@ -10,16 +13,25 @@ namespace OpenTheWindows.App.ViewModels;
 /// </summary>
 internal sealed class HistoryRunViewModel
 {
-    /// <summary>Projects a journal summary; <paramref name="reverted"/> marks a run a later completed revert undid.</summary>
-    public HistoryRunViewModel(JournalSummary summary, bool reverted = false)
+    /// <summary>
+    /// Projects a journal summary, titled from <paramref name="catalog"/>;
+    /// <paramref name="reverted"/> marks a run a later completed revert undid.
+    /// </summary>
+    public HistoryRunViewModel(JournalSummary summary, TweakCatalog catalog, bool reverted = false)
     {
         ArgumentNullException.ThrowIfNull(summary);
         RunId = summary.RunId;
         StartedAtLabel = summary.StartedAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture);
+        DayLabel = summary.StartedAt.LocalDateTime.ToString("D", CultureInfo.CurrentCulture);
+        TimeLabel = summary.StartedAt.LocalDateTime.ToString("t", CultureInfo.CurrentCulture);
         Profile = summary.Profile;
+        Title = RunTitles.For(summary.Profile, catalog);
         ResultLabel = DisplayLabels.For(summary.Result);
+        ResultTone = Tones.For(summary.Result);
         EntryCount = summary.EntryCount;
+        EntryCountLabel = Quantity.Of(summary.EntryCount, "setting");
         IsRevert = summary.RevertOf is not null;
+        Glyph = IsRevert ? Glyphs.Undo : Glyphs.CheckCircle;
         IsReverted = reverted;
         Integrity = summary.Integrity;
         IntegrityLabel = DisplayLabels.For(summary.Integrity);
@@ -33,14 +45,32 @@ internal sealed class HistoryRunViewModel
     /// <summary>When the run started (local time).</summary>
     public string StartedAtLabel { get; }
 
-    /// <summary>The profile/label the run applied.</summary>
+    /// <summary>The day the run started, in full; the list is grouped by it.</summary>
+    public string DayLabel { get; }
+
+    /// <summary>The time of day the run started.</summary>
+    public string TimeLabel { get; }
+
+    /// <summary>The profile/label the run was journaled under.</summary>
     public string Profile { get; }
+
+    /// <summary>What the run did, in words.</summary>
+    public string Title { get; }
+
+    /// <summary>The icon: a change, or an undo.</summary>
+    public string Glyph { get; }
 
     /// <summary>The run's final state.</summary>
     public string ResultLabel { get; }
 
+    /// <summary>The final state's badge color.</summary>
+    public Tone ResultTone { get; }
+
     /// <summary>How many entries the run touched.</summary>
     public int EntryCount { get; }
+
+    /// <summary>How many entries the run touched, in words.</summary>
+    public string EntryCountLabel { get; }
 
     /// <summary>True when this run is itself a revert of another run.</summary>
     public bool IsRevert { get; }
@@ -51,7 +81,7 @@ internal sealed class HistoryRunViewModel
     /// <summary>Whether the run's journal verifies.</summary>
     public JournalIntegrity Integrity { get; }
 
-    /// <summary>The localised integrity label.</summary>
+    /// <summary>The localized integrity label.</summary>
     public string IntegrityLabel { get; }
 
     /// <summary>True when the journal can be trusted for revert (it verifies, or verification is deferred to the revert).</summary>
@@ -69,5 +99,5 @@ internal sealed class HistoryRunViewModel
 
     /// <summary>Spoken by screen readers for the list item.</summary>
     public override string ToString() => string.Create(CultureInfo.CurrentCulture,
-        $"{StartedAtLabel}, {Profile}, {ResultLabel}, {EntryCount} entries{(IsReverted ? ", reverted" : string.Empty)}{(IsTrusted ? string.Empty : ", " + IntegrityLabel)}");
+        $"{StartedAtLabel}, {Title}, {ResultLabel}, {EntryCountLabel}{(IsRevert ? ", undo of an earlier run" : string.Empty)}{(IsReverted ? ", undone" : string.Empty)}{(IsTrusted ? string.Empty : ", " + IntegrityLabel)}");
 }

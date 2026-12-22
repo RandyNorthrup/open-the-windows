@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
+using OpenTheWindows.Core;
+using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Journal;
 
@@ -21,8 +23,11 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
 {
     private readonly IApplyCoordinator _coordinator;
     private readonly IDialogService _dialog;
+    private readonly TweakCatalog _catalog;
+    private readonly ScanResults _scanResults;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedRun))]
     private HistoryRunViewModel? _selectedRun;
 
     [ObservableProperty]
@@ -32,18 +37,25 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
     private string _status = string.Empty;
 
     [ObservableProperty]
-    private string _detailStatus = string.Empty;
+    private string? _detailStatus;
 
     [ObservableProperty]
     private bool _isBusy;
 
-    /// <summary>Creates the page over the apply coordinator and the dialog service.</summary>
-    public HistoryViewModel(IApplyCoordinator coordinator, IDialogService dialog)
+    /// <summary>
+    /// Creates the page over the apply coordinator, the dialog service, the catalog that titles
+    /// the entries, and the shared scan results, which a revert makes out of date.
+    /// </summary>
+    public HistoryViewModel(IApplyCoordinator coordinator, IDialogService dialog, TweakCatalog catalog, ScanResults scanResults)
     {
         ArgumentNullException.ThrowIfNull(coordinator);
         ArgumentNullException.ThrowIfNull(dialog);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(scanResults);
         _coordinator = coordinator;
         _dialog = dialog;
+        _catalog = catalog;
+        _scanResults = scanResults;
     }
 
     /// <inheritdoc />
@@ -57,6 +69,12 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
 
     /// <summary>The entries of the selected run (loaded when a run is selected).</summary>
     public ObservableCollection<HistoryEntryViewModel> Entries { get; } = [];
+
+    /// <summary>Whether a run is selected.</summary>
+    public bool HasSelectedRun => SelectedRun is not null;
+
+    /// <summary>Whether there are no runs to show.</summary>
+    public bool IsEmpty => Runs.Count == 0;
 
     /// <summary>Whether the selected run can be reverted right now.</summary>
     public bool CanRevert => SelectedRun?.CanRevert == true && !IsBusy;
@@ -84,18 +102,19 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
                 .Select(s => s.RevertOf!.Value)];
             foreach (JournalSummary summary in history)
             {
-                Runs.Add(new HistoryRunViewModel(summary, reverted.Contains(summary.RunId)));
+                Runs.Add(new HistoryRunViewModel(summary, _catalog, reverted.Contains(summary.RunId)));
             }
 
             Status = Runs.Count == 0
                 ? "No runs yet."
-                : string.Create(CultureInfo.CurrentCulture, $"{Runs.Count} run(s).");
+                : string.Create(CultureInfo.CurrentCulture, $"{Quantity.Of(Runs.Count, "run")}. Undoing a run puts back the values it replaced.");
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
             Status = string.Create(CultureInfo.CurrentCulture, $"Could not read the history: {ex.Message}");
         }
 
+        OnPropertyChanged(nameof(IsEmpty));
         NotifyRevertState();
     }
 
@@ -104,7 +123,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
     private async Task LoadDetailsAsync(HistoryRunViewModel? run)
     {
         Entries.Clear();
-        DetailStatus = string.Empty;
+        DetailStatus = null;
         if (run is null)
         {
             return;
@@ -120,10 +139,10 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
 
             foreach (JournalEntry entry in record.Entries)
             {
-                Entries.Add(new HistoryEntryViewModel(entry));
+                Entries.Add(new HistoryEntryViewModel(entry, _catalog, run.IsRevert));
             }
 
-            DetailStatus = record.Entries.Count == 0 ? "This run changed nothing." : string.Empty;
+            DetailStatus = record.Entries.Count == 0 ? "This run changed nothing." : null;
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
@@ -135,7 +154,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
     private async Task RevertAsync()
     {
         if (SelectedRun is not { } run || !_dialog.Confirm(Title,
-            string.Create(CultureInfo.CurrentCulture, $"Revert the run from {run.StartedAtLabel}? This restores the values it changed.")))
+            string.Create(CultureInfo.CurrentCulture, $"Undo “{run.Title}” from {run.StartedAtLabel}? This puts back the values it changed ({run.EntryCountLabel}).")))
         {
             return;
         }
@@ -147,7 +166,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
     private async Task RevertEntryAsync()
     {
         if (SelectedRun is not { } run || SelectedEntry is not { } entry || !_dialog.Confirm(Title,
-            string.Create(CultureInfo.CurrentCulture, $"Revert only “{entry.Id}” from the run of {run.StartedAtLabel}? The rest of that run stays applied.")))
+            string.Create(CultureInfo.CurrentCulture, $"Undo only “{entry.Title}” from the run of {run.StartedAtLabel}? The rest of that run stays applied.")))
         {
             return;
         }
@@ -159,7 +178,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
     private async Task UndoEverythingAsync()
     {
         if (!_dialog.Confirm(Title,
-            "Undo everything Open the Windows has changed on this PC? Every run that is not already reverted is reverted, newest first. Each revert is recorded, so it shows here afterwards."))
+            "Undo everything Open the Windows has changed on this PC? Every run that is not undone yet is undone, newest first. Each undo is recorded, so it shows here afterwards."))
         {
             return;
         }
@@ -180,6 +199,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
             IsBusy = false;
         }
 
+        _scanResults.Forget();
         Refresh();
     }
 
@@ -200,6 +220,7 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
             IsBusy = false;
         }
 
+        _scanResults.Forget();
         Refresh();
     }
 
@@ -211,26 +232,33 @@ internal sealed partial class HistoryViewModel : ObservableObject, IPageViewMode
         }
 
         int clean = results.Count(r => r.Result.State == RunState.Completed);
-        string summary = string.Create(CultureInfo.CurrentCulture, $"Reverted {clean} of {results.Count} run(s).");
-        return clean == results.Count ? summary : summary + " Select a run to see which entries did not revert.";
+        string summary = string.Create(CultureInfo.CurrentCulture, $"Undid {clean} of {Quantity.Of(results.Count, "run")}.");
+        return clean == results.Count ? summary : summary + " Select a run to see which settings were not put back.";
     }
 
     private static string Describe(RevertResult result)
     {
         if (result.AlreadyReverted)
         {
-            return "That was already reverted; nothing was changed.";
+            return "That was already undone, so nothing was changed.";
         }
 
         if (result.State == RunState.Completed)
         {
-            return "Reverted.";
+            return "Done. The earlier values are back.";
         }
 
-        string? reason = result.Entries.Select(e => e.Note).FirstOrDefault(n => !string.IsNullOrEmpty(n));
-        return reason is null
-            ? "The revert did not complete cleanly; see the history for details."
-            : string.Create(CultureInfo.CurrentCulture, $"The revert did not go ahead: {reason}");
+        // A run can be put back in part: some settings restored, others not (a removed app, a failed write).
+        string? reason = result.Entries.Where(e => e.Result != ApplyState.Applied).Select(e => e.Note).FirstOrDefault(n => !string.IsNullOrEmpty(n));
+        if (reason is null)
+        {
+            return "Not everything could be put back. Select the new run in the list to see what happened.";
+        }
+
+        int undone = result.Entries.Count(e => e.Result == ApplyState.Applied);
+        return undone == 0
+            ? string.Create(CultureInfo.CurrentCulture, $"Nothing was undone: {reason}")
+            : string.Create(CultureInfo.CurrentCulture, $"Undid {undone} of {Quantity.Of(result.Entries.Count, "setting")}. The rest could not be put back: {reason}");
     }
 
     partial void OnSelectedRunChanged(HistoryRunViewModel? value)

@@ -23,7 +23,7 @@ internal sealed class ApplyFlowLauncher : IApplyFlowLauncher
     }
 
     /// <inheritdoc />
-    public void Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options)
+    public bool Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options)
     {
         ApplyFlowViewModel flow = _flowFactory();
 
@@ -37,5 +37,6 @@ internal sealed class ApplyFlowLauncher : IApplyFlowLauncher
             Owner = Application.Current?.MainWindow,
         };
         dialog.ShowDialog();
+        return flow.HasRun;
     }
 }

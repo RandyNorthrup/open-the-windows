@@ -42,7 +42,7 @@ public sealed class EndOfServicingCalendar
         using Stream stream = assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException($"Embedded resource '{ResourceName}' is missing.");
         EndOfServicingDocument document = JsonSerializer.Deserialize(stream, EndOfServicingJsonContext.Default.EndOfServicingDocument)
-            ?? throw new InvalidOperationException("The end-of-servicing calendar deserialised to null.");
+            ?? throw new InvalidOperationException("The end-of-servicing calendar deserialized to null.");
         return new EndOfServicingCalendar(document);
     }
 

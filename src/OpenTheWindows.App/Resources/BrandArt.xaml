@@ -7,5 +7,5 @@
         high-quality filtering where it is shown. Built from assets/open-the-windows-icon.png,
         as is the exe / taskbar icon Resources/OpenTheWindows.ico.
     -->
-    <BitmapImage x:Key="OtwMark" UriSource="/Resources/OpenTheWindowsMark.png" CacheOption="OnLoad" />
+    <BitmapImage x:Key="OtwMark" UriSource="pack://application:,,,/OpenTheWindows;component/Resources/OpenTheWindowsMark.png" CacheOption="OnLoad" />
 </ResourceDictionary>

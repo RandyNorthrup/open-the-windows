@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace OpenTheWindows.Core.Model;
 
-/// <summary>Serialises <see cref="TweakId"/> as its string value and validates on read.</summary>
+/// <summary>Serializes <see cref="TweakId"/> as its string value and validates on read.</summary>
 public sealed class TweakIdJsonConverter : JsonConverter<TweakId>
 {
     public override TweakId Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

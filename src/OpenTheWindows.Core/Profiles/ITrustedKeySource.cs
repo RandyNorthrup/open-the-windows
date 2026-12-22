@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Profiles;
 
 /// <summary>
-/// The public keys a machine trusts to sign profiles and catalogue files. The
+/// The public keys a machine trusts to sign profiles and catalog files. The
 /// Windows implementation reads only keys held in an administrator-owned folder and
 /// owned by an administrator, so a standard user cannot add a signer.
 /// </summary>

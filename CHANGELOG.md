@@ -6,6 +6,48 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- GUI Dashboard: **Check this PC** runs the 28 read-only health checks and a scan of every
+  setting in one go. Results are sorted into *needs attention*, *worth a look* and fine, each
+  with what it means and what to do. Every settings page then shows the same scan, without
+  scanning again.
+- GUI **All settings** page: search every setting of every category at once.
+- GUI **How it works** page: what each level, risk, badge and result means, in plain words.
+- Settings pages group their entries under topics (for example *AI, Copilot and Recall*) and
+  explain the selected one: what it does, why you might want it, what to watch out for, how to
+  undo it, and the technical details with links to the sources. **Security** and **All settings**
+  can be filtered by published baseline.
+- GUI Profiles: how far a profile goes in each category, and what to know before applying it.
+- End-of-servicing dates for Windows 11 26H2 (Home and Pro 2028-10-10, Enterprise and Education
+  2029-10-09). The calendar now cites Microsoft's Windows 11 release information page.
+- `build/wiki-settings.ps1` writes the wiki's settings reference from the catalog.
+
+### Changed
+
+- GUI redesign: a menu grouped by purpose, cards, icons and tinted badges in light and dark, and
+  descriptions on every page. **Updates** is split into **Windows Update** (do something now) and
+  **Update settings** (lasting rules); **Shell** is now **Taskbar & Explorer**, **Startup** is
+  **Startup apps**, and *Revert* is called *Undo*.
+- The review window shows what will change by category, with the exact steps behind **Details**,
+  and says how the run ended in one sentence. When a check stops a run, it gives the reason and
+  what to do, instead of an empty result.
+- HTML reports (`--html`) have a summary, colored results and a print layout.
+- `otw health` explains its results in plain words.
+- Counts read naturally ("1 day", "2 days") instead of "day(s)" in the CLI, the GUI and reports.
+- Texts, catalog entries and documentation use US spelling.
+- README and wiki describe the redesigned app, with new screenshots. The wiki has new guides for
+  the dashboard, choosing settings, review and apply, and undo, a *What Should I Use?* page, and a
+  reference of every setting.
+
+### Fixed
+
+- Health checks: device-management enrollment, the recovery environment and the local password
+  policy are read correctly.
+- History offers undo only where it can work: a run that undid another one cannot itself be
+  undone, and its entries read *Put back*.
+- Windows Update page: the box for staying on a release starts at the held or running release.
+
 ## [0.3.0] - 2026-11-08
 
 ### Added

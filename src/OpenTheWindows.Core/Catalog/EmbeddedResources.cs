@@ -4,15 +4,15 @@ using System.Text.Json;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Shared plumbing for the embedded-resource loaders (catalogue, profiles and
-/// baselines): manifest-name normalisation, resource-text reading, and forgiving
+/// Shared plumbing for the embedded-resource loaders (catalog, profiles and
+/// baselines): manifest-name normalization, resource-text reading, and forgiving
 /// JSON parsing that reports a failure as a <see cref="CatalogIssue"/> rather than
-/// throwing. Centralised so the loaders do not each carry a copy of it.
+/// throwing. Centralized so the loaders do not each carry a copy of it.
 /// </summary>
 internal static class EmbeddedResources
 {
     /// <summary>
-    /// Maps the normalised logical name (forward slashes) to the actual manifest
+    /// Maps the normalized logical name (forward slashes) to the actual manifest
     /// name. MSBuild's <c>%(RecursiveDir)</c> yields backslashes on Windows, so the
     /// embedded names contain a backslash before the file name; callers use
     /// forward-slash logical names such as "catalog/privacy/file.json".

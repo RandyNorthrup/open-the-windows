@@ -15,7 +15,7 @@ internal static class CsvWriting
         => writer.WriteLine(string.Join(',', fields.Select(Escape)));
 
     /// <summary>
-    /// Neutralises a leading formula character, then quotes the field when it contains
+    /// Neutralizes a leading formula character, then quotes the field when it contains
     /// a comma, quote or newline, doubling embedded quotes.
     /// </summary>
     public static string Escape(string field)

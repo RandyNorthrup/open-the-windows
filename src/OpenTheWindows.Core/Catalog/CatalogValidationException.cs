@@ -1,10 +1,10 @@
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Thrown when a catalogue fails schema or structural validation.</summary>
+/// <summary>Thrown when a catalog fails schema or structural validation.</summary>
 public sealed class CatalogValidationException : Exception
 {
     public CatalogValidationException()
-        : this("The catalogue failed validation.", [])
+        : this("The catalog failed validation.", [])
     {
     }
 

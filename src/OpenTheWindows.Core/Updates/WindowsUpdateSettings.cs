@@ -1,9 +1,9 @@
 namespace OpenTheWindows.Core.Updates;
 
 /// <summary>
-/// Registry locations and value names Windows Update honours, taken verbatim
+/// Registry locations and value names Windows Update honors, taken verbatim
 /// from research 03 (§5.1 pause values, §5.2 Windows Update client policies).
-/// Centralised so the pause calculator, the update-control service and the
+/// Centralized so the pause calculator, the update-control service and the
 /// status dashboard all agree on the exact strings the OS reads.
 /// </summary>
 public static class WindowsUpdateSettings

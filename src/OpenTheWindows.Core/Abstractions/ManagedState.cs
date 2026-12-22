@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Abstractions;
 
-/// <summary>Whether a setting is managed by an organisation, and by which channel.</summary>
+/// <summary>Whether a setting is managed by an organization, and by which channel.</summary>
 public enum ManagedState
 {
     /// <summary>Not managed; the user/administrator owns the setting.</summary>

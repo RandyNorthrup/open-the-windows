@@ -49,7 +49,7 @@
       "sideEffects": [
         "Redundant once diagnostic data is Required and CEIP is off.",
         "Unsupported; cumulative updates may reset the autologger start values.",
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/undergroundwires/privacy.sexy",
@@ -418,8 +418,8 @@
     {
       "id": "privacy.diagnostics.tailored-experiences-policy",
       "title": "Turn off tailored experiences with diagnostic data (policy)",
-      "description": "Sets the Cloud Content policy that stops Windows from using diagnostic data to personalise tips, ads and recommendations for the current user.",
-      "rationale": "The enforced policy version of the tailored experiences setting. Complements the per-user preference toggle by locking the behaviour via policy.",
+      "description": "Sets the Cloud Content policy that stops Windows from using diagnostic data to personalize tips, ads and recommendations for the current user.",
+      "rationale": "The enforced policy version of the tailored experiences setting. Complements the per-user preference toggle by locking the behavior via policy.",
       "category": "Privacy",
       "level": "Balanced",
       "risk": "Safe",

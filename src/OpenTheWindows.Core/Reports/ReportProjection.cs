@@ -2,7 +2,7 @@ using OpenTheWindows.Core.Engine;
 
 namespace OpenTheWindows.Core.Reports;
 
-/// <summary>Builds the serialisable <see cref="ReportDocument"/> from a <see cref="ScanReport"/>.</summary>
+/// <summary>Builds the serializable <see cref="ReportDocument"/> from a <see cref="ScanReport"/>.</summary>
 internal static class ReportProjection
 {
     /// <summary>Version of the report document shape (independent of the product version).</summary>

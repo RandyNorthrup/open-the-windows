@@ -4,7 +4,7 @@ namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
 /// The options shared by every profile command (scan and apply): the profile
-/// name, an optional catalogue override directory, the Draft toggle and the
+/// name, an optional catalog override directory, the Draft toggle and the
 /// single-entry <c>--only</c> selector. Composed by each command's option set so
 /// the declarations live in one place.
 /// </summary>

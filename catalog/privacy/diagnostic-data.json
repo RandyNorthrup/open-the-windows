@@ -5,7 +5,7 @@
       "id": "privacy.diagnostic-data.required-only",
       "title": "Limit diagnostic data to Required",
       "description": "Sets the diagnostic data policy to Required (formerly Basic) so Windows sends only the data needed to keep the device secure and up to date, instead of Optional data (app usage, browsing, inking and typing).",
-      "rationale": "Required is the lowest level honoured on Home and Pro; 'Diagnostic data off' (0) is only honoured on Enterprise, Education and IoT. Windows Update, Defender and Store keep working at Required.",
+      "rationale": "Required is the lowest level honored on Home and Pro; 'Diagnostic data off' (0) is only honored on Enterprise, Education and IoT. Windows Update, Defender and Store keep working at Required.",
       "category": "Privacy",
       "level": "Basic",
       "risk": "Safe",
@@ -166,7 +166,7 @@
     {
       "id": "privacy.recall.disable",
       "title": "Disable Windows Recall",
-      "description": "Sets the WindowsAI policy that disables Recall snapshots (Copilot+ PCs) so no screen history is captured or analysed.",
+      "description": "Sets the WindowsAI policy that disables Recall snapshots (Copilot+ PCs) so no screen history is captured or analyzed.",
       "rationale": "Recall stores continuous screenshots of activity; even encrypted, it is an unwanted data store for privacy-focused and managed devices. The policy is harmless on devices without Recall.",
       "category": "Privacy",
       "level": "Basic",

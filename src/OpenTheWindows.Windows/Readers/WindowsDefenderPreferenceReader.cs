@@ -15,7 +15,7 @@ namespace OpenTheWindows.Windows.Readers;
 /// </summary>
 /// <remarks>
 /// <c>MSFT_MpPreference</c> is a singleton, so the query returns one instance.
-/// A named property is materialised to a <see cref="JsonElement"/> with a
+/// A named property is materialized to a <see cref="JsonElement"/> with a
 /// <see cref="Utf8JsonWriter"/> (trim-safe). When Defender is absent (the WMI
 /// namespace or class is missing) or the property is unknown, the read returns
 /// <see langword="null"/>. Some properties (e.g. exclusion lists) are only

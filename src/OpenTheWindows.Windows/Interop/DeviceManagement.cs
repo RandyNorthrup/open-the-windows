@@ -6,9 +6,9 @@ using OpenTheWindows.Core.Abstractions;
 namespace OpenTheWindows.Windows.Interop;
 
 /// <summary>
-/// Whether an organisation manages this device: enrolled in an MDM service (Intune or
+/// Whether an organization manages this device: enrolled in an MDM service (Intune or
 /// another provider) or joined to an Active Directory domain. On such a device a live
-/// policy value this product did not write came from that organisation.
+/// policy value this product did not write came from that organization.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class DeviceManagement
@@ -32,7 +32,8 @@ internal static partial class DeviceManagement
         return IsDomainJoined() ? ManagedState.GroupPolicy : null;
     }
 
-    private static bool IsMdmEnrolled()
+    /// <summary>Whether this device is enrolled with a real MDM server.</summary>
+    public static bool IsMdmEnrolled()
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using RegistryKey? enrollments = hklm.OpenSubKey(EnrollmentsKey, writable: false);

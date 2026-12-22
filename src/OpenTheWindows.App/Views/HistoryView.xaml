@@ -4,11 +4,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:HistoryViewModel}"
-             d:DesignWidth="900"
-             d:DesignHeight="560">
+             d:DesignWidth="900">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="RunsByDay" Source="{Binding Runs}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="DayLabel" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -16,145 +25,109 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="History"
-                   FontSize="24"
-                   FontWeight="SemiBold"
-                   AutomationProperties.AutomationId="History_Title" />
-
-        <Grid Grid.Row="1" Margin="0,16,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0"
-                       VerticalAlignment="Center"
-                       Opacity="0.75"
-                       Text="{Binding Status}"
-                       AutomationProperties.LiveSetting="Polite"
-                       AutomationProperties.AutomationId="History_Status" />
-            <Button Grid.Column="1"
-                    Content="Re_fresh"
-                    Padding="14,5"
-                    Margin="0,0,8,0"
-                    Command="{Binding RefreshCommand}"
-                    ToolTip="Reload the list of previous change runs from this PC's journal."
-                    AutomationProperties.AutomationId="History_Refresh" />
-            <Button Grid.Column="2"
-                    Content="_Revert run…"
-                    Padding="14,5"
-                    Margin="0,0,8,0"
-                    Command="{Binding RevertCommand}"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="Undo the selected run — restore the exact values it changed. Entries an earlier revert already undid are skipped. Select a revertable run first."
-                    AutomationProperties.AutomationId="History_Revert" />
-            <Button Grid.Column="3"
-                    Content="_Undo everything…"
-                    Padding="14,5"
+        <controls:PageHeader PageKey="{x:Static nav:PageKeys.History}">
+            <Button Content="_Undo everything…" Padding="14,6"
                     Command="{Binding UndoEverythingCommand}"
                     ToolTipService.ShowOnDisabled="True"
-                    ToolTip="Revert every run this app made that is not already reverted, newest first, restoring this PC to how it was before. You are asked to confirm."
+                    ToolTip="Undo every run this app made that is not undone yet, newest first. You are asked to confirm."
                     AutomationProperties.AutomationId="History_UndoEverything" />
-        </Grid>
+        </controls:PageHeader>
 
-        <Grid Grid.Row="2">
+        <DockPanel Grid.Row="1" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Re_fresh" Padding="14,6" Margin="0,0,8,0"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip="Read the list of runs again."
+                        AutomationProperties.AutomationId="History_Refresh" />
+                <Button Content="Undo _run…" Padding="14,6"
+                        Command="{Binding RevertCommand}"
+                        ToolTipService.ShowOnDisabled="True"
+                        ToolTip="Undo the selected run: put back the exact values it replaced. Settings that were already undone are skipped. Select a run first."
+                        AutomationProperties.AutomationId="History_Revert" />
+            </StackPanel>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"
+                       AutomationProperties.AutomationId="History_Status" />
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{x:Static res:Glyphs.History}" Style="{StaticResource AccentIconText}" FontSize="36" HorizontalAlignment="Center" />
+            <TextBlock Text="Nothing has been changed yet" Style="{StaticResource DetailTitleText}" HorizontalAlignment="Center" Margin="0,12,0,4" />
+            <TextBlock Text="When you apply settings, each run shows up here with everything needed to undo it." Style="{StaticResource MutedText}" TextAlignment="Center" />
+        </StackPanel>
+
+        <Grid Grid.Row="2" Visibility="{Binding IsEmpty, Converter={StaticResource EnumToVisibility}, ConverterParameter=False}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.2*" MinWidth="220" />
-                <ColumnDefinition Width="18" />
-                <ColumnDefinition Width="*" MinWidth="220" />
+                <ColumnDefinition Width="1.15*" MinWidth="200" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" MinWidth="200" />
             </Grid.ColumnDefinitions>
 
-            <ListBox Grid.Column="0"
-                     ItemsSource="{Binding Runs}"
+            <ListBox ItemsSource="{Binding Source={StaticResource RunsByDay}}"
                      SelectedItem="{Binding SelectedRun, Mode=TwoWay}"
-                     HorizontalContentAlignment="Stretch"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     Style="{StaticResource PlainList}"
                      AutomationProperties.Name="Runs"
                      AutomationProperties.AutomationId="History_List">
+                <ListBox.GroupStyle>
+                    <GroupStyle HeaderTemplate="{StaticResource GroupHeading}" />
+                </ListBox.GroupStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Margin="0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding StartedAtLabel}" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,16,0" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{Binding Profile}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <WrapPanel>
-                                    <TextBlock Text="{Binding ResultLabel}" FontSize="12" Opacity="0.75" />
-                                    <TextBlock Text="{Binding EntryCount, StringFormat={}{0} entries}" FontSize="12" Opacity="0.75" Margin="10,0,0,0" />
-                                    <TextBlock Text="{Binding IntegrityLabel}" FontSize="12" Margin="10,0,0,0"
-                                               Foreground="{DynamicResource LinkBrush}"
-                                               ToolTip="This run's journal did not verify or could not be read, so it is never replayed."
-                                               Visibility="{Binding IsUntrusted, Converter={StaticResource BoolToVisibility}}" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,2,14,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TimeLabel}" Style="{StaticResource CaptionText}" VerticalAlignment="Top" Margin="12,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource CardHeaderText}" />
+                                <WrapPanel Margin="0,5,0,0">
+                                    <controls:Pill Text="{Binding ResultLabel}" Tone="{Binding ResultTone}" />
+                                    <controls:Pill Text="{Binding EntryCountLabel}" />
+                                    <controls:Pill Text="Undo" Tone="Accent" ToolTip="This run undid an earlier one."
+                                                   Visibility="{Binding IsRevert, Converter={StaticResource BoolToVisibility}}" />
+                                    <controls:Pill Text="Undone" Tone="Accent" ToolTip="A later run undid some or all of this one."
+                                                   Visibility="{Binding IsReverted, Converter={StaticResource BoolToVisibility}}" />
+                                    <controls:Pill Text="{Binding IntegrityLabel}" Tone="Critical"
+                                                   ToolTip="The record of this run was altered or could not be read, so it is never used to undo anything."
+                                                   Visibility="{Binding IsUntrusted, Converter={StaticResource BoolToVisibility}}" />
                                 </WrapPanel>
                             </StackPanel>
-                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                <TextBlock Text="revert" FontSize="11" Opacity="0.6"
-                                           Visibility="{Binding IsRevert, Converter={StaticResource BoolToVisibility}}" />
-                                <TextBlock Text="reverted" FontSize="11" Opacity="0.6"
-                                           ToolTip="A later revert undid some or all of this run."
-                                           Visibility="{Binding IsReverted, Converter={StaticResource BoolToVisibility}}" />
-                            </StackPanel>
-                        </Grid>
+                        </DockPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <!-- Detail pane: the selected run's entries, with per-entry revert -->
-            <Border Grid.Column="2"
-                    Padding="12"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    BorderBrush="{DynamicResource CardBorderBrush}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right"
-                                Content="Revert _entry…"
-                                Padding="12,4"
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="8">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="8">
+                        <Button DockPanel.Dock="Right" Content="Undo _setting…" Padding="12,5" Margin="12,0,0,0"
                                 Command="{Binding RevertEntryCommand}"
                                 ToolTipService.ShowOnDisabled="True"
-                                ToolTip="Undo only the selected entry of the selected run; the rest of the run stays applied. Select an applied entry first."
+                                ToolTip="Undo only the selected setting. The rest of the run stays. Select a setting that was applied first."
                                 AutomationProperties.AutomationId="History_RevertEntry" />
-                        <TextBlock Text="Entries in this run" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="Settings in this run" Style="{StaticResource CardHeaderText}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <TextBlock Grid.Row="1"
-                               Text="{Binding DetailStatus}"
-                               TextWrapping="Wrap"
-                               Opacity="0.75"
-                               Margin="0,0,0,6"
+                    <TextBlock DockPanel.Dock="Top" Text="Select a run to see its settings." Style="{StaticResource MutedText}" Margin="8,0"
+                               Visibility="{Binding HasSelectedRun, Converter={StaticResource EnumToVisibility}, ConverterParameter=False}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding DetailStatus}" Style="{StaticResource MutedText}" Margin="8,0"
+                               Visibility="{Binding DetailStatus, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
                                AutomationProperties.AutomationId="History_DetailStatus" />
-                    <ListBox Grid.Row="2"
-                             ItemsSource="{Binding Entries}"
+                    <ListBox ItemsSource="{Binding Entries}"
                              SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
-                             HorizontalContentAlignment="Stretch"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             AutomationProperties.Name="Entries in the selected run"
+                             Style="{StaticResource PlainList}"
+                             AutomationProperties.Name="Settings in the selected run"
                              AutomationProperties.AutomationId="History_Entries">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="0,3">
-                                    <TextBlock Text="{Binding Id}" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding ResultLabel}" FontSize="12" Opacity="0.75" />
-                                        <TextBlock Text="{Binding RiskLabel}" FontSize="12" Opacity="0.75" Margin="10,0,0,0" />
-                                    </StackPanel>
+                                <StackPanel ToolTip="{Binding Id}">
+                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                    <WrapPanel Margin="0,5,0,0">
+                                        <controls:Pill Text="{Binding ResultLabel}" Tone="{Binding ResultTone}" />
+                                        <controls:Pill Text="{Binding RiskLabel}" Tone="{Binding RiskTone}" ToolTip="The setting's risk." />
+                                    </WrapPanel>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                </Grid>
+                </DockPanel>
             </Border>
         </Grid>
     </Grid>

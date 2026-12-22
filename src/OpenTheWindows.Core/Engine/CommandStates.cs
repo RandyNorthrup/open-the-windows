@@ -7,7 +7,7 @@ using OpenTheWindows.Core.Catalog.Actions;
 namespace OpenTheWindows.Core.Engine;
 
 /// <summary>
-/// Captures, before a catalogue command runs, the state that command changes, and turns
+/// Captures, before a catalog command runs, the state that command changes, and turns
 /// that captured state back into the commands that restore it — so a revert puts back what
 /// was there, not a fixed "off" (a static <c>auditpol … /success:disable</c> would turn off
 /// auditing Windows does by default; a static <c>/hibernate on</c> would turn hibernation on

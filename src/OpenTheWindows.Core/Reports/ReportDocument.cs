@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Reports;
 
-/// <summary>Serialisable projection of a scan report (the JSON/HTML shape).</summary>
+/// <summary>Serializable projection of a scan report (the JSON/HTML shape).</summary>
 internal sealed record ReportDocument(
     string SchemaVersion,
     DateTimeOffset GeneratedAt,

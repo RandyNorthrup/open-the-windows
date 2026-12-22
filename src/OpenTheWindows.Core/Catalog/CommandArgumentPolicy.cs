@@ -4,7 +4,7 @@ using OpenTheWindows.Core.Catalog.Actions;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// The exact argument shapes a catalogue <see cref="CommandAction"/> may pass to
+/// The exact argument shapes a catalog <see cref="CommandAction"/> may pass to
 /// each allow-listed executable. An allow-listed binary is not enough on its own:
 /// <c>powercfg</c>, <c>fsutil</c> and <c>auditpol</c> each have verbs that do far
 /// more than a tweak needs, so every argument vector (apply and revert) must match
@@ -32,7 +32,7 @@ public static class CommandArgumentPolicy
 
     /// <summary>
     /// The schemes and the hidden template Windows ships (Balanced, High performance, Power saver,
-    /// Ultimate Performance). A catalogue command may activate or copy them but never delete one or
+    /// Ultimate Performance). A catalog command may activate or copy them but never delete one or
     /// copy over one: deleting the hidden Ultimate Performance template removes it from the PC.
     /// </summary>
     private static readonly HashSet<Guid> BuiltInSchemes =
@@ -87,7 +87,7 @@ public static class CommandArgumentPolicy
                 $"Arguments '{string.Join(' ', arguments)}' are not a permitted form for '{executable}'.");
     }
 
-    /// <summary>The executables this policy recognises, matching <see cref="CommandAction.AllowedExecutables"/>.</summary>
+    /// <summary>The executables this policy recognizes, matching <see cref="CommandAction.AllowedExecutables"/>.</summary>
     public static IReadOnlyList<string> Executables { get; } = [Powercfg, Fsutil, Auditpol];
 
     private static bool IsPowercfg(IReadOnlyList<string> args)
@@ -100,7 +100,7 @@ public static class CommandArgumentPolicy
 
         if (args.Count == VerbTypeAndValue && PowercfgDuplicateVerbs.Contains(args[0]))
         {
-            // A copy into a scheme GUID of the catalogue's own, so it can be activated and deleted again.
+            // A copy into a scheme GUID of the catalog's own, so it can be activated and deleted again.
             return Guid.TryParseExact(args[1], "D", out _)
                 && Guid.TryParseExact(args[2], "D", out Guid destination)
                 && !BuiltInSchemes.Contains(destination);

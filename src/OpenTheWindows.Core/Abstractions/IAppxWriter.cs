@@ -4,7 +4,7 @@ namespace OpenTheWindows.Core.Abstractions;
 
 /// <summary>
 /// Removes and reprovisions Appx/MSIX packages. Removal is not reversible by this
-/// product: the catalogue entry's reinstall hint says how to get the app back.
+/// product: the catalog entry's reinstall hint says how to get the app back.
 /// Reprovisioning after a deprovision only works while Windows still has the
 /// package staged; on Windows 11 24H2/25H2 an all-users removal deletes the
 /// package files, so the attempt fails and the revert reports the entry as not

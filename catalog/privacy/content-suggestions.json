@@ -210,7 +210,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat",
@@ -275,7 +275,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat"
@@ -329,7 +329,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat",
@@ -384,7 +384,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat"
@@ -437,7 +437,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil)."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat",
@@ -570,7 +570,7 @@
       "id": "privacy.nags.disable-account-state-content",
       "title": "Turn off account-state upsell content",
       "description": "Applies the Cloud Content policy that removes Microsoft account and Microsoft 365 upsell content from Settings and other surfaces.",
-      "rationale": "Removes subscription upsell prompts; the content-delivery manager honours this policy only on Enterprise and Education editions.",
+      "rationale": "Removes subscription upsell prompts; the content-delivery manager honors this policy only on Enterprise and Education editions.",
       "category": "Privacy",
       "level": "Balanced",
       "risk": "Caution",
@@ -730,8 +730,8 @@
     },
     {
       "id": "privacy.content.disable-cloud-optimized-content",
-      "title": "Turn off cloud-optimised content",
-      "description": "Applies the policy that stops Windows from fetching server-driven 'cloud optimised' content and falls back to local content.",
+      "title": "Turn off cloud-optimized content",
+      "description": "Applies the policy that stops Windows from fetching server-driven 'cloud optimized' content and falls back to local content.",
       "rationale": "Removes another server-driven suggestion channel; effective on Enterprise and Education editions.",
       "category": "Privacy",
       "level": "Balanced",
@@ -922,7 +922,7 @@
     {
       "id": "privacy.content.hide-start-recommended-section",
       "title": "Remove the Recommended section from Start",
-      "description": "Applies the policy that hides the entire 'Recommended' area of the Start menu, including personalised website suggestions.",
+      "description": "Applies the policy that hides the entire 'Recommended' area of the Start menu, including personalized website suggestions.",
       "rationale": "The Recommended area surfaces suggested and recent content; removing it is a bigger change because it also hides your recent files.",
       "category": "Privacy",
       "level": "Balanced",

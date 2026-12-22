@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Persistence;
 using OpenTheWindows.Core.Startup;
 
@@ -35,7 +36,7 @@ internal sealed partial class StartupViewModel : ObservableObject, IPageViewMode
     private string _status = string.Empty;
 
     [ObservableProperty]
-    private string _watchStatus = "Record a baseline, then compare later to see what started running automatically since.";
+    private string _watchStatus = "Some programs add themselves to the places Windows starts things from. Record a baseline now, then compare after installing something to see what it added.";
 
     /// <summary>Creates the page over the activity coordinator and the dialog service.</summary>
     public StartupViewModel(IActivityCoordinator coordinator, IDialogService dialog)
@@ -85,7 +86,7 @@ internal sealed partial class StartupViewModel : ObservableObject, IPageViewMode
 
             Status = apps.Count == 0
                 ? "No startup apps found."
-                : string.Create(CultureInfo.CurrentCulture, $"{apps.Count} startup app(s), {apps.Count(a => !a.Enabled)} turned off.");
+                : string.Create(CultureInfo.CurrentCulture, $"{Quantity.Of(apps.Count, "startup app")}, {apps.Count(a => !a.Enabled)} turned off.");
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
@@ -100,7 +101,7 @@ internal sealed partial class StartupViewModel : ObservableObject, IPageViewMode
     private async Task TurnOffAsync()
     {
         if (SelectedApp is { } item && _dialog.Confirm(Title, string.Create(CultureInfo.CurrentCulture,
-                $"Stop “{item.Name}” starting when you sign in? It stays installed, and you can turn it back on here or revert the change from History.")))
+                $"Stop “{item.Name}” starting when you sign in? It stays installed, and you can turn it back on here or undo the change from History.")))
         {
             await ToggleAsync(enable: false).ConfigureAwait(true);
         }
@@ -148,7 +149,7 @@ internal sealed partial class StartupViewModel : ObservableObject, IPageViewMode
         {
             PersistenceSnapshot snapshot = await _coordinator.TakeSnapshotAsync().ConfigureAwait(true);
             Changes.Clear();
-            return string.Create(CultureInfo.CurrentCulture, $"Recorded {snapshot.Items.Count} autostarts as the baseline ({snapshot.TakenAt.LocalDateTime:g}).");
+            return string.Create(CultureInfo.CurrentCulture, $"Recorded {Quantity.Of(snapshot.Items.Count, "autostart")} as the baseline ({snapshot.TakenAt.LocalDateTime:g}).");
         }).ConfigureAwait(true);
     }
 
@@ -171,7 +172,7 @@ internal sealed partial class StartupViewModel : ObservableObject, IPageViewMode
 
             return comparison.Changes.Count == 0
                 ? string.Create(CultureInfo.CurrentCulture, $"Nothing changed since the baseline of {comparison.Baseline.TakenAt.LocalDateTime:g}.")
-                : string.Create(CultureInfo.CurrentCulture, $"{comparison.Changes.Count} change(s) since the baseline of {comparison.Baseline.TakenAt.LocalDateTime:g}.");
+                : string.Create(CultureInfo.CurrentCulture, $"{Quantity.Of(comparison.Changes.Count, "change")} since the baseline of {comparison.Baseline.TakenAt.LocalDateTime:g}.");
         }).ConfigureAwait(true);
     }
 

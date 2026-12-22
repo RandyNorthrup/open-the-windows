@@ -4,7 +4,7 @@ using OpenTheWindows.Core.Catalog.Actions;
 
 namespace OpenTheWindows.Core.Tests.Catalog;
 
-/// <summary>Each catalogue action reads as one plain sentence (no record dump).</summary>
+/// <summary>Each catalog action reads as one plain sentence (no record dump).</summary>
 public sealed class ActionTextTests
 {
     private static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);

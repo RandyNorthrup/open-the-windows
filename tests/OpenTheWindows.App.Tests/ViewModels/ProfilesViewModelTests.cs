@@ -2,6 +2,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
 using OpenTheWindows.App.Navigation;
+using OpenTheWindows.App.Services;
 using OpenTheWindows.App.Tests.Fakes;
 using OpenTheWindows.App.ViewModels;
 using OpenTheWindows.Core.Abstractions;
@@ -23,13 +24,14 @@ public sealed class ProfilesViewModelTests
     private readonly FakeFileDialogService _fileDialog = new();
     private readonly AppSettings _settings = new();
     private readonly FakeApplyCoordinator _coordinator = new();
+    private readonly ScanResults _scanResults = new();
 
     private readonly string _trustStore = Directory.CreateTempSubdirectory("otw-gui-trust").FullName;
     private ProfilePolicy _policy = ProfilePolicy.Unrestricted;
 
     private DirectoryTrustedKeySource Keys => new(_trustStore);
 
-    private ProfilesViewModel Build() => new(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator);
+    private ProfilesViewModel Build() => new(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator, _scanResults);
 
     private static string TempPath() => Path.Combine(Path.GetTempPath(), $"otw-{Guid.NewGuid():N}.json");
 
@@ -157,13 +159,14 @@ public sealed class ProfilesViewModelTests
     [Fact]
     public void Rejects_null_dependencies()
     {
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(null!, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, null!, _fileDialog, _settings, Keys, _policy, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, null!, _settings, Keys, _policy, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, null!, Keys, _policy, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, null!, _policy, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, null!, _coordinator));
-        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, null!));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(null!, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, null!, _fileDialog, _settings, Keys, _policy, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, null!, _settings, Keys, _policy, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, null!, Keys, _policy, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, null!, _policy, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, null!, _coordinator, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, null!, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new ProfilesViewModel(Catalog, Facts, _launcher, _fileDialog, _settings, Keys, _policy, _coordinator, null!));
     }
 
     [Fact]

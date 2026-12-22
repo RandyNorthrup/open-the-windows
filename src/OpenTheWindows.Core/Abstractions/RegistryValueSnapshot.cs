@@ -6,7 +6,7 @@ namespace OpenTheWindows.Core.Abstractions;
 /// <summary>
 /// The observed state of a single registry value. <see cref="Data"/> is the raw
 /// value as JSON (number, string, string array or base64) so it can be compared
-/// against a catalogue action's declared value without a type-specific reader.
+/// against a catalog action's declared value without a type-specific reader.
 /// </summary>
 /// <param name="Exists">Whether the value is present.</param>
 /// <param name="Type">The value's registry type, or <see langword="null"/> when absent.</param>

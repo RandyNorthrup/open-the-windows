@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace OpenTheWindows.Core.Audit;
 
 /// <summary>
-/// Source-generated serialisation for the audit report (trim/AOT safe). Enums are
+/// Source-generated serialization for the audit report (trim/AOT safe). Enums are
 /// written with their framework labels (severity) and names (outcome); a null
 /// signature is omitted so an unsigned report has no empty envelope.
 /// </summary>

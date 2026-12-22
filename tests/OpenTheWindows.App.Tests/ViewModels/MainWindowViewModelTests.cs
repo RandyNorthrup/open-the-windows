@@ -5,13 +5,13 @@ using OpenTheWindows.Core;
 
 namespace OpenTheWindows.App.Tests.ViewModels;
 
-/// <summary>Shell navigation behaviour, driven with a fake navigation service (no UI thread).</summary>
+/// <summary>Shell navigation behavior, driven with a fake navigation service (no UI thread).</summary>
 public sealed class MainWindowViewModelTests
 {
     private static readonly IReadOnlyList<NavigationItem> Pages =
     [
-        new(PageKeys.Dashboard, "Dashboard"),
-        new(PageKeys.About, "About"),
+        ShellNavigation.Find(PageKeys.Dashboard),
+        ShellNavigation.Find(PageKeys.About),
     ];
 
     [Fact]

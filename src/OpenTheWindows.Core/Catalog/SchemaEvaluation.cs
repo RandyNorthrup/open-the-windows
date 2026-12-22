@@ -4,7 +4,7 @@ using Json.Schema;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Shared JSON Schema evaluation for catalogue and profile documents. Uses the
+/// Shared JSON Schema evaluation for catalog and profile documents. Uses the
 /// cheap pass/fail evaluation first and only builds the expensive per-location
 /// detail output when a document is invalid, then maps each violation to a
 /// <see cref="CatalogIssue"/>.
@@ -23,7 +23,7 @@ internal static class SchemaEvaluation
     /// <param name="schema">Compiled schema to evaluate against.</param>
     /// <param name="root">The document root element.</param>
     /// <param name="source">Source name (logical resource name or file path) for the findings.</param>
-    /// <param name="schemaLabel">Human label for the fallback message, e.g. "catalogue schema".</param>
+    /// <param name="schemaLabel">Human label for the fallback message, e.g. "catalog schema".</param>
     /// <param name="issues">Findings accumulator.</param>
     public static bool Validate(JsonSchema schema, JsonElement root, string source, string schemaLabel, List<CatalogIssue> issues)
     {

@@ -1,10 +1,11 @@
+using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Audit;
 
 namespace OpenTheWindows.App.Services;
 
 /// <summary>
-/// The GUI's read-only audit boundary: the built-in baselines and an async audit
-/// against one of them. Implementations run the audit off the UI thread.
+/// The GUI's read-only audit boundary: the built-in baselines, an async audit against one
+/// of them, and the machine health checks. Implementations run both off the UI thread.
 /// </summary>
 internal interface IAuditCoordinator
 {
@@ -13,4 +14,7 @@ internal interface IAuditCoordinator
 
     /// <summary>Audits the machine against <paramref name="baseline"/> on the thread pool.</summary>
     Task<AuditReport> AuditAsync(Baseline baseline);
+
+    /// <summary>Runs the machine health checks on the thread pool.</summary>
+    Task<IReadOnlyList<HealthCheckResult>> HealthAsync();
 }

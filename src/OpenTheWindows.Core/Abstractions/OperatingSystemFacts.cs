@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Abstractions;
 
 /// <summary>
-/// Snapshot of OS identity used for support checks and catalogue applicability.
+/// Snapshot of OS identity used for support checks and catalog applicability.
 /// </summary>
 /// <param name="ProductName">e.g. "Windows 11 Pro" (registry <c>ProductName</c>, corrected for Windows 11).</param>
 /// <param name="EditionId">Registry <c>EditionID</c>, e.g. "Professional", "Enterprise", "Core" (Home).</param>

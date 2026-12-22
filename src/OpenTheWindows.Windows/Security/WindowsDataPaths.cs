@@ -20,7 +20,7 @@ public static class WindowsDataPaths
     /// <summary>Reports written by the scheduled remediation and audit tasks.</summary>
     public static string Reports { get; } = Path.Combine(Root, "reports");
 
-    /// <summary>Public keys trusted to sign profiles and catalogues.</summary>
+    /// <summary>Public keys trusted to sign profiles and catalogs.</summary>
     public static string TrustedKeys { get; } = Path.Combine(Root, "trusted-keys");
 
     /// <summary>Profile files copied here for the scheduled task and the per-user logon fallback to read.</summary>

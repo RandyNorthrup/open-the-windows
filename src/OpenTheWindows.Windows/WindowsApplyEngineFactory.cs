@@ -33,7 +33,7 @@ public static class WindowsApplyEngineFactory
     /// <summary>
     /// Builds the engine for an unelevated per-user run (the Active Setup logon fallback),
     /// which writes only the caller's own hive: its journal and audit trail live under the
-    /// caller's <c>%LocalAppData%</c>, and it serialises on a per-session lock.
+    /// caller's <c>%LocalAppData%</c>, and it serializes on a per-session lock.
     /// </summary>
     public static ApplyEngine CreateForCurrentUser()
         => Build(

@@ -1,4 +1,5 @@
 using OpenTheWindows.App.Resources;
+using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Journal;
 
@@ -14,6 +15,13 @@ public sealed class DisplayLabelsTests
 
         Assert.Equal(states.Length, states.Select(DisplayLabels.For).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal("Not reversible", DisplayLabels.For(ApplyState.NotReversible));
+    }
+
+    [Fact]
+    public void Every_blocked_run_is_explained()
+    {
+        Assert.All(Enum.GetValues<PreflightCheck>(), check => Assert.EndsWith(".", DisplayLabels.Explain(new PreflightIssue(check, true, "Detail.")), StringComparison.Ordinal));
+        Assert.Equal("Detail.", DisplayLabels.Explain(new PreflightIssue(PreflightCheck.SupportedOs, true, "Detail.")));
     }
 
     [Fact]

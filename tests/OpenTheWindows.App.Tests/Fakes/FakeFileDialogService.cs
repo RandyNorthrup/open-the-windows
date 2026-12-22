@@ -2,7 +2,7 @@ using OpenTheWindows.App.Services;
 
 namespace OpenTheWindows.App.Tests.Fakes;
 
-/// <summary>Scriptable <see cref="IFileDialogService"/>: returns the paths a test sets (null = cancelled).</summary>
+/// <summary>Scriptable <see cref="IFileDialogService"/>: returns the paths a test sets (null = canceled).</summary>
 internal sealed class FakeFileDialogService : IFileDialogService
 {
     /// <summary>The path <see cref="OpenProfile"/> returns.</summary>

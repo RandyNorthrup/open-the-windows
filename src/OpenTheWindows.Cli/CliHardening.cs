@@ -8,7 +8,7 @@ namespace OpenTheWindows.Cli;
 /// The CLI's safeguards for privileged writes and trust decisions, grouped so tests
 /// can replace them together.
 /// </summary>
-/// <param name="CreateTrustedKeys">Builds the machine trust store of profile/catalogue signing keys.</param>
+/// <param name="CreateTrustedKeys">Builds the machine trust store of profile/catalog signing keys.</param>
 /// <param name="DataDirectories">Prepares folders a privileged run writes into (the hardened product data folder).</param>
 /// <param name="ExecutableGuard">Refuses to register an executable a standard user could tamper with.</param>
 /// <param name="CreateUserScopeApplyEngine">Builds the unelevated per-user apply engine (per-user journal, audit and lock).</param>

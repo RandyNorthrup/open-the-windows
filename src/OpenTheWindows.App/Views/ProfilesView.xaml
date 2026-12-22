@@ -4,143 +4,132 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ProfilesViewModel}"
-             d:DesignWidth="820"
-             d:DesignHeight="560">
+             d:DesignWidth="900">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Profiles" Style="{StaticResource PageTitleText}"
-                   AutomationProperties.AutomationId="Profiles_Title" />
+        <controls:PageHeader PageKey="{x:Static nav:PageKeys.Profiles}">
+            <Button Style="{DynamicResource AccentButtonStyle}" Padding="14,6" Command="{Binding ApplySelectedCommand}"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="See exactly what the selected profile changes, then apply it. Nothing changes until you confirm. Select a profile first."
+                    AutomationProperties.AutomationId="Profiles_Apply">
+                <AccessText Text="_Review &amp; apply…" />
+            </Button>
+        </controls:PageHeader>
 
-        <TextBlock Grid.Row="1"
-                   Style="{StaticResource MutedText}"
-                   Margin="0,6,0,0"
-                   Text="A profile applies a curated set of tweaks in one step. Pick one, see what it changes on the right, then Review &amp; apply." />
-
-        <DockPanel Grid.Row="2" Margin="0,16,0,14">
+        <DockPanel Grid.Row="1" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="_Capture this PC…" Padding="14,5" Margin="0,0,8,0" Command="{Binding CaptureCommand}"
+                <Button Content="_Capture this PC…" Padding="14,6" Margin="0,0,8,0" Command="{Binding CaptureCommand}"
                         ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Scan this PC and save the Verified settings it already has as a profile file, to apply them on another PC. Nothing on this PC changes."
+                        ToolTip="Save the verified settings this PC already has as a profile file, to apply them on another PC. Nothing on this PC changes."
                         AutomationProperties.AutomationId="Profiles_Capture" />
-                <Button Content="_Import…" Padding="14,5" Margin="0,0,8,0" Command="{Binding ImportCommand}"
-                        ToolTip="Load a profile from a .json file and check its signature."
+                <Button Content="_Import…" Padding="14,6" Margin="0,0,8,0" Command="{Binding ImportCommand}"
+                        ToolTip="Open a profile file and check who signed it."
                         AutomationProperties.AutomationId="Profiles_Import" />
-                <Button Content="_Export…" Padding="14,5" Margin="0,0,8,0" Command="{Binding ExportCommand}"
+                <Button Content="_Export…" Padding="14,6" Command="{Binding ExportCommand}"
                         ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Save the selected profile to a .json file you can share or import elsewhere. Select a profile first."
+                        ToolTip="Save the selected profile as a file to share or use on another PC. Select a profile first."
                         AutomationProperties.AutomationId="Profiles_Export" />
-                <Button Content="_Review &amp; apply…" Padding="14,5" Command="{Binding ApplySelectedCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Review the selected profile's entries and apply them in one step. Nothing changes until you confirm. Select a valid profile first."
-                        AutomationProperties.AutomationId="Profiles_Apply" />
             </StackPanel>
-            <TextBlock VerticalAlignment="Center" Opacity="0.75" TextWrapping="Wrap"
-                       Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="Profiles_Status" />
+            <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="Profiles_Status" />
         </DockPanel>
 
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.1*" MinWidth="200" />
-                <ColumnDefinition Width="18" />
                 <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="1.2*" MinWidth="200" />
             </Grid.ColumnDefinitions>
 
-            <ListBox Grid.Column="0"
-                     ItemsSource="{Binding Profiles}"
+            <ListBox ItemsSource="{Binding Profiles}"
                      SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
-                     HorizontalContentAlignment="Stretch"
-                     Padding="0,0,6,0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     Style="{StaticResource PlainList}"
                      AutomationProperties.Name="Profiles"
                      AutomationProperties.AutomationId="Profiles_List">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="6,4" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Margin="0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <Border BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="8,0,0,0"
-                                        VerticalAlignment="Center"
-                                        BorderBrush="{DynamicResource CardBorderBrush}"
-                                        ToolTip="Signing state: built-in, unsigned, or signed with a trusted / untrusted key.">
-                                    <TextBlock Text="{Binding SignatureLabel}" FontSize="11" Opacity="0.8" />
-                                </Border>
+                        <DockPanel Margin="0,4">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,2,14,0" />
+                            <StackPanel>
+                                <DockPanel>
+                                    <controls:Pill DockPanel.Dock="Right" Text="{Binding SignatureLabel}" Tone="{Binding SignatureTone}" Margin="8,0,0,0"
+                                                   ToolTip="Where the profile comes from: built into this app, or a file and whether a key you trust signed it." />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource CardHeaderText}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" MaxHeight="34" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding EntryCountLabel}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                <TextBlock Text="{Binding ScopeLabel}" FontSize="11" Opacity="0.55" />
-                                <TextBlock Text="{Binding EntryCountLabel}" FontSize="11" Opacity="0.55" Margin="10,0,0,0" />
-                            </StackPanel>
-                        </StackPanel>
+                        </DockPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Border Grid.Column="2" Padding="16" BorderThickness="1" CornerRadius="8"
-                    BorderBrush="{DynamicResource CardBorderBrush}">
+            <Border Grid.Column="2" Style="{StaticResource Card}">
                 <Grid>
-                    <TextBlock Text="Select a profile to see what it changes and when to use it."
-                               Style="{StaticResource MutedText}" VerticalAlignment="Top"
-                               Visibility="{Binding DataContext.SelectedProfile, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToVisibility}}" />
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding SelectedProfile}"
-                                  Visibility="{Binding DataContext.SelectedProfile, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}">
-                        <StackPanel Margin="0,0,6,0">
-                            <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,8,0,0" Opacity="0.9" />
-
-                            <TextBlock Text="What it changes" FontWeight="SemiBold" Margin="0,16,0,4" />
-                            <ItemsControl ItemsSource="{Binding CategoryLines}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.9" Margin="0,0,0,3" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <TextBlock Text="How it applies" FontWeight="SemiBold" Margin="0,16,0,4" />
-                            <ItemsControl ItemsSource="{Binding OptionLines}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.9" Margin="0,0,0,3" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <Grid Margin="0,16,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Applies to" Style="{StaticResource FieldLabelText}"
-                                           ToolTip="Whether per-user tweaks reach only you or every account on this PC." />
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ScopeLabel}" />
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Signing" Style="{StaticResource FieldLabelText}" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SignatureLabel}" />
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Changes" Style="{StaticResource FieldLabelText}" />
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EntryCountLabel}" AutomationProperties.AutomationId="Profiles_EntryCount" />
-                            </Grid>
-
-                            <TextBlock Text="{Binding ErrorsText}" TextWrapping="Wrap" Margin="0,14,0,0"
-                                       Foreground="{DynamicResource LinkBrush}"
+                    <StackPanel VerticalAlignment="Center" Margin="16"
+                                Visibility="{Binding SelectedProfile, Converter={StaticResource NullToVisibility}}">
+                        <TextBlock Text="{x:Static res:Glyphs.Checklist}" Style="{StaticResource AccentIconText}" FontSize="32" HorizontalAlignment="Center" />
+                        <TextBlock Text="Select a profile to see who it is for and what it changes. Not sure? Start with Home."
+                                   Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,12,0,0" />
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding SelectedProfile, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}">
+                        <StackPanel DataContext="{Binding SelectedProfile}" Margin="0,0,14,0">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource DetailTitleText}" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding ErrorsText}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                                        Visibility="{Binding ErrorsText, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+
+                            <TextBlock Text="How far it goes" Style="{StaticResource CardHeaderText}" Margin="0,18,0,8" />
+                            <ItemsControl ItemsSource="{Binding Categories}" Focusable="False" AutomationProperties.AutomationId="Profiles_Categories">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8" ToolTip="{Binding LevelDescription}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="92" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Page.Glyph}" Style="{StaticResource IconText}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Page.Title}" TextTrimming="CharacterEllipsis" />
+                                            <controls:LevelMeter Grid.Column="2" Level="{Binding Level}" HorizontalAlignment="Left" />
+                                            <TextBlock Grid.Column="3" Text="{Binding LevelLabel}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding CountLabel}" Style="{StaticResource MutedText}" TextAlignment="Right" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Good to know" Style="{StaticResource CardHeaderText}" Margin="0,12,0,4" />
+                            <ItemsControl ItemsSource="{Binding OptionLines}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Check}" Style="{StaticResource IconText}" FontSize="12" VerticalAlignment="Top" Margin="0,4,8,0" />
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,12,0,0" ToolTip="Whether per-user settings reach only you or every account on this PC.">
+                                <Run Text="Applies to:" /> <Run Text="{Binding ScopeLabel, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Text="{Binding EntryCountLabel, StringFormat=Selects: {0}}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="Profiles_EntryCount" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

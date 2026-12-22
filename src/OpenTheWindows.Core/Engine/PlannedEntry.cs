@@ -3,7 +3,7 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Engine;
 
 /// <summary>One entry as an apply plan sees it: what will happen and why.</summary>
-/// <param name="Id">The catalogue entry id.</param>
+/// <param name="Id">The catalog entry id.</param>
 /// <param name="Disposition">What the plan intends to do with the entry.</param>
 /// <param name="Risk">The entry's risk tier.</param>
 /// <param name="Requires">The entry's restart requirement.</param>

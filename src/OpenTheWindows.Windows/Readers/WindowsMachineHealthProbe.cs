@@ -4,8 +4,14 @@ using System.Management;
 using System.Runtime.Versioning;
 using System.Security;
 using System.ServiceProcess;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.Win32;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
+using OpenTheWindows.Core.Catalog.Actions;
+using OpenTheWindows.Windows.Interop;
+using OpenTheWindows.Windows.Writers;
 
 namespace OpenTheWindows.Windows.Readers;
 
@@ -24,6 +30,10 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
     private const string CcsServices = @"SYSTEM\CurrentControlSet\Services";
     private const string CurrentVersion = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
     private const string DefenderScope = @"\\.\root\Microsoft\Windows\Defender";
+    private const uint VbsRunning = 2;
+    private const int CredentialGuardService = 1;
+    private const int MemoryIntegrityService = 2;
+    private const long BytesPerMegabyte = 1024 * 1024;
     private const string DeviceGuardScope = @"\\.\root\Microsoft\Windows\DeviceGuard";
 
     /// <inheritdoc />
@@ -33,13 +43,13 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         Guard(HealthCheckIds.SecureBoot, "Secure Boot", CheckSecureBoot),
         Guard(HealthCheckIds.Tpm, "TPM present and ready", CheckTpm),
         Guard(HealthCheckIds.BitLockerOsVolume, "BitLocker on the OS volume", CheckBitLocker),
-        Guard(HealthCheckIds.VbsDeviceGuard, "Virtualisation-based security", CheckVbs),
+        Guard(HealthCheckIds.VbsDeviceGuard, "Virtualization-based security", CheckVbs),
         Guard(HealthCheckIds.LsaPpl, "LSA protection (RunAsPPL)", CheckLsaPpl),
         Guard(HealthCheckIds.KernelDma, "Kernel DMA protection", CheckKernelDma),
         Guard(HealthCheckIds.BuildSupport, "Windows build in support", CheckBuildSupport),
         Guard(HealthCheckIds.LocalAdmins, "Local administrators", CheckLocalAdmins),
         Guard(HealthCheckIds.JoinState, "Device join state", CheckJoinState),
-        Guard(HealthCheckIds.WindowsHello, "Windows Hello enrolment", CheckWindowsHello),
+        Guard(HealthCheckIds.WindowsHello, "Windows Hello enrollment", CheckWindowsHello),
         Guard(HealthCheckIds.FirewallProfiles, "Firewall enabled on all profiles", CheckFirewall),
         Guard(HealthCheckIds.Rdp, "Remote Desktop exposure", CheckRdp),
         Guard(HealthCheckIds.SmbHardening, "SMB hardening", CheckSmb),
@@ -55,7 +65,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         Guard(HealthCheckIds.DefenderExclusions, "Defender exclusions", CheckDefenderExclusions),
         Guard(HealthCheckIds.LocalSecurityPolicy, "Local security policy snapshot", CheckLocalSecurityPolicy),
         Guard(HealthCheckIds.ThirdPartyAv, "Registered antivirus products", CheckThirdPartyAv),
-        Guard(HealthCheckIds.MdmEnrollment, "MDM enrolment", CheckMdmEnrollment),
+        Guard(HealthCheckIds.MdmEnrollment, "MDM enrollment", CheckMdmEnrollment),
     ];
 
     private static HealthCheckResult Guard(string id, string title, Func<(HealthStatus Status, string Detail)> check)
@@ -87,9 +97,9 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
 
             bool rtp = status["RealTimeProtectionEnabled"] is true;
             string mode = status["AMRunningMode"] as string ?? "unknown";
-            string age = status["AntivirusSignatureAge"]?.ToString() ?? "?";
+            string age = status["AntivirusSignatureAge"] is uint days and <= int.MaxValue ? Quantity.Of((int)days, "day") : "unknown";
             string detail = string.Create(CultureInfo.InvariantCulture,
-                $"Real-time protection {(rtp ? "on" : "off")}, mode {mode}, signature age {age} day(s).");
+                $"Real-time protection {(rtp ? "on" : "off")}, mode {mode}, signature age {age}.");
             return (rtp ? HealthStatus.Pass : HealthStatus.Fail, detail);
         });
 
@@ -130,9 +140,13 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
             bool enabled = tpm["IsEnabled_InitialValue"] is true;
             bool activated = tpm["IsActivated_InitialValue"] is true;
             bool twoOh = spec.Contains("2.0", StringComparison.Ordinal);
-            string detail = string.Create(CultureInfo.InvariantCulture,
-                $"TPM spec {spec}, enabled {enabled}, activated {activated}.");
-            return (twoOh && enabled && activated ? HealthStatus.Pass : HealthStatus.Warn, detail);
+            string version = spec.Split(',')[0].Trim();
+            if (!enabled || !activated)
+            {
+                return (HealthStatus.Warn, $"TPM {version} is present but {(enabled ? "not activated" : "turned off")}.");
+            }
+
+            return (twoOh ? HealthStatus.Pass : HealthStatus.Warn, $"TPM {version} is ready.");
         });
 
     private static (HealthStatus, string) CheckBitLocker()
@@ -148,9 +162,12 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
             }
 
             uint status = Convert.ToUInt32(volume["ProtectionStatus"] ?? 0u, CultureInfo.InvariantCulture);
-            return status == 1
-                ? (HealthStatus.Pass, $"OS volume {systemDrive} is BitLocker-protected.")
-                : (HealthStatus.Warn, $"OS volume {systemDrive} protection status {status}.");
+            return status switch
+            {
+                0 => (HealthStatus.Warn, $"BitLocker does not protect drive {systemDrive} because it is off or suspended."),
+                1 => (HealthStatus.Pass, $"BitLocker protects drive {systemDrive}."),
+                _ => (HealthStatus.Warn, $"BitLocker does not report whether drive {systemDrive} is protected."),
+            };
         });
     }
 
@@ -163,18 +180,21 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
             }
 
             uint vbs = Convert.ToUInt32(guard["VirtualizationBasedSecurityStatus"] ?? 0u, CultureInfo.InvariantCulture);
+            if (vbs != VbsRunning)
+            {
+                return (HealthStatus.Warn, "Virtualization-based security is not running.");
+            }
+
             List<int> running = ToIntList(guard["SecurityServicesRunning"]);
-            string services = running.Count == 0 ? "none" : string.Join('+', running);
-            string detail = string.Create(CultureInfo.InvariantCulture,
-                $"VBS status {vbs} (2=running); services running {services} (1=CG,2=HVCI).");
-            return (vbs == 2 ? HealthStatus.Pass : HealthStatus.Warn, detail);
+            return (HealthStatus.Pass, "Virtualization-based security is running. "
+                + $"Credential Guard is {OnOff(running.Contains(CredentialGuardService))}, memory integrity is {OnOff(running.Contains(MemoryIntegrityService))}.");
         });
 
     private static (HealthStatus, string) CheckLsaPpl()
     {
         int ppl = HklmDword($@"{CcsControl}\Lsa", "RunAsPPL") ?? 0;
         return ppl is 1 or 2
-            ? (HealthStatus.Pass, $"LSA runs as PPL (RunAsPPL={ppl}).")
+            ? (HealthStatus.Pass, "LSA runs as a protected process.")
             : (HealthStatus.Warn, "LSA is not running as a protected process.");
     }
 
@@ -207,7 +227,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         string query = string.Create(CultureInfo.InvariantCulture,
             $"SELECT PartComponent FROM Win32_GroupUser WHERE GroupComponent=\"Win32_Group.Domain='{machine}',Name='Administrators'\"");
         int count = WmiCount(@"\\.\root\CIMV2", query);
-        string detail = string.Create(CultureInfo.InvariantCulture, $"{count} member(s) of the local Administrators group.");
+        string detail = string.Create(CultureInfo.InvariantCulture, $"{Quantity.Of(count, "member")} of the local Administrators group.");
         return count <= 3 ? (HealthStatus.Pass, detail) : (HealthStatus.Warn, detail);
     }
 
@@ -227,7 +247,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
 
     private static (HealthStatus, string) CheckWindowsHello()
     {
-        return (HealthStatus.NotApplicable, "Windows Hello enrolment is per-user and is not evaluated at machine scope.");
+        return (HealthStatus.NotApplicable, "Windows Hello enrollment is per-user and is not evaluated at machine scope.");
     }
 
     private static (HealthStatus, string) CheckFirewall()
@@ -273,8 +293,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         int smb1Start = HklmDword($@"{CcsServices}\mrxsmb10", "Start") ?? 4;
         bool smb1Disabled = smb1Start == 4;
         int signing = HklmDword($@"{CcsServices}\LanmanServer\Parameters", "RequireSecuritySignature") ?? 0;
-        string detail = string.Create(CultureInfo.InvariantCulture,
-            $"SMBv1 {(smb1Disabled ? "disabled" : "enabled")}; server signing required={signing}.");
+        string detail = $"SMB version 1 is {OnOff(!smb1Disabled)}. File sharing {(signing == 1 ? "requires" : "does not require")} signed connections.";
         return smb1Disabled ? (HealthStatus.Pass, detail) : (HealthStatus.Fail, detail);
     }
 
@@ -284,10 +303,10 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         var parts = new List<string>();
         foreach (string name in names)
         {
-            parts.Add(name + "=" + DescribeService(name));
+            parts.Add($"{name} is {DescribeService(name)}");
         }
 
-        return (HealthStatus.NotApplicable, string.Join("; ", parts) + ".");
+        return (HealthStatus.NotApplicable, string.Join(", ", parts) + ".");
     }
 
     private static (HealthStatus, string) CheckSudoDevMode()
@@ -295,7 +314,7 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         int sudo = HklmDword(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo", "Enabled") ?? 0;
         int dev = HklmDword(@"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock", "AllowDevelopmentWithoutDevLicense") ?? 0;
         bool ok = sudo == 0 && dev == 0;
-        string detail = string.Create(CultureInfo.InvariantCulture, $"Sudo enabled={sudo}, Developer Mode={dev}.");
+        string detail = $"Sudo is {OnOff(sudo != 0)}, Developer Mode is {OnOff(dev != 0)}.";
         return ok ? (HealthStatus.Pass, detail) : (HealthStatus.Warn, detail);
     }
 
@@ -342,7 +361,34 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
 
     private static (HealthStatus, string) CheckWinRe()
     {
-        return (HealthStatus.Unknown, "Windows RE status (reagentc) requires elevation; not read.");
+        string configuration = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "Recovery", "ReAgent.xml");
+        try
+        {
+            return RecoveryStatus(XDocument.Load(configuration));
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return (HealthStatus.Unknown, "Reading the Windows RE status needs administrator rights.");
+        }
+        catch (XmlException ex)
+        {
+            return (HealthStatus.Unknown, "The Windows RE configuration could not be read: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Reads the Windows RE status from the configuration <c>reagentc /info</c> reports: install
+    /// state 1 is "Enabled" and 0 is "Disabled".
+    /// </summary>
+    internal static (HealthStatus Status, string Detail) RecoveryStatus(XDocument configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        return configuration.Descendants("InstallState").FirstOrDefault()?.Attribute("state")?.Value switch
+        {
+            "1" => (HealthStatus.Pass, "Windows RE is enabled."),
+            "0" => (HealthStatus.Warn, "Windows RE is disabled. Run 'reagentc /enable' as administrator to turn it on."),
+            _ => (HealthStatus.Unknown, "Windows RE reports no known state."),
+        };
     }
 
     private static (HealthStatus, string) CheckNetworkExposure()
@@ -369,15 +415,16 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
         }
 
         string detail = string.Create(CultureInfo.InvariantCulture,
-            $"{portProxies} port-proxy rule(s); {hostEntries} active hosts-file entr(y/ies).");
+            $"{Quantity.Of(portProxies, "port-proxy rule")}; {Quantity.Of(hostEntries, "active hosts-file entry", "active hosts-file entries")}.");
         return portProxies == 0 ? (HealthStatus.Pass, detail) : (HealthStatus.Warn, detail);
     }
 
     private static (HealthStatus, string) CheckEventLog()
     {
-        int maxSize = HklmDword($@"{CcsServices}\EventLog\Security", "MaxSize") ?? 0;
-        const int MinBytes = 32 * 1024 * 1024;
-        string detail = string.Create(CultureInfo.InvariantCulture, $"Security log MaxSize={maxSize} bytes.");
+        // A DWORD: a size of 2 GB or more reads as a negative int.
+        long maxSize = unchecked((uint)(HklmDword($@"{CcsServices}\EventLog\Security", "MaxSize") ?? 0));
+        const long MinBytes = 32 * BytesPerMegabyte;
+        string detail = string.Create(CultureInfo.InvariantCulture, $"The Security log keeps up to {maxSize / BytesPerMegabyte} MB.");
         return maxSize >= MinBytes ? (HealthStatus.Pass, detail) : (HealthStatus.Warn, detail);
     }
 
@@ -395,12 +442,32 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
             }
 
             return (paths.Length == 0 ? HealthStatus.Pass : HealthStatus.Warn,
-                string.Create(CultureInfo.InvariantCulture, $"{paths.Length} path exclusion(s) reported."));
+                string.Create(CultureInfo.InvariantCulture, $"{Quantity.Of(paths.Length, "path exclusion")} reported."));
         });
 
     private static (HealthStatus, string) CheckLocalSecurityPolicy()
     {
-        return (HealthStatus.Unknown, "Local security policy (secedit export) requires elevation; not read.");
+        if (!new WindowsElevationContext().IsElevated)
+        {
+            return (HealthStatus.Unknown, "Reading the local security policy needs administrator rights.");
+        }
+
+        WindowsSecurityPolicyManager policy = new(new WindowsCommandRunner());
+        return LocalPolicyStatus(
+            policy.Read(SecurityPolicySection.SystemAccess, "MinimumPasswordLength"),
+            policy.Read(SecurityPolicySection.SystemAccess, "LockoutBadCount"));
+    }
+
+    /// <summary>Describes the password and lockout policy; what is right depends on the PC, so it is information, not a verdict.</summary>
+    internal static (HealthStatus Status, string Detail) LocalPolicyStatus(string? minimumLength, string? lockoutCount)
+    {
+        string length = ToInt(minimumLength) is int characters and > 0
+            ? $"at least {Quantity.Of(characters, "character")}"
+            : "no minimum password length";
+        string lockout = ToInt(lockoutCount) is int attempts and > 0
+            ? $"lockout after {Quantity.Of(attempts, "failed sign-in")}"
+            : "no lockout after failed sign-ins";
+        return (HealthStatus.NotApplicable, $"Local accounts: {length}, {lockout}.");
     }
 
     private static (HealthStatus, string) CheckThirdPartyAv()
@@ -413,33 +480,19 @@ public sealed class WindowsMachineHealthProbe : IMachineHealthProbe
 
     private static (HealthStatus, string) CheckMdmEnrollment()
     {
-        using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-        using RegistryKey? enrollments = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Enrollments", writable: false);
-        if (enrollments is null)
-        {
-            return (HealthStatus.NotApplicable, "No MDM enrolments.");
-        }
-
-        foreach (string subName in enrollments.GetSubKeyNames())
-        {
-            using RegistryKey? enrollment = enrollments.OpenSubKey(subName, writable: false);
-            if (enrollment?.GetValue("EnrollmentState") is 1)
-            {
-                return (HealthStatus.NotApplicable, "Device is MDM-enrolled.");
-            }
-        }
-
-        return (HealthStatus.NotApplicable, "No active MDM enrolment.");
+        return (HealthStatus.NotApplicable, DeviceManagement.IsMdmEnrolled() ? "Device is MDM-enrolled." : "No active MDM enrollment.");
     }
 
     // ----- helpers ------------------------------------------------------------
+
+    private static string OnOff(bool on) => on ? "on" : "off";
 
     private static string DescribeService(string name)
     {
         try
         {
             using var controller = new ServiceController(name);
-            return string.Create(CultureInfo.InvariantCulture, $"{controller.StartType}/{controller.Status}");
+            return string.Create(CultureInfo.InvariantCulture, $"{controller.Status} (start type {controller.StartType})");
         }
         catch (InvalidOperationException)
         {

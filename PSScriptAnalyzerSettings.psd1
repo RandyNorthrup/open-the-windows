@@ -17,7 +17,7 @@
         # task runners; the destructive VM helpers use explicit confirmation.
         'PSUseShouldProcessForStateChangingFunctions',
 
-        # Coloured Write-Host is correct for an interactive build/quality runner.
+        # Colored Write-Host is correct for an interactive build/quality runner.
         'PSAvoidUsingWriteHost',
 
         # Fires on every native executable call (dotnet, npm, gitleaks, semgrep):

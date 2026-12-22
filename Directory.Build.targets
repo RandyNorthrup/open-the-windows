@@ -8,7 +8,7 @@
 
   <!-- CA2007 (ConfigureAwait) is required in Core/Windows libraries and is
        deliberately not required in the CLI/App entry points, where continuing
-       on the captured (UI) context is the intended behaviour. -->
+       on the captured (UI) context is the intended behavior. -->
   <PropertyGroup Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
     <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>

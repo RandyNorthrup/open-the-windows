@@ -79,6 +79,20 @@ public sealed class ApplyFlowViewModelTests
     }
 
     [Fact]
+    public async Task A_run_that_found_everything_in_place_does_not_offer_an_undo()
+    {
+        _coordinator.PlanToReturn = new PlanResult("t", [Planned("a.b.one", PlanDisposition.Apply)], []);
+        _coordinator.ResultToReturn = Result(RunState.Completed, RestartRequirement.None, TestResults.Outcome("a.b.one", ApplyState.Skipped));
+        ApplyFlowViewModel flow = Build();
+        await flow.StartAsync("Privacy", NoEntries, Options);
+
+        await flow.ApplyCommand.ExecuteAsync(null);
+
+        Assert.StartsWith("Nothing was changed.", flow.Summary, StringComparison.Ordinal);
+        Assert.DoesNotContain("History", flow.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_breaking_entry_requires_a_typed_confirmation()
     {
         _coordinator.PlanToReturn = new PlanResult("t", [Planned("a.b.break", PlanDisposition.Apply, RiskTier.Breaking)], []);
@@ -92,6 +106,36 @@ public sealed class ApplyFlowViewModelTests
         Assert.Equal("a.b.break", _dialog.LastTypedRequired);
         Assert.Equal(0, _coordinator.ApplyCount);
         Assert.Equal(ApplyFlowStage.Preview, flow.Stage);
+    }
+
+    [Fact]
+    public async Task The_typed_confirmation_names_the_setting_and_its_side_effects()
+    {
+        TweakDefinition entry = CatalogLoader.LoadBuiltIn().Catalog!.Entries.First(e => e.Risk == RiskTier.Breaking && e.SideEffects.Count > 0);
+        _coordinator.PlanToReturn = new PlanResult("t", [Planned(entry.Id.Value, PlanDisposition.Apply, RiskTier.Breaking)], []);
+        ApplyFlowViewModel flow = Build();
+        await flow.StartAsync("Security", [entry], Options);
+
+        await flow.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Contains(entry.Title, _dialog.LastTypedMessage, StringComparison.Ordinal);
+        Assert.All(entry.SideEffects, effect => Assert.Contains(effect, _dialog.LastTypedMessage, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_steps_follow_the_run_and_only_a_started_run_counts_as_run()
+    {
+        _coordinator.PlanToReturn = new PlanResult("t", [Planned("a.b.one", PlanDisposition.Apply)], []);
+        ApplyFlowViewModel flow = Build();
+        await flow.StartAsync("Privacy", NoEntries, Options);
+        Assert.False(flow.HasRun);
+        Assert.Equal(1, Assert.Single(flow.Steps, s => s.IsCurrent).Number);
+
+        await flow.ApplyCommand.ExecuteAsync(null);
+
+        Assert.True(flow.HasRun);
+        Assert.Equal(3, Assert.Single(flow.Steps, s => s.IsCurrent).Number);
+        Assert.Equal(2, flow.Steps.Count(s => s.IsDone));
     }
 
     [Fact]
@@ -119,6 +163,24 @@ public sealed class ApplyFlowViewModelTests
     }
 
     [Fact]
+    public async Task A_run_the_safety_checks_stop_says_why_and_what_to_do()
+    {
+        _coordinator.PlanToReturn = new PlanResult("t", [Planned("a.b.one", PlanDisposition.Apply)], []);
+        _coordinator.ResultToReturn = Result(RunState.Failed, RestartRequirement.None, TestResults.Outcome("a.b.one", ApplyState.Pending)) with
+        {
+            Preflight = new PreflightReport([new PreflightIssue(PreflightCheck.PendingReboot, true, "pending"), new PreflightIssue(PreflightCheck.SupportedOs, false, "not blocking")]),
+        };
+        ApplyFlowViewModel flow = Build();
+        await flow.StartAsync("Privacy", NoEntries, Options);
+
+        await flow.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(ApplyFlowStage.Failed, flow.Stage);
+        Assert.Equal("Nothing was changed. Windows is waiting for a restart to finish earlier work. Restart this PC, then try again.", flow.Summary);
+        Assert.Empty(flow.Outcomes);
+    }
+
+    [Fact]
     public async Task An_explorer_restart_is_offered_when_needed_and_not_done_automatically()
     {
         _coordinator.PlanToReturn = new PlanResult("t", [Planned("a.b.one", PlanDisposition.Apply, RiskTier.Safe, RestartRequirement.ExplorerRestart)], []);
@@ -126,9 +188,11 @@ public sealed class ApplyFlowViewModelTests
         ApplyFlowViewModel flow = Build();
         await flow.StartAsync("Shell", NoEntries, Options);
         flow.RestartExplorer = false;
+        Assert.True(flow.ExplorerRestartWouldBeNeeded);
 
         await flow.ApplyCommand.ExecuteAsync(null);
 
+        Assert.False(flow.ExplorerRestartWouldBeNeeded);
         Assert.True(flow.ExplorerRestartAvailable);
         await flow.RestartExplorerNowCommand.ExecuteAsync(null);
         Assert.Equal(1, _coordinator.RestartExplorerCount);

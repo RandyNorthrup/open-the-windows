@@ -5,25 +5,25 @@ using System.Text.Json;
 namespace OpenTheWindows.Core.Journal;
 
 /// <summary>
-/// Serialises journal records and computes the tamper-evidence hash. Kept
+/// Serializes journal records and computes the tamper-evidence hash. Kept
 /// Windows-free so the hash chain is verified the same way in unit tests
 /// (in-memory store) and in production (<c>WindowsJournalStore</c>).
 /// </summary>
 public static class JournalSerializer
 {
-    /// <summary>Serialises a record to its on-disk JSON form (including its current <c>Hash</c>).</summary>
+    /// <summary>Serializes a record to its on-disk JSON form (including its current <c>Hash</c>).</summary>
     public static string Serialize(JournalRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
         return JsonSerializer.Serialize(record, JournalJsonContext.Default.JournalRecord);
     }
 
-    /// <summary>Deserialises a record from its on-disk JSON form.</summary>
+    /// <summary>Deserializes a record from its on-disk JSON form.</summary>
     public static JournalRecord Deserialize(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
         return JsonSerializer.Deserialize(json, JournalJsonContext.Default.JournalRecord)
-            ?? throw new JsonException("Journal document deserialised to null.");
+            ?? throw new JsonException("Journal document deserialized to null.");
     }
 
     /// <summary>

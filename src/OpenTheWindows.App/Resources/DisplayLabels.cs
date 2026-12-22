@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Text;
 using OpenTheWindows.App.ViewModels;
+using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
+using OpenTheWindows.Core.Diagnostics;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Journal;
 using OpenTheWindows.Core.Model;
@@ -9,13 +11,49 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.App.Resources;
 
 /// <summary>
-/// Maps the domain enums to their localised display strings, so every view
+/// Maps the domain enums to their localized display strings, so every view
 /// model formats a risk tier, level, restart requirement or status the same way
 /// (single source; keeps the resource keys in one place).
 /// </summary>
 internal static class DisplayLabels
 {
-    /// <summary>The localised label for a risk tier.</summary>
+    /// <summary>What a risk tier means for the person about to apply the change.</summary>
+    public static string Explain(RiskTier risk) => risk switch
+    {
+        RiskTier.Safe => Strings.RiskText_Safe,
+        RiskTier.Caution => Strings.RiskText_Caution,
+        RiskTier.Advanced => Strings.RiskText_Advanced,
+        RiskTier.Breaking => Strings.RiskText_Breaking,
+        _ => string.Empty,
+    };
+
+    /// <summary>What picking a level means.</summary>
+    public static string Explain(Level level) => level switch
+    {
+        Level.Off => Strings.LevelText_Off,
+        Level.Basic => Strings.LevelText_Basic,
+        Level.Balanced => Strings.LevelText_Balanced,
+        Level.Strict => Strings.LevelText_Strict,
+        Level.Paranoid => Strings.LevelText_Paranoid,
+        _ => string.Empty,
+    };
+
+    /// <summary>Why a run cannot start, and what to do about it.</summary>
+    public static string Explain(PreflightIssue issue)
+    {
+        ArgumentNullException.ThrowIfNull(issue);
+        return issue.Check switch
+        {
+            PreflightCheck.Elevation => "Changes need administrator rights. Close the app and start it as an administrator.",
+            PreflightCheck.PendingReboot => "Windows is waiting for a restart to finish earlier work. Restart this PC, then try again.",
+            PreflightCheck.ServicingInProgress => "Windows is installing an update. Let it finish, then try again.",
+            PreflightCheck.Oobe => "Windows setup is not finished. Complete it, then try again.",
+            PreflightCheck.SafeMode => "This PC is in Safe Mode. Start Windows normally, then try again.",
+            _ => issue.Detail,
+        };
+    }
+
+    /// <summary>The localized label for a risk tier.</summary>
     public static string For(RiskTier risk) => risk switch
     {
         RiskTier.Safe => Strings.Risk_Safe,
@@ -25,7 +63,27 @@ internal static class DisplayLabels
         _ => risk.ToString(),
     };
 
-    /// <summary>The localised label for a level dial position.</summary>
+    /// <summary>A human-readable label for a machine health check result.</summary>
+    public static string For(HealthStatus status) => status switch
+    {
+        HealthStatus.Pass => "Good",
+        HealthStatus.Warn => "Worth a look",
+        HealthStatus.Fail => "Needs attention",
+        HealthStatus.NotApplicable => "For information",
+        HealthStatus.Unknown => "Could not check",
+        _ => status.ToString(),
+    };
+
+    /// <summary>A human-readable label for whether this version of Windows is supported.</summary>
+    public static string For(SupportStatus status) => status switch
+    {
+        SupportStatus.Supported => "Supported",
+        SupportStatus.UnsupportedServerSku => "Windows Server is not supported",
+        SupportStatus.UnsupportedWindowsVersion => "This version of Windows is not supported",
+        _ => status.ToString(),
+    };
+
+    /// <summary>The localized label for a level dial position.</summary>
     public static string For(Level level) => level switch
     {
         Level.Off => Strings.Level_Off,
@@ -36,7 +94,7 @@ internal static class DisplayLabels
         _ => level.ToString(),
     };
 
-    /// <summary>The localised label for a restart requirement.</summary>
+    /// <summary>The localized label for a restart requirement.</summary>
     public static string For(RestartRequirement requirement) => requirement switch
     {
         RestartRequirement.None => Strings.Restart_None,
@@ -46,7 +104,7 @@ internal static class DisplayLabels
         _ => requirement.ToString(),
     };
 
-    /// <summary>The localised label for a catalogue entry status.</summary>
+    /// <summary>The localized label for a catalog entry status.</summary>
     public static string For(TweakStatus status) => status switch
     {
         TweakStatus.Draft => Strings.Status_Draft,

@@ -22,7 +22,7 @@ public sealed class UpdateControlService
     /// <summary>The journal profile name pause runs are recorded under, so resume can find them.</summary>
     public const string PauseProfileName = "updates-pause";
 
-    /// <summary>The synthetic catalogue id of the runtime pause entry.</summary>
+    /// <summary>The synthetic catalog id of the runtime pause entry.</summary>
     public const string PauseEntryId = "updates.pause.session";
 
     /// <summary>The profile name a run that ends a Settings-app pause is journaled under.</summary>
@@ -261,7 +261,7 @@ public sealed class UpdateControlService
             new TweakId(PauseEntryId),
             "Pause Windows Update",
             string.Create(CultureInfo.InvariantCulture, $"Pauses Windows Update downloads and installs for {plan.Days} days."),
-            "The Settings-app pause is the only supported, reversible way to stop updates; it writes six UX\\Settings values that the update client honours.",
+            "The Settings-app pause is the only supported, reversible way to stop updates; it writes six UX\\Settings values that the update client honors.",
             Category.Updates,
             Level.Basic,
             plan.Extended ? RiskTier.Advanced : RiskTier.Safe,

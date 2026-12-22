@@ -259,7 +259,7 @@
       "id": "performance.tasks.disable-mare-backup",
       "title": "Disable the Windows Backup app-inventory task",
       "description": "Disables MareBackup, the Application Experience task that inventories installed Win32 apps for the Windows Backup app-list restore feature.",
-      "rationale": "The task periodically catalogues installed desktop apps so Windows Backup can restore the list on a new PC. If you do not use Windows Backup app restore, this is background disk work you can stop.",
+      "rationale": "The task periodically catalogs installed desktop apps so Windows Backup can restore the list on a new PC. If you do not use Windows Backup app restore, this is background disk work you can stop.",
       "category": "Performance",
       "level": "Balanced",
       "risk": "Caution",

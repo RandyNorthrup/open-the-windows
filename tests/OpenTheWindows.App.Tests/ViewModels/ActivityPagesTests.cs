@@ -38,7 +38,7 @@ public sealed class ActivityPagesTests
         Assert.Equal(2, page.Apps.Count);
         Assert.Contains("1 turned off", page.Status, StringComparison.Ordinal);
         Assert.Equal("You (Startup folder)", page.Apps[1].LocationLabel);
-        Assert.Equal("Chat.lnk, Off, You (Startup folder)", page.Apps[1].ToString());
+        Assert.Equal("Chat, Off, You (Startup folder)", page.Apps[1].ToString());
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class ActivityPagesTests
         Assert.Equal(0, _coordinator.SnapshotCount);
         _dialog.ConfirmResult = true;
         await page.TakeSnapshotCommand.ExecuteAsync(null);
-        Assert.Contains("Recorded 1 autostarts", page.WatchStatus, StringComparison.Ordinal);
+        Assert.Contains("Recorded 1 autostart as", page.WatchStatus, StringComparison.Ordinal);
 
         await page.CompareCommand.ExecuteAsync(null);
         Assert.Contains("no baseline yet", page.WatchStatus, StringComparison.Ordinal);
@@ -126,7 +126,7 @@ public sealed class ActivityPagesTests
             new PersistenceChange(null, new PersistenceItem(PersistenceKind.StartupFolder, @"C:\s\x.lnk", "1 bytes")),
         ]);
         await page.CompareCommand.ExecuteAsync(null);
-        Assert.Contains("4 change(s)", page.WatchStatus, StringComparison.Ordinal);
+        Assert.Contains("4 changes", page.WatchStatus, StringComparison.Ordinal);
         Assert.Equal(["New", "Gone", "Changed", "New"], page.Changes.Select(c => c.ChangeLabel), StringComparer.Ordinal);
         Assert.Equal(["Scheduled task", "Run key", "Service", "Startup folder"], page.Changes.Select(c => c.KindLabel), StringComparer.Ordinal);
         Assert.Contains("was: start=2", page.Changes[2].Detail, StringComparison.Ordinal);
@@ -150,11 +150,11 @@ public sealed class ActivityPagesTests
 
         Assert.Equal(PageKeys.Access, page.Key);
         Assert.False(_coordinator.LastAll);
-        Assert.Contains("4 app use(s) recorded, 1 in use now", page.Status, StringComparison.Ordinal);
+        Assert.Contains("4 uses recorded, 1 in use now", page.Status, StringComparison.Ordinal);
         Assert.Equal(["Camera", "Microphone", "Location", "contacts"], page.Uses.Select(u => u.CapabilityLabel), StringComparer.Ordinal);
         Assert.Equal("In use now", page.Uses[0].WhenLabel);
         Assert.Equal("Desktop app", page.Uses[1].KindLabel);
-        Assert.StartsWith("Camera, In use now", page.Uses[0].ToString(), StringComparison.Ordinal);
+        Assert.StartsWith("Camera, Camera, In use now", page.Uses[0].ToString(), StringComparison.Ordinal);
 
         page.ShowAll = true;
         Assert.True(_coordinator.LastAll);
@@ -165,7 +165,7 @@ public sealed class ActivityPagesTests
     {
         var page = new AccessViewModel(_coordinator);
         page.OnActivated();
-        Assert.Equal("No recorded use.", page.Status);
+        Assert.Equal("Windows has no recorded use.", page.Status);
 
         _coordinator.Throw = true;
         page.OnActivated();

@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Audit;
 
 /// <summary>
-/// Serialises an <see cref="AuditReport"/> to a stream in one export format.
+/// Serializes an <see cref="AuditReport"/> to a stream in one export format.
 /// Implementations never close the destination stream (the caller owns it).
 /// </summary>
 public interface IAuditReportWriter

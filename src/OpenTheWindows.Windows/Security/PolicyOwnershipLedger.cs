@@ -12,7 +12,7 @@ namespace OpenTheWindows.Windows.Security;
 /// <summary>
 /// Records which machine-policy values this product itself wrote into the Local GPO,
 /// so the managed-setting detector can tell its own policy values from an
-/// administrator's or an organisation's. Without it, every value the product had set
+/// administrator's or an organization's. Without it, every value the product had set
 /// through the Local GPO would read as "managed by Group Policy" on the next run, and
 /// changing profile or remediating drift would be refused. A value counts as owned
 /// while the live value equals what a not-yet-reverted run wrote.
@@ -105,7 +105,7 @@ public sealed class PolicyOwnershipLedger
     /// The policy values a revert wrote back. A revert restores a policy value's prior state through
     /// the Local Group Policy store, because taking it out makes Group Policy delete the live value, so
     /// the restored value belongs to this product too. Without owning it, the next apply would read it
-    /// as organisation policy and refuse.
+    /// as organization policy and refuse.
     /// </summary>
     private static IEnumerable<OwnedPolicyValue> RestoredPolicies(JournalRecord record)
         => record.Entries.SelectMany(e => e.Actions).Select(a => Restored(record.RunId, a)).OfType<OwnedPolicyValue>();

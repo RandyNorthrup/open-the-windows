@@ -88,7 +88,7 @@ internal static class WatchCommand
     private static void WriteText(PersistenceComparison comparison, TextWriter stdout)
     {
         stdout.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"Baseline of {comparison.Baseline.TakenAt.ToLocalTime():yyyy-MM-dd HH:mm}: {comparison.Changes.Count} change(s)."));
+            $"Baseline of {comparison.Baseline.TakenAt.ToLocalTime():yyyy-MM-dd HH:mm}: {Quantity.Of(comparison.Changes.Count, "change")}."));
         foreach (PersistenceChange change in comparison.Changes)
         {
             stdout.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{change.Change,-8} {change.Item.Kind,-14} {change.Item.Key}"));

@@ -7,11 +7,11 @@ using OpenTheWindows.Core.Journal;
 namespace OpenTheWindows.Core.Engine;
 
 /// <summary>
-/// Executes a single action of any catalogue kind against the machine: it
+/// Executes a single action of any catalog kind against the machine: it
 /// captures the prior state for the journal, applies the desired state, verifies
 /// the result by re-reading, and restores a captured prior on revert/rollback.
 /// Code-level refusals (protected/PPL services, disallowed executables) are
-/// enforced here regardless of what the catalogue asked for.
+/// enforced here regardless of what the catalog asked for.
 /// </summary>
 public sealed class ActionApplier
 {

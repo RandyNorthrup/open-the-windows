@@ -4,132 +4,181 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+        xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
         xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:ApplyFlowViewModel}"
         Title="{Binding Title}"
-        Width="660"
-        Height="580"
+        Width="760"
+        Height="660"
         MinWidth="520"
         MinHeight="420"
         WindowStartupLocation="CenterOwner"
         AutomationProperties.AutomationId="ApplyDialog_Window">
-    <Grid Margin="20">
+    <Grid Margin="24,20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="{Binding Summary}"
-                   TextWrapping="Wrap"
-                   FontSize="14"
-                   Margin="0,0,0,12"
+        <!-- Where the user is: review, apply, result -->
+        <ItemsControl Grid.Row="0" ItemsSource="{Binding Steps}" Focusable="False" AutomationProperties.AutomationId="ApplyDialog_Steps">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel x:Name="Step" Orientation="Horizontal" Margin="0,0,28,0" Opacity="0.7">
+                        <Border x:Name="Circle" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0" Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                            <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="Name" Text="{Binding Title}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter TargetName="Step" Property="Opacity" Value="1" />
+                            <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                            <Setter TargetName="Circle" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                            <Setter TargetName="Number" Property="Text" Value="{x:Static res:Glyphs.Check}" />
+                            <Setter TargetName="Number" Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Grid.Row="1" Text="{Binding Summary}" TextWrapping="Wrap" FontSize="15" Margin="0,16,0,12"
+                   AutomationProperties.LiveSetting="Polite"
                    AutomationProperties.AutomationId="ApplyDialog_Summary" />
 
         <!-- Preview -->
-        <Grid Grid.Row="1"
-              Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter=Preview}">
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="6"
+                Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter=Preview}">
             <ListBox ItemsSource="{Binding PlanEntries}"
-                     HorizontalContentAlignment="Stretch"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     Style="{StaticResource PlainList}"
                      AutomationProperties.Name="Planned changes"
                      AutomationProperties.AutomationId="ApplyDialog_PlanList">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Margin="0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding DispositionLabel}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding RiskLabel}" Opacity="0.7" Margin="10,0,0,0" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding Id}" FontSize="12" Opacity="0.7" />
-                            <TextBlock Text="{Binding Note}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource CardHeaderText}" />
+                            <WrapPanel Margin="0,5,0,0">
+                                <controls:Pill Text="{Binding DispositionLabel}" Tone="{Binding DispositionTone}" />
+                                <controls:Pill Text="{Binding RiskLabel}" Tone="{Binding RiskTone}" ToolTip="The setting's risk." />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" Margin="0,5,0,0"
                                        Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
-                            <ItemsControl ItemsSource="{Binding Actions}" Margin="12,2,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <StackPanel Margin="0,5,0,0"
+                                        Visibility="{Binding DataContext.ShowDetails, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{Binding Id}" Style="{StaticResource CodeText}" />
+                                <ItemsControl ItemsSource="{Binding Actions}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" Style="{StaticResource CodeText}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </Grid>
+        </Border>
 
         <!-- Planning / applying (the summary above says which) -->
-        <StackPanel Grid.Row="1"
-                    VerticalAlignment="Center"
-                    Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Planning,Applying'}">
-            <ProgressBar IsIndeterminate="True" Height="6" Width="300"
-                         AutomationProperties.AutomationId="ApplyDialog_Progress" />
-        </StackPanel>
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Height="4" Width="320" VerticalAlignment="Center"
+                     Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Planning,Applying'}"
+                     AutomationProperties.Name="Working"
+                     AutomationProperties.AutomationId="ApplyDialog_Progress" />
 
         <!-- Done (Completed or Failed) -->
-        <Grid Grid.Row="1"
-              Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Completed,Failed'}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0"
-                       Margin="0,0,0,8"
-                       Text="{Binding RestartRequirementLabel, StringFormat=Restart requirement: {0}}"
+        <DockPanel Grid.Row="2"
+                   Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Completed,Failed'}">
+            <TextBlock DockPanel.Dock="Top" Text="{Binding RestartRequirementLabel}" Style="{StaticResource MutedText}" Margin="0,0,0,10"
                        AutomationProperties.AutomationId="ApplyDialog_Restart" />
-            <ListBox Grid.Row="1"
-                     ItemsSource="{Binding Outcomes}"
-                     HorizontalContentAlignment="Stretch"
-                     AutomationProperties.Name="Results"
-                     AutomationProperties.AutomationId="ApplyDialog_Outcomes">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Margin="0,2">
-                            <TextBlock Text="{Binding ResultLabel}" FontWeight="SemiBold" MinWidth="90" />
-                            <TextBlock Text="{Binding Id}" Opacity="0.8" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Grid>
+            <Border Padding="6">
+                <Border.Style>
+                    <!-- A run that was refused before it started has no results to list. -->
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Outcomes.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <ListBox ItemsSource="{Binding Outcomes}"
+                         Style="{StaticResource PlainList}"
+                         AutomationProperties.Name="Results"
+                         AutomationProperties.AutomationId="ApplyDialog_Outcomes">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel ToolTip="{Binding Id}">
+                                <controls:Pill DockPanel.Dock="Right" Text="{Binding ResultLabel}" Tone="{Binding ResultTone}" Margin="12,0,0,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Note}" Style="{StaticResource CaptionText}"
+                                               Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </DockPanel>
 
         <!-- Buttons -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <CheckBox Content="Restart Explorer when done"
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <CheckBox Content="Show _technical details"
+                      VerticalAlignment="Center"
+                      Margin="0,0,16,0"
+                      IsChecked="{Binding ShowDetails, Mode=TwoWay}"
+                      ToolTip="Show the exact registry values, services, apps and features each setting changes."
+                      Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter=Preview}"
+                      AutomationProperties.AutomationId="ApplyDialog_ShowDetails" />
+            <CheckBox Content="Restart File Explorer when done"
                       VerticalAlignment="Center"
                       Margin="0,0,16,0"
                       IsChecked="{Binding RestartExplorer, Mode=TwoWay}"
                       Visibility="{Binding ExplorerRestartWouldBeNeeded, Converter={StaticResource BoolToVisibility}}"
                       AutomationProperties.AutomationId="ApplyDialog_RestartCheck" />
 
-            <Button Content="_Apply"
+            <Button Style="{DynamicResource AccentButtonStyle}"
                     MinWidth="96"
-                    Padding="12,4"
+                    Padding="14,6"
                     Command="{Binding ApplyCommand}"
                     Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter=Preview}"
-                    AutomationProperties.AutomationId="ApplyDialog_Apply" />
+                    AutomationProperties.AutomationId="ApplyDialog_Apply">
+                <AccessText Text="_Apply" />
+            </Button>
             <Button Content="Cancel"
                     MinWidth="96"
                     Margin="8,0,0,0"
-                    Padding="12,4"
+                    Padding="14,6"
                     IsCancel="True"
                     Click="Close_Click"
                     Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Planning,Preview'}"
                     AutomationProperties.AutomationId="ApplyDialog_Cancel" />
 
-            <Button Content="_Restart Explorer now"
+            <Button Content="_Restart File Explorer now"
                     MinWidth="96"
-                    Padding="12,4"
+                    Padding="14,6"
                     Command="{Binding RestartExplorerNowCommand}"
                     Visibility="{Binding ExplorerRestartAvailable, Converter={StaticResource BoolToVisibility}}"
                     AutomationProperties.AutomationId="ApplyDialog_RestartNow" />
             <Button Content="_Close"
                     MinWidth="96"
                     Margin="8,0,0,0"
-                    Padding="12,4"
+                    Padding="14,6"
                     IsDefault="True"
                     Click="Close_Click"
                     Visibility="{Binding Stage, Converter={StaticResource EnumToVisibility}, ConverterParameter='Completed,Failed'}"

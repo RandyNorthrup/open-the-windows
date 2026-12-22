@@ -9,8 +9,8 @@ namespace OpenTheWindows.Cli.Commands;
 
 /// <summary>
 /// <c>otw catalog list|show|validate</c>: inspect and validate the tweak
-/// catalogue. Read-only; never touches the machine.
-/// Exit codes: 0 ok; 4 invalid input (bad catalogue, unknown id, unknown filter).
+/// catalog. Read-only; never touches the machine.
+/// Exit codes: 0 ok; 4 invalid input (bad catalog, unknown id, unknown filter).
 /// </summary>
 internal static class CatalogCommand
 {
@@ -22,7 +22,7 @@ internal static class CatalogCommand
 
         var catalogDirOption = new Option<string?>("--catalog-dir")
         {
-            Description = "Directory of additional catalogue JSON files; entries override built-in ones by id.",
+            Description = "Directory of additional catalog JSON files; entries override built-in ones by id.",
             Recursive = true,
         };
         var jsonOption = new Option<bool>("--json")
@@ -31,7 +31,7 @@ internal static class CatalogCommand
             Recursive = true,
         };
 
-        var command = new Command("catalog", "Inspect and validate the tweak catalogue (read-only).");
+        var command = new Command("catalog", "Inspect and validate the tweak catalog (read-only).");
         command.Options.Add(catalogDirOption);
         command.Options.Add(jsonOption);
         command.Subcommands.Add(CreateList(loadCatalog, catalogDirOption, jsonOption));
@@ -44,7 +44,7 @@ internal static class CatalogCommand
     {
         var categoryOption = new Option<Category?>("--category") { Description = "Only entries in this category." };
         var levelOption = new Option<Level?>("--level") { Description = "Only entries at or below this level (Basic..Paranoid)." };
-        var command = new Command("list", "List catalogue entries.");
+        var command = new Command("list", "List catalog entries.");
         command.Options.Add(categoryOption);
         command.Options.Add(levelOption);
         command.SetAction(parseResult =>
@@ -84,7 +84,7 @@ internal static class CatalogCommand
     private static Command CreateShow(Func<string?, CatalogLoadResult> loadCatalog, Option<string?> catalogDir, Option<bool> json)
     {
         var idArgument = new Argument<string>("id") { Description = "Tweak id, e.g. privacy.advertising-id.disable" };
-        var command = new Command("show", "Show one catalogue entry with its actions and sources.");
+        var command = new Command("show", "Show one catalog entry with its actions and sources.");
         command.Arguments.Add(idArgument);
         command.SetAction(parseResult =>
         {
@@ -105,7 +105,7 @@ internal static class CatalogCommand
 
             if (!catalog.TryGet(new TweakId(idText), out TweakDefinition? entry))
             {
-                stderr.WriteLine(string.Create(CultureInfo.InvariantCulture, $"No catalogue entry '{idText}'."));
+                stderr.WriteLine(string.Create(CultureInfo.InvariantCulture, $"No catalog entry '{idText}'."));
                 return ExitCodes.InvalidInput;
             }
 
@@ -123,7 +123,7 @@ internal static class CatalogCommand
 
     private static Command CreateValidate(Func<string?, CatalogLoadResult> loadCatalog, Option<string?> catalogDir, Option<bool> json)
     {
-        var command = new Command("validate", "Validate the built-in catalogue (plus --catalog-dir) against the schema and structural rules.");
+        var command = new Command("validate", "Validate the built-in catalog (plus --catalog-dir) against the schema and structural rules.");
         command.SetAction(parseResult =>
         {
             TextWriter stdout = parseResult.InvocationConfiguration.Output;
@@ -142,8 +142,8 @@ internal static class CatalogCommand
                 }
 
                 stdout.WriteLine(report.IsValid
-                    ? string.Create(CultureInfo.InvariantCulture, $"Catalogue valid: {report.EntryCount} entries, {result.Warnings.Count()} warning(s).")
-                    : string.Create(CultureInfo.InvariantCulture, $"Catalogue INVALID: {result.Errors.Count()} error(s), {result.Warnings.Count()} warning(s)."));
+                    ? string.Create(CultureInfo.InvariantCulture, $"Catalog valid: {report.EntryCount} entries, {Quantity.Of(result.Warnings.Count(), "warning")}.")
+                    : string.Create(CultureInfo.InvariantCulture, $"Catalog INVALID: {Quantity.Of(result.Errors.Count(), "error")}, {Quantity.Of(result.Warnings.Count(), "warning")}."));
             }
 
             return report.IsValid ? ExitCodes.Success : ExitCodes.InvalidInput;
@@ -160,7 +160,7 @@ internal static class CatalogCommand
                 stderr.WriteLine(issue.ToString());
             }
 
-            stderr.WriteLine("Catalogue failed validation; run 'otw catalog validate' for details.");
+            stderr.WriteLine("Catalog failed validation; run 'otw catalog validate' for details.");
             catalog = null!;
             return false;
         }

@@ -5,7 +5,7 @@
       "id": "privacy.sync.disable-settings-sync",
       "title": "Turn off settings sync (Enterprise State Roaming)",
       "description": "Sets the SettingSync policy to disable syncing of Windows settings, themes, saved passwords, language and other preferences to the Microsoft account, and prevents the user from turning sync back on.",
-      "rationale": "Settings sync roams personalization, credentials (saved passwords/Wi-Fi) and other data through Microsoft's cloud. Enterprise State Roaming needs Entra ID P1, but the consumer Microsoft-account sync works across editions, and the policy is honoured on Home even though the GPO editor is Pro and above. Disabling it keeps those settings on the device.",
+      "rationale": "Settings sync roams personalization, credentials (saved passwords/Wi-Fi) and other data through Microsoft's cloud. Enterprise State Roaming needs Entra ID P1, but the consumer Microsoft-account sync works across editions, and the policy is honored on Home even though the GPO editor is Pro and above. Disabling it keeps those settings on the device.",
       "category": "Privacy",
       "level": "Strict",
       "risk": "Caution",
@@ -48,7 +48,7 @@
       },
       "sideEffects": [
         "Windows settings, themes and saved credentials no longer roam between devices.",
-        "In the Windows Backup app, 'Remember my preferences' is greyed out."
+        "In the Windows Backup app, 'Remember my preferences' is grayed out."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
@@ -72,7 +72,7 @@
       "id": "privacy.sync.disable-settings-sync-pref",
       "title": "Turn off settings sync toggles (per-user)",
       "description": "Turns off the per-user 'Remember my preferences' sync switches by setting SyncPolicy to off and disabling each sync group (personalization, language, accessibility, credentials, Windows settings and browser settings).",
-      "rationale": "This is the Settings-app equivalent of turning off sync for the interactive user, for editions or scenarios where the machine-wide policy is not applied. Microsoft documents the behaviour but not these exact registry values; the keys are community-verified.",
+      "rationale": "This is the Settings-app equivalent of turning off sync for the interactive user, for editions or scenarios where the machine-wide policy is not applied. Microsoft documents the behavior but not these exact registry values; the keys are community-verified.",
       "category": "Privacy",
       "level": "Balanced",
       "risk": "Safe",
@@ -164,7 +164,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil).",
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Sophia / winutil).",
         "Windows settings, themes and saved credentials no longer roam between devices for this user."
       ],
       "sources": [
@@ -452,7 +452,7 @@
         "groupPolicyPath": "Computer Configuration\\Administrative Templates\\Windows Components\\Microsoft Defender Antivirus\\MAPS\\Send file samples when further analysis is required"
       },
       "sideEffects": [
-        "Block at First Sight is disabled: a never-seen-before malicious file is no longer held and analysed in the cloud before it can run.",
+        "Block at First Sight is disabled: a never-seen-before malicious file is no longer held and analyzed in the cloud before it can run.",
         "Windows Security shows a warning that automatic sample submission is off.",
         "Overrides 'Send safe samples automatically' (security.defender.submit-samples-safe); the two are mutually exclusive."
       ],

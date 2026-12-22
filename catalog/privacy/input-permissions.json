@@ -37,7 +37,7 @@
         "groupPolicyPath": null
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / Win11Debloat / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / Win11Debloat / winutil)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
@@ -390,7 +390,7 @@
         "groupPolicyPath": "Computer Configuration\\Administrative Templates\\System\\Internet Communication Management\\Internet Communication settings\\Turn off handwriting personalization data sharing"
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-icm",
@@ -448,7 +448,7 @@
         "groupPolicyPath": "Computer Configuration\\Administrative Templates\\System\\Internet Communication Management\\Internet Communication settings\\Turn off handwriting recognition error reporting"
       },
       "sideEffects": [
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-errorreporting",
@@ -572,7 +572,7 @@
       },
       "sideEffects": [
         "Fewer candidate suggestions in the Japanese IME (region-specific).",
-        "Microsoft documents the behaviour but not these exact registry values; community-verified (privacy.sexy)."
+        "Microsoft documents the behavior but not these exact registry values; community-verified (privacy.sexy)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-textinput",
@@ -1276,7 +1276,7 @@
       },
       "sideEffects": [
         "Store apps requesting the camera are denied via the per-user toggle.",
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
@@ -1332,7 +1332,7 @@
       },
       "sideEffects": [
         "Store apps requesting the microphone are denied via the per-user toggle.",
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
@@ -1388,7 +1388,7 @@
       },
       "sideEffects": [
         "Mail, messaging, Phone Link, Widgets and Store updates may not update or notify in the background.",
-        "Microsoft documents the behaviour but not this exact registry value; community-verified (privacy.sexy / winutil)."
+        "Microsoft documents the behavior but not this exact registry value; community-verified (privacy.sexy / winutil)."
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",

@@ -7,7 +7,7 @@ namespace OpenTheWindows.Core.Audit;
 /// <param name="Title">The paraphrased control description.</param>
 /// <param name="Severity">The framework severity / profile level.</param>
 /// <param name="Outcome">Pass / Fail / NotApplicable / Manual / Unknown.</param>
-/// <param name="TweakIds">The catalogue tweak ids the rule maps to (empty for check-only or manual rules).</param>
+/// <param name="TweakIds">The catalog tweak ids the rule maps to (empty for check-only or manual rules).</param>
 /// <param name="Evidence">The actual observed value(s) that produced the outcome.</param>
 public sealed record AuditRuleResult(
     string RuleId,

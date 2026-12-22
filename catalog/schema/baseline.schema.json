@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/RandyNorthrup/open-the-windows/catalog/schema/baseline.schema.json",
   "title": "Open the Windows security baseline",
-  "description": "A named baseline mapping an external framework's control ids (Microsoft Security Baseline settings, DISA STIG rule ids, CIS section ids) to the catalogue tweaks and read-only health checks that satisfy them. Rules the schema cannot express (referenced tweak ids must exist, health-check ids must be known, rule ids unique) are enforced by BaselineValidator. CIS rules carry only the section id and a paraphrased title; there is no field for verbatim benchmark text (ADR 0002).",
+  "description": "A named baseline mapping an external framework's control ids (Microsoft Security Baseline settings, DISA STIG rule ids, CIS section ids) to the catalog tweaks and read-only health checks that satisfy them. Rules the schema cannot express (referenced tweak ids must exist, health-check ids must be known, rule ids unique) are enforced by BaselineValidator. CIS rules carry only the section id and a paraphrased title; there is no field for verbatim benchmark text (ADR 0002).",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "id", "title", "rules"],

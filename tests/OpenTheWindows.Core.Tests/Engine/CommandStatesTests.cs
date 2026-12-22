@@ -9,7 +9,7 @@ using OpenTheWindows.TestSupport.Fakes;
 namespace OpenTheWindows.Core.Tests.Engine;
 
 /// <summary>
-/// Catalogue commands are reverted to the state captured before they ran, not to a fixed
+/// Catalog commands are reverted to the state captured before they ran, not to a fixed
 /// "off": hibernation, the 8.3 setting, the active power scheme and each audit subcategory.
 /// When the state cannot be read, the declared revert arguments still run.
 /// </summary>

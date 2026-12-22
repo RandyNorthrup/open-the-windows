@@ -9,7 +9,7 @@ namespace OpenTheWindows.Core.Journal;
 /// the outcome fields (<see cref="AppliedAt"/>, <see cref="Verified"/>,
 /// <see cref="Result"/>) are updated as the action runs. The full
 /// <see cref="Action"/> is stored so revert is self-contained: it can restore
-/// the prior state from the journal alone, without re-reading the catalogue.
+/// the prior state from the journal alone, without re-reading the catalog.
 /// </summary>
 public sealed class JournalAction
 {
@@ -22,7 +22,7 @@ public sealed class JournalAction
     /// <summary>Human- and machine-readable identifier of what the action targets.</summary>
     public required string Target { get; init; }
 
-    /// <summary>The full catalogue action, so revert can be replayed from the journal alone.</summary>
+    /// <summary>The full catalog action, so revert can be replayed from the journal alone.</summary>
     public required ITweakAction Action { get; init; }
 
     /// <summary>

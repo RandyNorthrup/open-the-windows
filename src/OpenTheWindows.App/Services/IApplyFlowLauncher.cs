@@ -9,6 +9,10 @@ namespace OpenTheWindows.App.Services;
 /// </summary>
 internal interface IApplyFlowLauncher
 {
-    /// <summary>Shows the review-and-apply dialog for <paramref name="entries"/> under <paramref name="options"/>.</summary>
-    void Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options);
+    /// <summary>
+    /// Shows the review-and-apply dialog for <paramref name="entries"/> under <paramref name="options"/>.
+    /// Returns once it is closed: <see langword="true"/> when the user started the run, so what
+    /// is known about this PC may be out of date; <see langword="false"/> when they canceled.
+    /// </summary>
+    bool Launch(string title, IReadOnlyList<TweakDefinition> entries, ApplyOptions options);
 }

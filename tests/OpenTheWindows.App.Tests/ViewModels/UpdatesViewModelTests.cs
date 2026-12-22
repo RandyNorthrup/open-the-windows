@@ -132,7 +132,7 @@ public sealed class UpdatesViewModelTests
 
         await page.PauseCommand.ExecuteAsync(7);
 
-        Assert.Contains("managed by your organisation", page.OperationStatus, StringComparison.Ordinal);
+        Assert.Contains("managed by your organization", page.OperationStatus, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -232,6 +232,7 @@ public sealed class UpdatesViewModelTests
     public async Task Holding_needs_a_release_and_a_confirmation()
     {
         UpdatesViewModel page = await LoadedAsync();
+        page.SelectedHoldVersion = null;
         Assert.False(page.HoldCommand.CanExecute(null));
 
         page.SelectedHoldVersion = "24H2";
@@ -243,6 +244,31 @@ public sealed class UpdatesViewModelTests
         await page.HoldCommand.ExecuteAsync(null);
         Assert.Equal("24H2", _coordinator.LastHold);
         Assert.Contains("held at 24H2", page.OperationStatus, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_running_release_is_offered_first_and_a_choice_survives_a_refresh()
+    {
+        _coordinator.StatusToReturn = Status();
+        UpdatesViewModel page = await LoadedAsync();
+        Assert.Equal("24H2", page.SelectedHoldVersion);
+
+        string other = _coordinator.VersionsToReturn[^1];
+        page.SelectedHoldVersion = other;
+        await page.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal(other, page.SelectedHoldVersion);
+    }
+
+    [Fact]
+    public async Task A_release_the_calendar_does_not_know_is_not_chosen()
+    {
+        _coordinator.StatusToReturn = Status();
+        _coordinator.VersionsToReturn = ["25H2"];
+
+        UpdatesViewModel page = await LoadedAsync();
+
+        Assert.Null(page.SelectedHoldVersion);
     }
 
     [Fact]

@@ -26,7 +26,7 @@ public sealed class BuiltInCatalogTests
     [Fact]
     public void Built_in_catalogue_has_at_least_twenty_entries()
     {
-        Assert.True(Load().Count >= 20, "The built-in catalogue should ship at least 20 entries.");
+        Assert.True(Load().Count >= 20, "The built-in catalog should ship at least 20 entries.");
     }
 
     [Theory]
@@ -108,7 +108,7 @@ public sealed class BuiltInCatalogTests
 
     [Fact]
     public void Catalogue_meets_the_M4_total_minimum()
-        => Assert.True(Load().Count >= 300, "M4 requires at least 300 catalogue entries.");
+        => Assert.True(Load().Count >= 300, "M4 requires at least 300 catalog entries.");
 
     [Fact]
     public void Baseline_and_stig_security_entries_declare_management()

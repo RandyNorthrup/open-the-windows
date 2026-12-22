@@ -12,8 +12,11 @@ namespace OpenTheWindows.App.Services;
 /// </summary>
 internal static class GuiApply
 {
-    /// <summary>Launches the review-and-apply flow for <paramref name="entries"/> under the standard GUI options.</summary>
-    public static void Launch(
+    /// <summary>
+    /// Launches the review-and-apply flow for <paramref name="entries"/> under the standard GUI
+    /// options and returns whether a run was started, which may have changed this PC.
+    /// </summary>
+    public static bool Launch(
         IApplyFlowLauncher launcher,
         string title,
         IReadOnlyList<TweakDefinition> entries,
@@ -33,6 +36,6 @@ internal static class GuiApply
             ProfileName: profileName,
             RestartExplorer: restartExplorer,
             Scope: scope);
-        launcher.Launch(title, entries, options);
+        return launcher.Launch(title, entries, options);
     }
 }

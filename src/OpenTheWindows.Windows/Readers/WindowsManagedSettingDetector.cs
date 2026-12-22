@@ -13,7 +13,7 @@ namespace OpenTheWindows.Windows.Readers;
 /// <para>
 /// Group Policy's registry client-side extension only manages the four policy
 /// trees, and it records every managed value in <c>Registry.pol</c>. A value the
-/// Local GPO owns therefore appears there, keyed by the same path the catalogue
+/// Local GPO owns therefore appears there, keyed by the same path the catalog
 /// targets. The files are world-readable, so this check needs no elevation and
 /// is deterministic — unlike an RSOP query, which requires administrator rights
 /// and returns nothing on an unmanaged machine.
@@ -22,7 +22,7 @@ namespace OpenTheWindows.Windows.Readers;
 /// Scope for M2: the Local GPO machine and (base) user policy files. Per-user
 /// MLGPO files under <c>GroupPolicyUsers\&lt;sid&gt;</c> need a SID the detector
 /// signature does not carry, and per-value <em>MDM</em> attribution needs the
-/// Policy CSP area/policy identifier the catalogue does not yet record; both are
+/// Policy CSP area/policy identifier the catalog does not yet record; both are
 /// deferred to the policy-engine milestone (M5). A value this detector cannot
 /// positively tie to a policy is reported as <see cref="ManagedState.NotManaged"/>,
 /// which is the safe direction — it never hides real drift, it only declines to
@@ -44,7 +44,7 @@ public sealed class WindowsManagedSettingDetector : IManagedSettingDetector
     /// <summary>
     /// Uses the system Local Group Policy directory, the machine policy-ownership ledger
     /// (so values this product wrote are not mistaken for an administrator's), and the
-    /// device's MDM enrolment and domain membership.
+    /// device's MDM enrollment and domain membership.
     /// </summary>
     public WindowsManagedSettingDetector()
         : this(Path.Combine(Environment.SystemDirectory, "GroupPolicy"), new Security.PolicyOwnershipLedger(), new WindowsRegistryReader(), Interop.DeviceManagement.Detect)
@@ -59,23 +59,23 @@ public sealed class WindowsManagedSettingDetector : IManagedSettingDetector
 
     /// <summary>Uses a specific Local Group Policy root, ownership ledger, registry and management source (for tests).</summary>
     internal WindowsManagedSettingDetector(
-        string groupPolicyRoot, Security.PolicyOwnershipLedger? ownership, IRegistryReader? registry, Func<ManagedState?> organisation)
+        string groupPolicyRoot, Security.PolicyOwnershipLedger? ownership, IRegistryReader? registry, Func<ManagedState?> organization)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupPolicyRoot);
-        ArgumentNullException.ThrowIfNull(organisation);
+        ArgumentNullException.ThrowIfNull(organization);
         _machinePolicyPath = Path.Combine(groupPolicyRoot, "Machine", RegistryPolFileName);
         _userPolicyPath = Path.Combine(groupPolicyRoot, "User", RegistryPolFileName);
         _ownership = ownership;
         _registry = registry;
-        _organisation = new Lazy<ManagedState?>(organisation);
+        _organisation = new Lazy<ManagedState?>(organization);
     }
 
     /// <inheritdoc />
     /// <remarks>
     /// A value in the Local GPO is managed by Group Policy unless this product wrote it and
-    /// still owns it. On a device an organisation manages (MDM or a domain), a live machine
+    /// still owns it. On a device an organization manages (MDM or a domain), a live machine
     /// policy value that is neither in the Local GPO nor owned by this product came from
-    /// that organisation and is managed too.
+    /// that organization and is managed too.
     /// </remarks>
     public ManagedState Detect(RegistryHive hive, string path, string name)
     {
@@ -88,10 +88,10 @@ public sealed class WindowsManagedSettingDetector : IManagedSettingDetector
             return hive == RegistryHive.LocalMachine && IsOwnedByThisProduct(path, name) ? ManagedState.NotManaged : ManagedState.GroupPolicy;
         }
 
-        if (hive == RegistryHive.LocalMachine && IsPolicyKey(path) && _organisation.Value is { } organisation
+        if (hive == RegistryHive.LocalMachine && IsPolicyKey(path) && _organisation.Value is { } organization
             && LiveValue(path, name) is not null && !IsOwnedByThisProduct(path, name))
         {
-            return organisation;
+            return organization;
         }
 
         return ManagedState.NotManaged;

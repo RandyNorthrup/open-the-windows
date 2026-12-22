@@ -4,173 +4,204 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:UpdatesViewModel}"
-             d:DesignWidth="760"
-             d:DesignHeight="560">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <TextBlock Text="Windows Update" FontSize="24" FontWeight="SemiBold"
-                       AutomationProperties.AutomationId="Updates_Title" />
-
-            <Border Margin="0,12,0,0" Padding="12,8" CornerRadius="6"
-                    Background="{DynamicResource InfoBackgroundBrush}"
-                    Visibility="{Binding IsManaged, Converter={StaticResource BoolToVisibility}}"
-                    AutomationProperties.AutomationId="Updates_ManagedBanner">
-                <TextBlock TextWrapping="Wrap"
-                           Text="Windows Update is managed by your organisation. Pause and resume are read-only here." />
-            </Border>
-
-            <Border Margin="0,16,0,0" Padding="16" BorderThickness="1" CornerRadius="8"
-                    BorderBrush="{DynamicResource CardBorderBrush}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Version" Opacity="0.7" Margin="0,0,16,6" />
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentVersion}" AutomationProperties.AutomationId="Updates_Version" />
-
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="End of servicing" Opacity="0.7" Margin="0,0,16,6" />
-                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
-                        <TextBlock Text="{Binding EndOfService}" AutomationProperties.AutomationId="Updates_Eos" />
-                        <TextBlock Text="  · approaching end of servicing" Margin="6,0,0,0"
-                                   Foreground="{DynamicResource LinkBrush}"
-                                   Visibility="{Binding EndOfServiceWarning, Converter={StaticResource BoolToVisibility}}" />
-                    </StackPanel>
-
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Pause" Opacity="0.7" Margin="0,0,16,6" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PauseState}" AutomationProperties.AutomationId="Updates_PauseState" />
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Feature-update hold" Opacity="0.7" Margin="0,0,16,6" />
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding TargetRelease}" AutomationProperties.AutomationId="Updates_Hold" />
-                </Grid>
-            </Border>
-
-            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                <Button Content="_Refresh status" Padding="14,5"
+             d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,14,0">
+            <controls:PageHeader PageKey="{x:Static nav:PageKeys.Updates}">
+                <Button Style="{DynamicResource AccentButtonStyle}" Padding="14,6"
                         Command="{Binding RefreshCommand}"
-                        ToolTip="Read the current update, pause and end-of-servicing status from this PC. Nothing is loaded — and the controls below stay disabled — until you do this."
-                        AutomationProperties.AutomationId="Updates_Refresh" />
-                <ProgressBar IsIndeterminate="True" Width="120" Height="6" Margin="12,0,0,0" VerticalAlignment="Center"
-                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
-                             AutomationProperties.Name="Working"
-                             AutomationProperties.AutomationId="Updates_Busy" />
-            </StackPanel>
-            <TextBlock Text="{Binding OperationStatus}" Margin="0,8,0,0" TextWrapping="Wrap"
+                        ToolTip="Read the update, pause and end-of-support status from this PC. This only reads; it changes nothing."
+                        AutomationProperties.AutomationId="Updates_Refresh">
+                    <AccessText Text="_Refresh status" />
+                </Button>
+            </controls:PageHeader>
+
+            <controls:Pill Style="{StaticResource Notice}" Margin="0,0,0,12" Glyph="{x:Static res:Glyphs.Briefcase}" Tone="Accent"
+                           Text="Windows Update is managed by your organization, so you can look here but not change anything."
+                           Visibility="{Binding IsManaged, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.AutomationId="Updates_ManagedBanner" />
+
+            <Border Style="{StaticResource Card}">
+                <UniformGrid Columns="4">
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="This PC has" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding CurrentVersion}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="Updates_Version" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Security updates until" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding EndOfService}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="Updates_Eos" />
+                        <controls:Pill Text="Ends soon" Tone="Caution" Margin="0,4,0,0" ToolTip="After this date this release gets no more security updates. Move to a newer release before then."
+                                       Visibility="{Binding EndOfServiceWarning, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Updates" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding PauseState}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="Updates_PauseState" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Release" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding TargetRelease}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="Updates_Hold" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+            <TextBlock Text="{Binding OperationStatus}" Style="{StaticResource MutedText}" Margin="0,10,0,0"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.AutomationId="Updates_OperationStatus" />
+            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+                         AutomationProperties.Name="Working"
+                         AutomationProperties.AutomationId="Updates_Busy" />
 
-            <TextBlock Text="Pause updates" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <WrapPanel>
-                <ItemsControl ItemsSource="{Binding PausePresets}"
-                              AutomationProperties.AutomationId="Updates_Presets">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Padding="14,5" Margin="0,0,8,0"
-                                    Command="{Binding DataContext.PauseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                    CommandParameter="{Binding}"
+            <TextBlock Text="Choose when updates arrive" Style="{StaticResource SectionHeaderText}" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Pause}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,1,16,0" />
+                    <StackPanel>
+                        <TextBlock Text="Pause updates" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="Windows allows up to 35 days. Updates start again on their own when the pause ends." Style="{StaticResource MutedText}" Margin="0,2,0,10" />
+                        <WrapPanel>
+                            <ItemsControl ItemsSource="{Binding PausePresets}" Focusable="False" AutomationProperties.AutomationId="Updates_Presets">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Padding="14,6" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.PauseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTipService.ShowOnDisabled="True"
+                                                ToolTip="{Binding StringFormat=Pause Windows Update for {0} days.}">
+                                            <TextBlock Text="{Binding StringFormat={}{0} days}" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="Res_ume now" Padding="14,6"
+                                    Command="{Binding ResumeCommand}"
                                     ToolTipService.ShowOnDisabled="True"
-                                    ToolTip="{Binding StringFormat=Pause Windows Update for {0} days. Disabled when updates are managed by your organisation.}">
-                                <TextBlock Text="{Binding StringFormat={}{0} days}" />
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button Content="Res_ume now" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding ResumeCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Resume Windows Update now and clear every active pause, including one set in the Settings app. Enabled only while updates are paused."
-                        AutomationProperties.AutomationId="Updates_Resume" />
-            </WrapPanel>
+                                    ToolTip="End every pause now, including one set in the Settings app. Available while updates are paused."
+                                    AutomationProperties.AutomationId="Updates_Resume" />
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Pin}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,1,16,0" />
+                    <StackPanel>
+                        <TextBlock Text="Stay on a Windows release" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="Keeps this PC on the release you choose. Monthly quality and security updates keep arriving; only the move to a newer release waits. You can clear it at any time." Style="{StaticResource MutedText}" Margin="0,2,0,10" />
+                        <WrapPanel>
+                            <ComboBox MinWidth="110" Margin="0,0,8,0" VerticalContentAlignment="Center"
+                                      ItemsSource="{Binding HoldVersions}"
+                                      SelectedItem="{Binding SelectedHoldVersion, Mode=TwoWay}"
+                                      ToolTip="The Windows 11 release to stay on. Listed after you refresh the status."
+                                      AutomationProperties.Name="Release to stay on"
+                                      AutomationProperties.AutomationId="Updates_HoldVersion" />
+                            <Button Content="_Hold…" Padding="14,6" Margin="0,0,8,0"
+                                    Command="{Binding HoldCommand}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Stay on the chosen release. You are asked to confirm. Refresh the status and choose a release first."
+                                    AutomationProperties.AutomationId="Updates_HoldApply" />
+                            <Button Content="C_lear hold" Padding="14,6"
+                                    Command="{Binding ClearHoldCommand}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Let Windows move to newer releases again. Available while a hold is set."
+                                    AutomationProperties.AutomationId="Updates_HoldClear" />
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Warning}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,1,16,0" />
+                    <StackPanel>
+                        <TextBlock Text="Pause for longer than Windows allows" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="No security updates arrive for the whole time, so use this only when you must. Microsoft Defender keeps getting its daily protection updates." Style="{StaticResource MutedText}" Margin="0,2,0,10" />
+                        <WrapPanel>
+                            <ComboBox MinWidth="110" Margin="0,0,8,0" VerticalContentAlignment="Center"
+                                      ItemsSource="{Binding ExtendedOptions}"
+                                      ItemStringFormat="{}{0} days"
+                                      SelectedItem="{Binding ExtendedDays, Mode=TwoWay}"
+                                      ToolTip="How long to pause."
+                                      AutomationProperties.Name="Extended pause days"
+                                      AutomationProperties.AutomationId="Updates_ExtendedDays" />
+                            <Button Content="Pause for longer…" Padding="14,6"
+                                    Command="{Binding ExtendedPauseCommand}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Pause beyond the Windows maximum. You are warned and asked to confirm first."
+                                    AutomationProperties.AutomationId="Updates_ExtendedPause" />
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-            <TextBlock Text="Extended pause (beyond the supported maximum)" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <StackPanel Orientation="Horizontal">
-                <ComboBox MinWidth="110" VerticalContentAlignment="Center"
-                          ItemsSource="{Binding ExtendedOptions}"
-                          SelectedItem="{Binding ExtendedDays, Mode=TwoWay}"
-                          ToolTip="Choose how many days to pause beyond the 35-day Windows maximum."
-                          AutomationProperties.Name="Extended pause days"
-                          AutomationProperties.AutomationId="Updates_ExtendedDays" />
-                <Button Content="Pause (extended)…" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding ExtendedPauseCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Pause beyond the supported maximum. You are warned first — no security updates arrive for the whole period. Defender signature updates still flow."
-                        AutomationProperties.AutomationId="Updates_ExtendedPause" />
-            </StackPanel>
-
-            <TextBlock Text="Hold feature updates at a release" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Opacity="0.75"
-                       Text="Stays on the chosen Windows 11 release while monthly quality and security updates keep arriving. Uses the Windows Update for Business target-release policy. Reversible." />
-            <StackPanel Orientation="Horizontal">
-                <ComboBox MinWidth="110" VerticalContentAlignment="Center"
-                          ItemsSource="{Binding HoldVersions}"
-                          SelectedItem="{Binding SelectedHoldVersion, Mode=TwoWay}"
-                          ToolTip="The Windows 11 release to stay on. Listed after you refresh the status."
-                          AutomationProperties.Name="Release to hold at"
-                          AutomationProperties.AutomationId="Updates_HoldVersion" />
-                <Button Content="_Hold…" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding HoldCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Hold feature updates at the chosen release. You are asked to confirm. Disabled until the status is loaded, or when updates are managed."
-                        AutomationProperties.AutomationId="Updates_HoldApply" />
-                <Button Content="C_lear hold" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding ClearHoldCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Remove the feature-update hold this app set. Enabled only while a hold is in place."
-                        AutomationProperties.AutomationId="Updates_HoldClear" />
-            </StackPanel>
-
-            <TextBlock Text="Repair Windows Update" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Opacity="0.75"
-                       Text="For updates stuck downloading or failing to install: stops the update services, renames the download cache and catalogue database aside (nothing is deleted) and starts the services again." />
-            <Button Content="Re_pair…" Padding="14,5" HorizontalAlignment="Left"
-                    Command="{Binding RepairCommand}"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="Run the supervised Windows Update repair. You are asked to confirm first."
-                    AutomationProperties.AutomationId="Updates_Repair" />
-
-            <TextBlock Text="Hide a specific update" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,8" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Opacity="0.75"
-                       Text="Hides one knowledge-base article the Windows Update Agent has already discovered. Reversible. The agent may contact Microsoft Update to resolve the KB." />
-            <StackPanel Orientation="Horizontal">
-                <TextBox MinWidth="160" Padding="6,4"
-                         Text="{Binding KnowledgeBaseId, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Knowledge-base id, for example KB5063878."
-                         AutomationProperties.Name="Knowledge-base id"
-                         AutomationProperties.AutomationId="Updates_Kb" />
-                <Button Content="Hide" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding HideCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Hide this KB. Disabled when updates are managed or the id is empty."
-                        AutomationProperties.AutomationId="Updates_Hide" />
-                <Button Content="Unhide" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding UnhideCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Clear the hidden flag on this KB."
-                        AutomationProperties.AutomationId="Updates_Unhide" />
-                <Button Content="Refresh hidden" Padding="14,5" Margin="8,0,0,0"
-                        Command="{Binding RefreshHiddenCommand}"
-                        ToolTip="List updates the agent currently has hidden."
-                        AutomationProperties.AutomationId="Updates_RefreshHidden" />
-            </StackPanel>
-            <TextBlock Text="{Binding HideStatus}" Margin="0,8,0,0" TextWrapping="Wrap"
-                       AutomationProperties.AutomationId="Updates_HideStatus" />
-            <TextBlock Text="{Binding HiddenList}" Margin="0,8,0,0" TextWrapping="Wrap"
-                       AutomationProperties.AutomationId="Updates_HiddenList" />
+            <TextBlock Text="Fix a problem" Style="{StaticResource SectionHeaderText}" Margin="0,12,0,8" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Wrench}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,1,16,0" />
+                    <StackPanel>
+                        <TextBlock Text="Repair Windows Update" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="For updates that are stuck or keep failing. Stops the update services, moves the download cache and update database aside (nothing is deleted) and starts the services again." Style="{StaticResource MutedText}" Margin="0,2,0,10" />
+                        <Button Content="Re_pair…" Padding="14,6" HorizontalAlignment="Left"
+                                Command="{Binding RepairCommand}"
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="Run the repair. You are asked to confirm first."
+                                AutomationProperties.AutomationId="Updates_Repair" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Hidden}" Style="{StaticResource AccentIconText}" VerticalAlignment="Top" Margin="0,1,16,0" />
+                    <StackPanel>
+                        <TextBlock Text="Hide one update" Style="{StaticResource CardHeaderText}" />
+                        <TextBlock Text="For a single update that causes trouble. Type its number (KB and digits, as shown in Windows Update). Windows may go online to look it up. You can unhide it at any time." Style="{StaticResource MutedText}" Margin="0,2,0,10" />
+                        <WrapPanel>
+                            <TextBox Width="160" Padding="8,6" Margin="0,0,8,0"
+                                     Text="{Binding KnowledgeBaseId, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="The update's number, for example KB5063878."
+                                     AutomationProperties.Name="Update number"
+                                     AutomationProperties.AutomationId="Updates_Kb" />
+                            <Button Content="Hide" Padding="14,6" Margin="0,0,8,0"
+                                    Command="{Binding HideCommand}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Hide this update. Refresh the status and type its number first."
+                                    AutomationProperties.AutomationId="Updates_Hide" />
+                            <Button Content="Unhide" Padding="14,6" Margin="0,0,8,0"
+                                    Command="{Binding UnhideCommand}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Offer this update again."
+                                    AutomationProperties.AutomationId="Updates_Unhide" />
+                            <Button Content="Refresh hidden" Padding="14,6"
+                                    Command="{Binding RefreshHiddenCommand}"
+                                    ToolTip="List the updates that are hidden now."
+                                    AutomationProperties.AutomationId="Updates_RefreshHidden" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding HideStatus}" TextWrapping="Wrap" AutomationProperties.AutomationId="Updates_HideStatus">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Margin" Value="0,8,0,0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HideStatus}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding HiddenList}" Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                                   AutomationProperties.AutomationId="Updates_HiddenList" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

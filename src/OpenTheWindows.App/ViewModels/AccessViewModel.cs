@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Privacy;
 
 namespace OpenTheWindows.App.ViewModels;
@@ -59,8 +60,8 @@ internal sealed partial class AccessViewModel : ObservableObject, IPageViewModel
             int now = uses.Count(u => u.InUse);
             string inUse = now > 0 ? string.Create(CultureInfo.CurrentCulture, $", {now} in use now") : string.Empty;
             Status = uses.Count == 0
-                ? "No recorded use."
-                : string.Create(CultureInfo.CurrentCulture, $"{uses.Count} app use(s) recorded{inUse}.");
+                ? "Windows has no recorded use."
+                : string.Create(CultureInfo.CurrentCulture, $"{Quantity.Of(uses.Count, "use")} recorded{inUse}.");
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {

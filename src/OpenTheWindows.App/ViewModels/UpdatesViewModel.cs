@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Journal;
@@ -18,14 +19,14 @@ namespace OpenTheWindows.App.ViewModels;
 /// release, the supervised Windows Update repair and per-update hide. Reading the status
 /// probes the machine, so it never runs on its own — the user loads it with the refresh
 /// button, and every control stays disabled until it has (so a managed device is never
-/// mistaken for an unmanaged one). When updates are managed by organisation policy the
+/// mistaken for an unmanaged one). When updates are managed by organization policy the
 /// controls are read-only. Every operation runs off the UI thread and reports its outcome.
 /// </summary>
 internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewModel
 {
     private const int SupportedMaxPauseDays = 35;
-    private const string NotLoaded = "Not loaded — select “Refresh status”.";
-    private const string ManagedMessage = "Windows Update is managed by your organisation; nothing was changed.";
+    private const string NotLoaded = "Not read yet";
+    private const string ManagedMessage = "Windows Update is managed by your organization; nothing was changed.";
 
     private readonly IUpdateCoordinator _coordinator;
     private readonly IDialogService _dialog;
@@ -61,7 +62,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _operationStatus = string.Empty;
+    private string _operationStatus = "Select “Refresh status” first. Until then the controls below stay off.";
 
     [ObservableProperty]
     private int _extendedDays = 90;
@@ -73,7 +74,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
     private string _knowledgeBaseId = string.Empty;
 
     [ObservableProperty]
-    private string _hiddenList = "Not loaded — select “Refresh hidden”.";
+    private string _hiddenList = "Select “Refresh hidden” to list the updates that are hidden now.";
 
     [ObservableProperty]
     private string _hideStatus = string.Empty;
@@ -128,6 +129,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
         try
         {
             await LoadStatusAsync().ConfigureAwait(true);
+            OperationStatus = string.Empty;
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
@@ -144,7 +146,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
         UpdateStatus status = await _coordinator.StatusAsync().ConfigureAwait(true);
         CurrentVersion = string.Create(CultureInfo.CurrentCulture, $"{status.CurrentVersion} ({status.EditionId})");
         EndOfService = status.EndOfServiceDate is { } date
-            ? string.Create(CultureInfo.CurrentCulture, $"{date:yyyy-MM-dd} ({status.DaysUntilEndOfService} days)")
+            ? string.Create(CultureInfo.CurrentCulture, $"{date:yyyy-MM-dd} ({DescribeDaysLeft(status.DaysUntilEndOfService)})")
             : "Unknown";
         EndOfServiceWarning = status.CurrentVersionWithinWarning;
         IsPaused = status.IsPaused;
@@ -163,6 +165,9 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
                 HoldVersions.Add(version);
             }
         }
+
+        // Staying put is the usual wish, so the release that is held or running now is chosen first.
+        SelectedHoldVersion ??= HoldVersions.FirstOrDefault(v => string.Equals(v, status.TargetReleaseVersion ?? status.CurrentVersion, StringComparison.OrdinalIgnoreCase));
 
         IsLoaded = true;
     }
@@ -223,7 +228,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
     private async Task RepairAsync()
     {
         if (!_dialog.Confirm(Title,
-                "Repair Windows Update? This stops the update services, sets the download cache and the catalogue database aside (renamed, not deleted) and starts the services again. Any download in progress starts over."))
+                "Repair Windows Update? This stops the update services, sets the download cache and the catalog database aside (renamed, not deleted) and starts the services again. Any download in progress starts over."))
         {
             return;
         }
@@ -308,6 +313,13 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
         }
     }
 
+    private static string DescribeDaysLeft(int? days) => days switch
+    {
+        null => "unknown",
+        < 0 => "already ended",
+        { } left => string.Create(CultureInfo.CurrentCulture, $"{Quantity.Of(left, "day")} left"),
+    };
+
     private static string DescribePause(PauseOutcome outcome)
         => DescribeRun(outcome.Result, string.Create(CultureInfo.CurrentCulture, $"Updates are paused until {outcome.Plan.Expiry.LocalDateTime:yyyy-MM-dd}."));
 
@@ -350,7 +362,7 @@ internal sealed partial class UpdatesViewModel : ObservableObject, IPageViewMode
             : string.Create(CultureInfo.CurrentCulture, $"Windows Update was repaired. Set aside: {string.Join(", ", result.SetAside)}.");
     }
 
-    // A run either changed what was asked, was blocked by organisation policy, or failed (and was rolled back).
+    // A run either changed what was asked, was blocked by organization policy, or failed (and was rolled back).
     private static string DescribeRun(ApplyResult result, string success)
     {
         if (result.Entries.Any(e => e.Result == ApplyState.Managed))

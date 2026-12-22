@@ -4,7 +4,7 @@ namespace OpenTheWindows.Core.Diagnostics;
 
 /// <summary>
 /// Result of <see cref="DoctorService.Run"/>: OS facts, elevation, and the
-/// support verdict with human-readable notes. Serialised as-is by the CLI.
+/// support verdict with human-readable notes. Serialized as-is by the CLI.
 /// </summary>
 /// <param name="AppVersion">Version of the running product.</param>
 /// <param name="OperatingSystem">OS facts.</param>

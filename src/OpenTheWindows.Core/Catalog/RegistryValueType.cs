@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Registry value types the catalogue may write.</summary>
+/// <summary>Registry value types the catalog may write.</summary>
 public enum RegistryValueType
 {
     /// <summary>REG_DWORD; JSON number 0..4294967295.</summary>

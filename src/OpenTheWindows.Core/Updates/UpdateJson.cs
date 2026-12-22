@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace OpenTheWindows.Core.Updates;
 
-/// <summary>JSON values for the registry actions the update guardrails build at run time (no reflection-based serialisation).</summary>
+/// <summary>JSON values for the registry actions the update guardrails build at run time (no reflection-based serialization).</summary>
 internal static class UpdateJson
 {
     /// <summary>A JSON <c>null</c> (the "no Windows default" marker).</summary>

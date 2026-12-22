@@ -25,7 +25,7 @@ public enum BaselineSeverity
     [JsonStringEnumMemberName("L1")]
     L1,
 
-    /// <summary>CIS Level 2 (defence-in-depth, may reduce usability).</summary>
+    /// <summary>CIS Level 2 (defense-in-depth, may reduce usability).</summary>
     [JsonStringEnumMemberName("L2")]
     L2,
 

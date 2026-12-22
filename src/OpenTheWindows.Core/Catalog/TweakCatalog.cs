@@ -3,7 +3,7 @@ using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Validated, immutable set of catalogue entries with lookups.</summary>
+/// <summary>Validated, immutable set of catalog entries with lookups.</summary>
 public sealed class TweakCatalog
 {
     private readonly Dictionary<TweakId, TweakDefinition> _byId;
@@ -29,7 +29,7 @@ public sealed class TweakCatalog
     public TweakDefinition Get(TweakId id)
         => _byId.TryGetValue(id, out TweakDefinition? definition)
             ? definition
-            : throw new KeyNotFoundException($"Catalogue has no entry '{id}'.");
+            : throw new KeyNotFoundException($"Catalog has no entry '{id}'.");
 
     /// <summary>Entries in a category, load order.</summary>
     public IEnumerable<TweakDefinition> InCategory(Category category)

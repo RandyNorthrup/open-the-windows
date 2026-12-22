@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.Versioning;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Updates;
 
@@ -69,7 +70,7 @@ internal sealed class WindowsUpdateHideService : IUpdateHideService
         _audit.Write(new AuditEvent(
             hidden ? AuditEventId.UpdateHidden : AuditEventId.UpdateUnhidden,
             _time.GetUtcNow(),
-            string.Create(CultureInfo.InvariantCulture, $"{gerund} {KnowledgeBaseId.Format(normalized)} ({matches.Count} discovered update(s))."),
+            string.Create(CultureInfo.InvariantCulture, $"{gerund} {KnowledgeBaseId.Format(normalized)} ({Quantity.Of(matches.Count, "discovered update")})."),
             null,
             KnowledgeBaseId.Format(normalized)));
 
@@ -98,11 +99,11 @@ internal sealed class WindowsUpdateHideService : IUpdateHideService
         if (stuck > 0)
         {
             return new UpdateHideOutcome(false, normalized, affected - stuck, string.Create(CultureInfo.InvariantCulture,
-                $"Windows Update Agent still reports {stuck} update(s) of {formatted} as {(hidden ? "visible" : "hidden")} after the change."));
+                $"Windows Update Agent still reports {Quantity.Of(stuck, "update")} of {formatted} as {(hidden ? "visible" : "hidden")} after the change."));
         }
 
         string verb = hidden ? "Hid" : "Unhid";
-        return new UpdateHideOutcome(true, normalized, affected, string.Create(CultureInfo.InvariantCulture, $"{verb} {formatted} ({affected} update(s))."));
+        return new UpdateHideOutcome(true, normalized, affected, string.Create(CultureInfo.InvariantCulture, $"{verb} {formatted} ({Quantity.Of(affected, "update")})."));
     }
 
     private static UpdateHideOutcome Previewed(string normalized, List<DiscoveredUpdate> matches, bool hidden)
@@ -117,7 +118,7 @@ internal sealed class WindowsUpdateHideService : IUpdateHideService
 
         string verb = hidden ? "hide" : "unhide";
         return new UpdateHideOutcome(true, normalized, wouldChange,
-            string.Create(CultureInfo.InvariantCulture, $"Would {verb} {formatted} ({wouldChange} update(s)); nothing was changed."));
+            string.Create(CultureInfo.InvariantCulture, $"Would {verb} {formatted} ({Quantity.Of(wouldChange, "update")}); nothing was changed."));
     }
 
     private IEnumerable<DiscoveredUpdate> Find(string normalized)

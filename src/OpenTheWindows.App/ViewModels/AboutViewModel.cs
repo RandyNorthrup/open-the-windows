@@ -16,7 +16,7 @@ internal sealed partial class AboutViewModel : ObservableObject, IPageViewModel
     private readonly IAppReleaseChecker _checker;
 
     [ObservableProperty]
-    private string _updateStatus = "Not checked — select “Check for updates” to query GitHub Releases.";
+    private string _updateStatus = "Not checked yet. This app never checks on its own.";
 
     [ObservableProperty]
     private bool _isChecking;
@@ -43,7 +43,7 @@ internal sealed partial class AboutViewModel : ObservableObject, IPageViewModel
     /// <summary>The project homepage URL.</summary>
     public string Homepage { get; } = AppInfo.HomepageUri;
 
-    /// <summary>The licence identifier.</summary>
+    /// <summary>The license identifier.</summary>
     public string License { get; } = "MIT";
 
     /// <summary>The trademark and non-affiliation disclaimer.</summary>

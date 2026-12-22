@@ -18,10 +18,10 @@ namespace OpenTheWindows.Cli;
 
 /// <summary>
 /// Services the command tree needs. Production wiring uses the real Windows
-/// adapters and the embedded catalogue; tests supply fakes.
+/// adapters and the embedded catalog; tests supply fakes.
 /// </summary>
 /// <param name="Doctor">Pre-flight checker.</param>
-/// <param name="LoadCatalog">Loads the catalogue; the argument is an optional override directory.</param>
+/// <param name="LoadCatalog">Loads the catalog; the argument is an optional override directory.</param>
 /// <param name="CreateScanEngine">Builds a scan engine over the real state readers.</param>
 /// <param name="CreateApplyEngine">Builds the transactional apply engine over the real readers, writers and services.</param>
 /// <param name="CreateUpdateControl">Builds the Windows Update guardrail service over the real apply engine and adapters.</param>
@@ -98,8 +98,8 @@ internal sealed record CliServices(
                 WindowsDataPaths.Profiles));
 
     /// <summary>
-    /// Loads the built-in catalogue, plus an operator <c>--catalog-dir</c>. When the
-    /// machine requires signed profiles, every operator catalogue file must carry a
+    /// Loads the built-in catalog, plus an operator <c>--catalog-dir</c>. When the
+    /// machine requires signed profiles, every operator catalog file must carry a
     /// signature from the trust store over exactly the text that is loaded.
     /// </summary>
     private static CatalogLoadResult LoadDefaultCatalog(string? directory)

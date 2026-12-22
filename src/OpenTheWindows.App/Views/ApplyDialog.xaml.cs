@@ -8,7 +8,7 @@ namespace OpenTheWindows.App.Views;
 /// </summary>
 internal partial class ApplyDialog : Window
 {
-    /// <summary>Initialises the dialog.</summary>
+    /// <summary>Initializes the dialog.</summary>
     public ApplyDialog() => InitializeComponent();
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

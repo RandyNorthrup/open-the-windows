@@ -17,7 +17,7 @@ public sealed class ProfileCommandTests
       "schemaVersion": 1,
       "id": "bad-include",
       "name": "Bad Include",
-      "description": "References a catalogue id that does not exist.",
+      "description": "References a catalog id that does not exist.",
       "levels": { "Privacy": "Off", "Updates": "Off", "Security": "Off", "Performance": "Off", "Debloat": "Off", "Shell": "Off" },
       "include": ["does.not.exist"],
       "exclude": [],

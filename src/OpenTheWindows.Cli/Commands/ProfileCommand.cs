@@ -107,9 +107,9 @@ internal static class ProfileCommand
         };
         var catalogDirOption = new Option<string?>("--catalog-dir")
         {
-            Description = "Directory of additional catalogue JSON files; entries override built-in ones by id.",
+            Description = "Directory of additional catalog JSON files; entries override built-in ones by id.",
         };
-        var command = new Command("validate", "Validate a profile against the schema and against the catalogue (id references, no built-in Breaking).");
+        var command = new Command("validate", "Validate a profile against the schema and against the catalog (id references, no built-in Breaking).");
         command.Arguments.Add(profileArgument);
         command.Options.Add(catalogDirOption);
         command.SetAction(parseResult =>
@@ -130,7 +130,7 @@ internal static class ProfileCommand
                 if (catalog.Catalog is null)
                 {
                     WriteIssues(stderr, catalog.Errors);
-                    stderr.WriteLine("Catalogue failed validation; run 'otw catalog validate' for details.");
+                    stderr.WriteLine("Catalog failed validation; run 'otw catalog validate' for details.");
                     return ExitCodes.InvalidInput;
                 }
 
@@ -152,8 +152,8 @@ internal static class ProfileCommand
             }
 
             stdout.WriteLine(valid
-                ? string.Create(CultureInfo.InvariantCulture, $"Profile '{idOrPath}' valid: {warnings} warning(s).")
-                : string.Create(CultureInfo.InvariantCulture, $"Profile '{idOrPath}' INVALID: {issues.Count(i => i.Severity == CatalogIssueSeverity.Error)} error(s), {warnings} warning(s)."));
+                ? string.Create(CultureInfo.InvariantCulture, $"Profile '{idOrPath}' valid: {Quantity.Of(warnings, "warning")}.")
+                : string.Create(CultureInfo.InvariantCulture, $"Profile '{idOrPath}' INVALID: {Quantity.Of(issues.Count(i => i.Severity == CatalogIssueSeverity.Error), "error")}, {Quantity.Of(warnings, "warning")}."));
             return valid ? ExitCodes.Success : ExitCodes.InvalidInput;
         });
         return command;

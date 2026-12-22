@@ -15,7 +15,7 @@ When this policy is Enabled, otw refuses to scan or apply a file profile unless 
 
 When this policy is Disabled or Not Configured, file profiles are accepted whether or not they are signed.
 
-This policy never restricts the built-in profiles (home, enterprise-workstation, and so on): they ship inside the product itself. Distribute your organisation's public key to the trust store — for example through this same Group Policy object or Intune — so that only profiles your administrators signed are honoured on managed devices.</string>
+This policy never restricts the built-in profiles (home, enterprise-workstation, and so on): they ship inside the product itself. Distribute your organization's public key to the trust store — for example through this same Group Policy object or Intune — so that only profiles your administrators signed are honored on managed devices.</string>
       <string id="MaxExtendedPauseDays">Limit extended Windows Update pauses</string>
       <string id="MaxExtendedPauseDays_Help">Sets the longest Windows Update pause Open the Windows allows when a user opts into an extended pause (otw updates pause --extended, or the extended pause on the Updates page).
 

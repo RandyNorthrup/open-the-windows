@@ -5,8 +5,8 @@ namespace OpenTheWindows.Core.Audit;
 /// <summary>
 /// One security baseline: an ordered set of <see cref="BaselineRule"/>s that map
 /// an external framework's control ids (Microsoft Security Baseline settings,
-/// DISA STIG rule ids, CIS section ids) to the catalogue tweaks and read-only
-/// health checks that satisfy them. Baseline files are catalogue data
+/// DISA STIG rule ids, CIS section ids) to the catalog tweaks and read-only
+/// health checks that satisfy them. Baseline files are catalog data
 /// (<c>catalog/baselines/*.json</c>), validated against
 /// <c>catalog/schema/baseline.schema.json</c> and the structural rules in
 /// <see cref="BaselineValidator"/>.

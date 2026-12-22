@@ -19,7 +19,7 @@ public sealed class WindowsOperatingSystemInfo : IOperatingSystemInfo
 
     /// <summary>
     /// The registry still reports "Windows 10 ..." as ProductName on Windows 11
-    /// (documented behaviour); the product name is corrected from the build number.
+    /// (documented behavior); the product name is corrected from the build number.
     /// </summary>
     private const string Windows10Prefix = "Windows 10";
     private const string Windows11Prefix = "Windows 11";
@@ -54,7 +54,7 @@ public sealed class WindowsOperatingSystemInfo : IOperatingSystemInfo
             installationType);
     }
 
-    /// <summary>Stable lower-case names used in reports and catalogue <c>appliesTo</c> filters.</summary>
+    /// <summary>Stable lower-case names used in reports and catalog <c>appliesTo</c> filters.</summary>
     private static string ArchitectureName(Architecture architecture)
         => architecture switch
         {

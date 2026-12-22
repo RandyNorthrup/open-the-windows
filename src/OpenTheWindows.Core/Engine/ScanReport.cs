@@ -19,7 +19,7 @@ public sealed record ScanReport(
     /// <summary>Number of compliant entries.</summary>
     public int CompliantCount => Results.Count(r => r.State == ComplianceState.Compliant);
 
-    /// <summary>Number of entries managed by an organisation.</summary>
+    /// <summary>Number of entries managed by an organization.</summary>
     public int ManagedCount => Results.Count(r => r.State == ComplianceState.Managed);
 
     /// <summary><see langword="true"/> when no entry is in drift.</summary>

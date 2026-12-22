@@ -1,7 +1,7 @@
 namespace OpenTheWindows.Core.Model;
 
 /// <summary>
-/// Top-level grouping of catalogue entries. A profile sets one <see cref="Level"/>
+/// Top-level grouping of catalog entries. A profile sets one <see cref="Level"/>
 /// per category. The set is closed on purpose: it is the primary navigation of
 /// the GUI and the primary filter of the CLI.
 /// </summary>
@@ -13,7 +13,7 @@ public enum Category
     /// <summary>Windows Update pause / defer / target release / driver and optional-update control.</summary>
     Updates = 1,
 
-    /// <summary>Hardening: credential protection, network, malware defence, audit, policy.</summary>
+    /// <summary>Hardening: credential protection, network, malware defense, audit, policy.</summary>
     Security = 2,
 
     /// <summary>Measurable performance: services, startup, power, visual effects.</summary>

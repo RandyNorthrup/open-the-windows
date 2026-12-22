@@ -1,6 +1,7 @@
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.ViewModels;
 using OpenTheWindows.Core.Catalog;
+using OpenTheWindows.Core.Catalog.Actions;
 using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.App.Tests.ViewModels;
@@ -10,13 +11,13 @@ public sealed class TweakItemViewModelTests
 {
     private static readonly TweakCatalog Catalog = CatalogLoader.LoadBuiltIn().Catalog!;
 
-    private static TweakItemViewModel FirstItem() => new(Catalog.Entries.First(e => e.Category == Category.Privacy));
+    private static TweakItemViewModel FirstItem() => new(Catalog.Entries.First(e => e.Category == Category.Privacy), "Topic");
 
     [Fact]
     public void Projects_the_entry_fields()
     {
         TweakDefinition entry = Catalog.Entries.First(e => e.Category == Category.Privacy);
-        TweakItemViewModel item = new(entry);
+        TweakItemViewModel item = new(entry, "Topic");
 
         Assert.Equal(entry.Id, item.Id);
         Assert.Equal(entry.Id.Value, item.IdText);
@@ -24,6 +25,8 @@ public sealed class TweakItemViewModelTests
         Assert.Equal(DisplayLabels.For(entry.Risk), item.RiskLabel);
         Assert.Equal(entry.Requires != RestartRequirement.None, item.RequiresRestart);
         Assert.NotEmpty(item.ActionSummaries);
+        Assert.Equal("Topic", item.GroupTitle);
+        Assert.Equal(DisplayLabels.Explain(entry.Risk), item.RiskExplanation);
     }
 
     [Fact]
@@ -47,8 +50,18 @@ public sealed class TweakItemViewModelTests
     }
 
     [Fact]
+    public void Says_how_to_undo_a_setting_and_that_a_removed_app_stays_removed()
+    {
+        TweakDefinition app = Catalog.Entries.First(e => e.Actions.OfType<AppxAction>().Any());
+
+        Assert.Contains("History", FirstItem().UndoText, StringComparison.Ordinal);
+        Assert.EndsWith(app.Actions.OfType<AppxAction>().First().ReinstallHint, new TweakItemViewModel(app, "Topic").UndoText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Rejects_a_null_entry()
     {
-        Assert.Throws<ArgumentNullException>(() => new TweakItemViewModel(null!));
+        Assert.Throws<ArgumentNullException>(() => new TweakItemViewModel(null!, "Topic"));
+        Assert.Throws<ArgumentNullException>(() => new TweakItemViewModel(Catalog.Entries[0], null!));
     }
 }

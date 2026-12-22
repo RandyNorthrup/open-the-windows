@@ -15,7 +15,7 @@ internal static class CliTestHost
     public static (RootCommand Root, StringWriter Out, StringWriter Err) Host(CliServices services)
         => (CommandLineBuilder.Build(services), new StringWriter(), new StringWriter());
 
-    /// <summary>The command tree wired with the built-in catalogue, an elevated Windows 11 doctor and captured output.</summary>
+    /// <summary>The command tree wired with the built-in catalog, an elevated Windows 11 doctor and captured output.</summary>
     public static (RootCommand Root, StringWriter Out, StringWriter Err) DefaultHost()
     {
         var doctor = new DoctorService(

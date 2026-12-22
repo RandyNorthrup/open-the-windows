@@ -1,4 +1,5 @@
 using System.Globalization;
+using OpenTheWindows.App.Controls;
 using OpenTheWindows.Core.Persistence;
 
 namespace OpenTheWindows.App.ViewModels;
@@ -16,6 +17,7 @@ internal sealed class PersistenceChangeViewModel
             PersistenceChangeKind.Removed => "Gone",
             _ => "Changed",
         };
+        ChangeTone = change.Change == PersistenceChangeKind.Removed ? Tone.Neutral : Tone.Caution;
         KindLabel = change.Item.Kind switch
         {
             PersistenceKind.Service => "Service",
@@ -31,6 +33,9 @@ internal sealed class PersistenceChangeViewModel
 
     /// <summary>New, Gone or Changed.</summary>
     public string ChangeLabel { get; }
+
+    /// <summary>The badge color: something that now starts, or starts differently, is worth a look.</summary>
+    public Tone ChangeTone { get; }
 
     /// <summary>The kind of autostart.</summary>
     public string KindLabel { get; }

@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Registry locations the engine never writes or deletes, whatever a catalogue,
+/// Registry locations the engine never writes or deletes, whatever a catalog,
 /// profile or journal asks for. Two kinds of rule apply:
 /// <list type="bullet">
 /// <item>Location rules refuse any write <em>or delete</em> (apply, rollback and
@@ -17,7 +17,7 @@ namespace OpenTheWindows.Core.Catalog;
 /// access). Restoring a captured prior is not blocked by them, so a revert can put
 /// back exactly what the machine had before.</item>
 /// </list>
-/// These are a code-level backstop beneath the catalogue's own review: they hold
+/// These are a code-level backstop beneath the catalog's own review: they hold
 /// for an operator <c>--catalog-dir</c> and for a journal replayed by revert.
 /// </summary>
 public static class ProtectedRegistryTargets
@@ -127,7 +127,7 @@ public static class ProtectedRegistryTargets
         new(DefenderPolicies, "DisableAntiSpyware", IsNonZero, "turns off Microsoft Defender"),
         new(DefenderPolicies, "DisableAntiVirus", IsNonZero, "turns off Microsoft Defender Antivirus"),
         new(DefenderPolicies, "DisableRealtimeMonitoring", IsNonZero, "turns off real-time protection"),
-        new(DefenderPolicies, "DisableBehaviorMonitoring", IsNonZero, "turns off behaviour monitoring"),
+        new(DefenderPolicies, "DisableBehaviorMonitoring", IsNonZero, "turns off behavior monitoring"),
         new(DefenderPolicies, "DisableIOAVProtection", IsNonZero, "stops scanning of downloaded files"),
         new(DefenderPolicies, "DisableOnAccessProtection", IsNonZero, "turns off on-access protection"),
         new(DefenderPolicies, "DisableScriptScanning", IsNonZero, "turns off script scanning"),
@@ -236,7 +236,7 @@ public static class ProtectedRegistryTargets
     }
 
     /// <summary>
-    /// Canonicalises a key path: collapses repeated separators, trims leading and
+    /// Canonicalizes a key path: collapses repeated separators, trims leading and
     /// trailing separators, and maps <c>ControlSet00n</c> to <c>CurrentControlSet</c>,
     /// so a rule cannot be dodged by spelling the same key another way.
     /// </summary>

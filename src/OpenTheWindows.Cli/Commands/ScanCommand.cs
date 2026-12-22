@@ -80,7 +80,7 @@ internal static class ScanCommand
             $"Profile '{report.ProfileName}' on {report.Os.ProductName} build {report.Os.FullBuild}"));
         stdout.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
-            $"{report.Results.Count} entr(y/ies): {report.CompliantCount} compliant, {report.DriftCount} drift, {report.ManagedCount} managed."));
+            $"{Quantity.Of(report.Results.Count, "entry", "entries")}: {report.CompliantCount} compliant, {report.DriftCount} drift, {report.ManagedCount} managed."));
 
         foreach (TweakObservation observation in report.Results)
         {

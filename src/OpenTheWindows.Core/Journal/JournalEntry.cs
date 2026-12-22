@@ -2,10 +2,10 @@ using OpenTheWindows.Core.Model;
 
 namespace OpenTheWindows.Core.Journal;
 
-/// <summary>One catalogue entry as journaled: its ordered actions and aggregate result.</summary>
+/// <summary>One catalog entry as journaled: its ordered actions and aggregate result.</summary>
 public sealed class JournalEntry
 {
-    /// <summary>The catalogue entry id.</summary>
+    /// <summary>The catalog entry id.</summary>
     public required string Id { get; init; }
 
     /// <summary>The entry's risk tier at the time of the run (so revert/history are self-contained).</summary>

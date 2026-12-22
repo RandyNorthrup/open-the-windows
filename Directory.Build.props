@@ -80,7 +80,7 @@
        ("DesktopApp.baml cannot be found"). Whether RT0002 fires depends on
        build ordering, so a full-solution build is intermittently red. The
        temp project is a transient build artifact, not an assembly whose
-       references we own, so ReferenceTrimmer must not analyse it. RT still
+       references we own, so ReferenceTrimmer must not analyze it. RT still
        runs on the real App project, where it correctly catches unused refs. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
     <EnableReferenceTrimmer>false</EnableReferenceTrimmer>

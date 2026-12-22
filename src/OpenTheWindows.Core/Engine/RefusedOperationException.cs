@@ -2,7 +2,7 @@ namespace OpenTheWindows.Core.Engine;
 
 /// <summary>
 /// Thrown when a code-level safety rule refuses an action regardless of what the
-/// catalogue asked for: reconfiguring a protected or protected-process service,
+/// catalog asked for: reconfiguring a protected or protected-process service,
 /// or running an executable that is not on the allow-list. The engine catches it
 /// at plan time so a refused entry is never partially applied, and it is the
 /// last-line guard if a writer is called directly.

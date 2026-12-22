@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OpenTheWindows.App.Controls;
+using OpenTheWindows.App.Resources;
 using OpenTheWindows.Core.Diagnostics;
 
 namespace OpenTheWindows.App.ViewModels;
@@ -23,9 +25,11 @@ internal sealed partial class DoctorViewModel : ObservableObject
     private string _userSummary = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusLabel))]
     private SupportStatus _status;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReadyLabel), nameof(ReadyTone))]
     private bool _canApply;
 
     public DoctorViewModel(DoctorService doctorService)
@@ -34,6 +38,15 @@ internal sealed partial class DoctorViewModel : ObservableObject
         _doctorService = doctorService;
         Refresh();
     }
+
+    /// <summary>Whether changes can be applied, in words.</summary>
+    public string ReadyLabel => CanApply ? "Allowed" : "Look only: changes cannot be applied";
+
+    /// <summary>The badge color of <see cref="ReadyLabel"/>.</summary>
+    public Tone ReadyTone => CanApply ? Tone.Positive : Tone.Caution;
+
+    /// <summary>Whether this version of Windows is supported, in words.</summary>
+    public string StatusLabel => DisplayLabels.For(Status);
 
     /// <summary>Human-readable findings from the last <see cref="Refresh"/>.</summary>
     public ObservableCollection<string> Notes { get; } = [];
@@ -48,7 +61,7 @@ internal sealed partial class DoctorViewModel : ObservableObject
             $"{report.OperatingSystem.ProductName} {report.OperatingSystem.DisplayVersion} " +
             $"(build {report.OperatingSystem.FullBuild}, {report.OperatingSystem.Architecture})";
         EditionSummary = $"{report.OperatingSystem.EditionId} / {report.OperatingSystem.InstallationType}";
-        UserSummary = $"{report.ProcessUserName} ({(report.IsElevated ? "elevated" : "not elevated")})";
+        UserSummary = $"{report.ProcessUserName} ({(report.IsElevated ? "with administrator rights" : "without administrator rights")})";
         Status = report.Status;
         CanApply = report.CanApply;
 

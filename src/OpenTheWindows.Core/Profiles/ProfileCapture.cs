@@ -8,7 +8,7 @@ namespace OpenTheWindows.Core.Profiles;
 
 /// <summary>
 /// Turns a scan of this machine into a profile that reproduces it elsewhere: every
-/// catalogue entry already in its desired state here is named in <c>include</c>, with
+/// catalog entry already in its desired state here is named in <c>include</c>, with
 /// every level dial off, so applying the captured profile to another PC changes exactly
 /// what was found on this one. Breaking-risk entries are never captured (a capture must
 /// not carry a change that needs a typed confirmation), and the profile allows Advanced
@@ -37,7 +37,7 @@ public static class ProfileCapture
 
     /// <summary>Builds the captured profile from <paramref name="report"/>.</summary>
     /// <param name="report">A scan over the entries to consider.</param>
-    /// <param name="catalog">The catalogue the scan ran against (for each entry's scope and risk).</param>
+    /// <param name="catalog">The catalog the scan ran against (for each entry's scope and risk).</param>
     /// <param name="id">The new profile's kebab-case id.</param>
     /// <param name="name">The new profile's display name.</param>
     public static Profile FromScan(ScanReport report, TweakCatalog catalog, string id, string name)
@@ -55,7 +55,7 @@ public static class ProfileCapture
             Profile.CurrentSchemaVersion,
             id,
             name,
-            $"Captured from {report.Os.EditionId} build {report.Os.Build} on {report.At.UtcDateTime:yyyy-MM-dd}: the {captured.Count} catalogue settings that were already in place.",
+            $"Captured from {report.Os.EditionId} build {report.Os.Build} on {report.At.UtcDateTime:yyyy-MM-dd}: the {captured.Count} catalog settings that were already in place.",
             Enum.GetValues<Category>().ToDictionary(category => category, _ => Level.Off),
             [.. captured.Select(e => e.Id)],
             [],

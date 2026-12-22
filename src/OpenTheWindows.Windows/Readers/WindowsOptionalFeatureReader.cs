@@ -79,7 +79,7 @@ public sealed class WindowsOptionalFeatureReader : IOptionalFeatureReader
     private static bool? QueryWmi(string featureName)
     {
 
-        // Feature names are catalogue-controlled and never contain quotes, but
+        // Feature names are catalog-controlled and never contain quotes, but
         // double any single quote defensively so the WQL literal stays well-formed.
         string escaped = featureName.Replace("'", "''", StringComparison.Ordinal);
         var query = new ObjectQuery(string.Create(

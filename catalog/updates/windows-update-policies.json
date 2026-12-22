@@ -169,7 +169,7 @@
       "id": "updates.insider.block-preview-builds",
       "title": "Block Windows Insider preview builds",
       "description": "Prevents the device from being enrolled in Windows Insider flighting and receiving preview builds.",
-      "rationale": "Preview builds are unsupported on production machines and change behaviour under any hardening profile.",
+      "rationale": "Preview builds are unsupported on production machines and change behavior under any hardening profile.",
       "category": "Updates",
       "level": "Balanced",
       "risk": "Safe",

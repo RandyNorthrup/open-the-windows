@@ -49,9 +49,9 @@ internal sealed partial class DesktopApp : Application, IDisposable
         services.AddSingleton<IElevationContext, WindowsElevationContext>();
         services.AddSingleton<DoctorService>();
 
-        // Catalogue + machine facts, loaded once and shared by the category pages.
+        // Catalog + machine facts, loaded once and shared by the category pages.
         services.AddSingleton<TweakCatalog>(_ => CatalogLoader.LoadBuiltIn().Catalog
-            ?? throw new InvalidOperationException("The built-in catalogue failed to load."));
+            ?? throw new InvalidOperationException("The built-in catalog failed to load."));
         services.AddSingleton<OperatingSystemFacts>(sp => sp.GetRequiredService<DoctorService>().Run().OperatingSystem);
 
         // Apply pipeline (the engine is built lazily by the coordinator, off the DI-validation path).
@@ -60,6 +60,7 @@ internal sealed partial class DesktopApp : Application, IDisposable
         services.AddSingleton<Func<ApplyEngine>>(_ => static () => WindowsApplyEngineFactory.Create());
         services.AddSingleton<Func<ScanEngine>>(_ => static () => WindowsScanEngineFactory.Create());
         services.AddSingleton<IApplyCoordinator, ApplyCoordinator>();
+        services.AddSingleton<ScanResults>();
         RegisterActivity(services);
         services.AddTransient<ApplyFlowViewModel>();
         services.AddSingleton<Func<ApplyFlowViewModel>>(sp => sp.GetRequiredService<ApplyFlowViewModel>);
@@ -94,20 +95,33 @@ internal sealed partial class DesktopApp : Application, IDisposable
         services.AddSingleton<DoctorViewModel>();
         services.AddKeyedSingleton<IPageViewModel, DashboardViewModel>(PageKeys.Dashboard);
         services.AddKeyedSingleton<IPageViewModel, UpdatesViewModel>(PageKeys.Updates);
-        foreach (Category category in new[] { Category.Privacy, Category.Security, Category.Performance, Category.Debloat, Category.Shell })
+        foreach (Category category in CategoryPages.DisplayOrder)
         {
-            services.AddKeyedSingleton<IPageViewModel>(
-                CategoryPages.KeyFor(category),
-                (sp, _) => ActivatorUtilities.CreateInstance<CategoryPageViewModel>(sp, category));
+            RegisterSettingsPage(services, CategoryPages.KeyFor(category), category);
         }
 
+        RegisterSettingsPage(services, PageKeys.AllSettings, category: null);
         services.AddKeyedSingleton<IPageViewModel, StartupViewModel>(PageKeys.Startup);
         services.AddKeyedSingleton<IPageViewModel, AccessViewModel>(PageKeys.Access);
         services.AddKeyedSingleton<IPageViewModel, ProfilesViewModel>(PageKeys.Profiles);
         services.AddKeyedSingleton<IPageViewModel, HistoryViewModel>(PageKeys.History);
         services.AddKeyedSingleton<IPageViewModel, SettingsViewModel>(PageKeys.Settings);
+        services.AddKeyedSingleton<IPageViewModel, GuideViewModel>(PageKeys.Guide);
         services.AddKeyedSingleton<IPageViewModel, AboutViewModel>(PageKeys.About);
     }
+
+    // A page that lists the settings of one category, or of all of them when there is none.
+    private static void RegisterSettingsPage(IServiceCollection services, string pageKey, Category? category)
+        => services.AddKeyedSingleton<IPageViewModel>(pageKey, (sp, _) => new CategoryPageViewModel(
+            ShellNavigation.Find(pageKey),
+            category,
+            sp.GetRequiredService<TweakCatalog>(),
+            sp.GetRequiredService<OperatingSystemFacts>(),
+            sp.GetRequiredService<IReadOnlyList<Baseline>>(),
+            sp.GetRequiredService<IApplyFlowLauncher>(),
+            sp.GetRequiredService<AppSettings>(),
+            sp.GetRequiredService<IApplyCoordinator>(),
+            sp.GetRequiredService<ScanResults>()));
 
     // Startup apps, the app-access view and the persistence watch, each built lazily by the
     // coordinator off the DI-validation path.

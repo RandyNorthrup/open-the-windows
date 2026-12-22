@@ -9,7 +9,7 @@ namespace OpenTheWindows.Core.Audit;
 /// Loads baseline documents (the embedded built-ins or operator files), validates
 /// each against the baseline JSON Schema, and produces <see cref="Baseline"/>s.
 /// Never throws for content problems; they are reported as
-/// <see cref="CatalogIssue"/>s. Structural checks that need the catalogue (unknown
+/// <see cref="CatalogIssue"/>s. Structural checks that need the catalog (unknown
 /// tweak ids, unknown health-check ids, source rules) live in
 /// <see cref="BaselineValidator"/>, mirroring how <c>ProfileLoader</c> and
 /// <c>ProfileValidator</c> divide the work.

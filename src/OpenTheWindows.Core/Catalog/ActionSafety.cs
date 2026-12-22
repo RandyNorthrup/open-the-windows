@@ -7,7 +7,7 @@ using OpenTheWindows.Core.Journal;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// The single code-level safety decision for an action, shared by the catalogue
+/// The single code-level safety decision for an action, shared by the catalog
 /// validator, the apply planner, the action applier and revert. It needs no
 /// machine state: a protected-process (PPL) service check, which does, stays in the
 /// applier. Apply-direction checks include the weakening rules; restore-direction

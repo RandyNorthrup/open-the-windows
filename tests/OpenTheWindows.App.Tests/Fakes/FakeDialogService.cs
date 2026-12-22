@@ -27,6 +27,9 @@ internal sealed class FakeDialogService : IDialogService
     /// <summary>The <c>requiredText</c> of the last <see cref="ConfirmTyped"/> call.</summary>
     public string? LastTypedRequired { get; private set; }
 
+    /// <summary>The message of the last <see cref="ConfirmTyped"/> call.</summary>
+    public string LastTypedMessage { get; private set; } = string.Empty;
+
     /// <inheritdoc />
     public void ShowMessage(string title, string message) => Messages.Add(message);
 
@@ -42,6 +45,7 @@ internal sealed class FakeDialogService : IDialogService
     {
         ConfirmTypedCount++;
         LastTypedRequired = requiredText;
+        LastTypedMessage = message;
         return ConfirmTypedResult;
     }
 }

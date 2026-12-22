@@ -1,8 +1,12 @@
 using OpenTheWindows.App.Navigation;
+using OpenTheWindows.App.Services;
 using OpenTheWindows.App.Tests.Fakes;
 using OpenTheWindows.App.ViewModels;
+using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Engine;
 using OpenTheWindows.Core.Journal;
+using OpenTheWindows.Core.Model;
+using OpenTheWindows.TestSupport.Fakes;
 
 namespace OpenTheWindows.App.Tests.ViewModels;
 
@@ -13,10 +17,13 @@ namespace OpenTheWindows.App.Tests.ViewModels;
 /// </summary>
 public sealed class HistoryViewModelTests
 {
+    private static readonly TweakCatalog Catalog = CatalogLoader.LoadBuiltIn().Catalog!;
+
+    private readonly ScanResults _scanResults = new();
     private readonly FakeApplyCoordinator _coordinator = new();
     private readonly FakeDialogService _dialog = new();
 
-    private HistoryViewModel Build() => new(_coordinator, _dialog);
+    private HistoryViewModel Build() => new(_coordinator, _dialog, Catalog, _scanResults);
 
     private static JournalSummary Summary(RunState result = RunState.Completed, Guid? revertOf = null, JournalIntegrity integrity = JournalIntegrity.Verified)
         => new(Guid.NewGuid(), new DateTimeOffset(2026, 8, 18, 10, 0, 0, TimeSpan.Zero), "GUI Privacy", result, 2, revertOf, integrity);
@@ -129,7 +136,7 @@ public sealed class HistoryViewModelTests
         Assert.Equal(["a.b.one", "a.b.two"], page.Entries.Select(e => e.Id), StringComparer.Ordinal);
         Assert.True(page.Entries[0].CanRevert);
         Assert.False(page.Entries[1].CanRevert);
-        Assert.Equal(string.Empty, page.DetailStatus);
+        Assert.Null(page.DetailStatus);
     }
 
     [Fact]
@@ -143,7 +150,7 @@ public sealed class HistoryViewModelTests
         page.SelectedRun = page.Runs[0];
 
         Assert.Empty(page.Entries);
-        Assert.Contains("does not verify", page.DetailStatus, StringComparison.Ordinal);
+        Assert.Contains("does not verify", page.DetailStatus!, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -157,7 +164,7 @@ public sealed class HistoryViewModelTests
 
         page.SelectedRun = page.Runs[0];
 
-        Assert.Contains("changed nothing", page.DetailStatus, StringComparison.Ordinal);
+        Assert.Contains("changed nothing", page.DetailStatus!, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -173,7 +180,23 @@ public sealed class HistoryViewModelTests
 
         Assert.Equal(run.RunId, _coordinator.LastRevertRunId);
         Assert.Equal(["a.b.one"], _coordinator.LastRevertOptions!.EntryIds!);
-        Assert.Contains("Reverted.", _dialog.Messages, StringComparer.Ordinal);
+        Assert.Contains("Done. The earlier values are back.", _dialog.Messages, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void An_undo_run_says_its_settings_were_put_back()
+    {
+        JournalSummary undo = Summary(revertOf: Guid.NewGuid());
+        _coordinator.HistoryToReturn = [undo];
+        _coordinator.Runs[undo.RunId] = TestResults.Record(undo.RunId, ("a.b.one", ApplyState.Applied), ("a.b.two", ApplyState.Failed));
+        HistoryViewModel page = Build();
+        page.OnActivated();
+
+        page.SelectedRun = page.Runs[0];
+
+        Assert.Equal(["Put back", "Failed"], page.Entries.Select(e => e.ResultLabel), StringComparer.Ordinal);
+        Assert.All(page.Entries, e => Assert.False(e.CanRevert));
+        Assert.Contains("undo of an earlier run", page.Runs[0].ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -208,7 +231,7 @@ public sealed class HistoryViewModelTests
 
         await page.RevertCommand.ExecuteAsync(null);
 
-        Assert.Contains(_dialog.Messages, m => m.Contains("already reverted", StringComparison.Ordinal));
+        Assert.Contains(_dialog.Messages, m => m.Contains("already undone", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -221,7 +244,34 @@ public sealed class HistoryViewModelTests
 
         await page.RevertCommand.ExecuteAsync(null);
 
-        Assert.Contains(_dialog.Messages, m => m.Contains("a later run changed the same settings", StringComparison.Ordinal));
+        Assert.Contains("Nothing was undone: a later run changed the same settings", _dialog.Messages, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_revert_that_restored_only_some_settings_says_so()
+    {
+        HistoryViewModel page = WithSelectedRun(out _);
+        _dialog.ConfirmResult = true;
+        _coordinator.RevertResultToReturn = new RevertResult(Guid.Empty, Guid.Empty, RunState.Failed,
+            [TestResults.Outcome("a.b.one", ApplyState.Applied, "restored"), TestResults.Outcome("a.b.two", ApplyState.NotReversible, "the app is gone")]);
+
+        await page.RevertCommand.ExecuteAsync(null);
+
+        Assert.Contains("Undid 1 of 2 settings. The rest could not be put back: the app is gone", _dialog.Messages, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_revert_forgets_what_earlier_scans_found()
+    {
+        TweakId id = Catalog.Entries[0].Id;
+        _scanResults.Publish(new ScanReport(DateTimeOffset.UnixEpoch, FakeOperatingSystemInfo.Windows11Pro24H2(), "test",
+            [new TweakObservation(id, ComplianceState.Compliant, RiskTier.Safe, [])]));
+        HistoryViewModel page = WithSelectedRun(out _);
+        _dialog.ConfirmResult = true;
+
+        await page.RevertCommand.ExecuteAsync(null);
+
+        Assert.Null(_scanResults.StateOf(id));
     }
 
     [Fact]
@@ -236,7 +286,7 @@ public sealed class HistoryViewModelTests
         page.SelectedRun = page.Runs[0];
         await page.RevertCommand.ExecuteAsync(null);
 
-        Assert.Contains(_dialog.Messages, m => m.Contains("did not complete cleanly", StringComparison.Ordinal));
+        Assert.Contains(_dialog.Messages, m => m.Contains("Not everything could be put back", StringComparison.Ordinal));
         Assert.Contains("revert failed", _dialog.Messages, StringComparer.Ordinal);
         Assert.False(page.IsBusy);
     }
@@ -281,7 +331,7 @@ public sealed class HistoryViewModelTests
         await page.UndoEverythingCommand.ExecuteAsync(null);
 
         Assert.Equal(1, _coordinator.RevertEverythingCount);
-        Assert.Contains(_dialog.Messages, m => m.Contains("Reverted 1 of 2", StringComparison.Ordinal));
+        Assert.Contains(_dialog.Messages, m => m.Contains("Undid 1 of 2 runs", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -314,7 +364,9 @@ public sealed class HistoryViewModelTests
     [Fact]
     public void Rejects_null_dependencies()
     {
-        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(null!, _dialog));
-        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(_coordinator, null!));
+        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(null!, _dialog, Catalog, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(_coordinator, null!, Catalog, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(_coordinator, _dialog, null!, _scanResults));
+        Assert.Throws<ArgumentNullException>(() => new HistoryViewModel(_coordinator, _dialog, Catalog, null!));
     }
 }

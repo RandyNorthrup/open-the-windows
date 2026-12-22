@@ -8,7 +8,7 @@ namespace OpenTheWindows.Core.Engine;
 /// <param name="State">Compliance result.</param>
 /// <param name="Actual">Human-readable observed state.</param>
 /// <param name="Desired">Human-readable desired state.</param>
-/// <param name="Managed">Whether (and how) the setting is managed by an organisation.</param>
+/// <param name="Managed">Whether (and how) the setting is managed by an organization.</param>
 public sealed record ActionObservation(
     ITweakAction Action,
     ComplianceState State,

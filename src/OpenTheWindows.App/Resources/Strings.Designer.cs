@@ -66,87 +66,6 @@ internal class Strings
         }
     }
 
-    /// <summary>Looks up a localized string similar to Yes.</summary>
-    internal static string Common_Yes
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Yes", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to No.</summary>
-    internal static string Common_No
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_No", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Apply.</summary>
-    internal static string Common_Apply
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Apply", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Cancel.</summary>
-    internal static string Common_Cancel
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Cancel", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Revert.</summary>
-    internal static string Common_Revert
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Revert", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Refresh.</summary>
-    internal static string Common_Refresh
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Refresh", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Search.</summary>
-    internal static string Common_Search
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Search", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to Close.</summary>
-    internal static string Common_Close
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Close", resourceCulture);
-        }
-    }
-
-    /// <summary>Looks up a localized string similar to OK.</summary>
-    internal static string Common_Ok
-    {
-        get
-        {
-            return ResourceManager.GetString("Common_Ok", resourceCulture);
-        }
-    }
-
     /// <summary>Looks up a localized string similar to Dashboard.</summary>
     internal static string Nav_Dashboard
     {
@@ -165,7 +84,7 @@ internal class Strings
         }
     }
 
-    /// <summary>Looks up a localized string similar to Updates.</summary>
+    /// <summary>Looks up a localized string similar to Windows Update.</summary>
     internal static string Nav_Updates
     {
         get
@@ -201,7 +120,7 @@ internal class Strings
         }
     }
 
-    /// <summary>Looks up a localized string similar to Shell.</summary>
+    /// <summary>Looks up a localized string similar to Taskbar &amp; Explorer.</summary>
     internal static string Nav_Shell
     {
         get
@@ -219,7 +138,7 @@ internal class Strings
         }
     }
 
-    /// <summary>Looks up a localized string similar to Startup.</summary>
+    /// <summary>Looks up a localized string similar to Startup apps.</summary>
     internal static string Nav_Startup
     {
         get
@@ -432,6 +351,303 @@ internal class Strings
         get
         {
             return ResourceManager.GetString("Category_SelectedCount", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to All settings.</summary>
+    internal static string Nav_AllSettings
+    {
+        get
+        {
+            return ResourceManager.GetString("Nav_AllSettings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Update settings.</summary>
+    internal static string Nav_UpdateSettings
+    {
+        get
+        {
+            return ResourceManager.GetString("Nav_UpdateSettings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to How it works.</summary>
+    internal static string Nav_Guide
+    {
+        get
+        {
+            return ResourceManager.GetString("Nav_Guide", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Overview.</summary>
+    internal static string Group_Overview
+    {
+        get
+        {
+            return ResourceManager.GetString("Group_Overview", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Change Windows.</summary>
+    internal static string Group_Settings
+    {
+        get
+        {
+            return ResourceManager.GetString("Group_Settings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Updates.</summary>
+    internal static string Group_Updates
+    {
+        get
+        {
+            return ResourceManager.GetString("Group_Updates", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Watch and undo.</summary>
+    internal static string Group_Activity
+    {
+        get
+        {
+            return ResourceManager.GetString("Group_Activity", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to This app.</summary>
+    internal static string Group_App
+    {
+        get
+        {
+            return ResourceManager.GetString("Group_App", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to See how this PC is set up, what needs attention, and where to start.</summary>
+    internal static string Summary_Dashboard
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Dashboard", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Ready-made sets of settings. Pick the one closest to how you use this PC, see what it changes, then review and apply it.</summary>
+    internal static string Summary_Profiles
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Profiles", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Choose what Windows collects, suggests and shares: ads, diagnostic data, AI features, app permissions and more.</summary>
+    internal static string Summary_Privacy
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Privacy", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Harden sign-in, networking, Microsoft Defender and app control. You can match a published security baseline.</summary>
+    internal static string Summary_Security
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Security", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Trim background services, scheduled tasks and visual effects that most PCs do not need.</summary>
+    internal static string Summary_Performance
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Performance", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Remove preinstalled apps and optional Windows features you do not use.</summary>
+    internal static string Summary_Debloat
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Debloat", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Tidy File Explorer, the taskbar, the Start menu and Widgets.</summary>
+    internal static string Summary_Shell
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Shell", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Every setting in one place. Search here when you know what you want but not where it lives.</summary>
+    internal static string Summary_AllSettings
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_AllSettings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Decide when Windows updates. Pause for a while, stay on a release, or repair updates that are stuck.</summary>
+    internal static string Summary_Updates
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Updates", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Fine-tune how updates arrive: deferrals, restarts, drivers, notifications and sharing with other PCs.</summary>
+    internal static string Summary_UpdateSettings
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_UpdateSettings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Choose which apps start when you sign in, and find out when something new adds itself.</summary>
+    internal static string Summary_Startup
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Startup", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to See which apps used your camera, microphone or location, and when. This page only reads; it changes nothing.</summary>
+    internal static string Summary_Access
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Access", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Every change this app made, newest first. Undo one setting, a whole run, or everything.</summary>
+    internal static string Summary_History
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_History", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to How this app behaves when it applies changes, and how it looks.</summary>
+    internal static string Summary_Settings
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Settings", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to What the levels, risk badges and results mean, and how to undo a change.</summary>
+    internal static string Summary_Guide
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_Guide", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Version, license and updates for Open the Windows.</summary>
+    internal static string Summary_About
+    {
+        get
+        {
+            return ResourceManager.GetString("Summary_About", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Nothing is selected. Tick settings yourself, or pick a level to select a sensible set.</summary>
+    internal static string LevelText_Off
+    {
+        get
+        {
+            return ResourceManager.GetString("LevelText_Off", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to The gentlest set, for any PC. Little that you use every day changes.</summary>
+    internal static string LevelText_Basic
+    {
+        get
+        {
+            return ResourceManager.GetString("LevelText_Basic", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to The recommended starting point, with minor, well-understood trade-offs.</summary>
+    internal static string LevelText_Balanced
+    {
+        get
+        {
+            return ResourceManager.GetString("LevelText_Balanced", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to More privacy and protection. You will notice some features are gone.</summary>
+    internal static string LevelText_Strict
+    {
+        get
+        {
+            return ResourceManager.GetString("LevelText_Strict", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to The maximum. Read the side effects first: features will stop working.</summary>
+    internal static string LevelText_Paranoid
+    {
+        get
+        {
+            return ResourceManager.GetString("LevelText_Paranoid", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to The mildest changes. Any effect is small and listed with the setting, such as an app that is removed.</summary>
+    internal static string RiskText_Safe
+    {
+        get
+        {
+            return ResourceManager.GetString("RiskText_Safe", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to A minor trade-off, listed with the setting, such as a feature that disappears.</summary>
+    internal static string RiskText_Caution
+    {
+        get
+        {
+            return ResourceManager.GetString("RiskText_Caution", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Can change how apps or workflows behave. You are asked to confirm first.</summary>
+    internal static string RiskText_Advanced
+    {
+        get
+        {
+            return ResourceManager.GetString("RiskText_Advanced", resourceCulture);
+        }
+    }
+
+    /// <summary>Looks up a localized string similar to Known to break something important for some people. You must type the setting's id to confirm.</summary>
+    internal static string RiskText_Breaking
+    {
+        get
+        {
+            return ResourceManager.GetString("RiskText_Breaking", resourceCulture);
         }
     }
 }

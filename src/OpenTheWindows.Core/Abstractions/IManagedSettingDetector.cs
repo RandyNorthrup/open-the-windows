@@ -4,7 +4,7 @@ namespace OpenTheWindows.Core.Abstractions;
 
 /// <summary>
 /// Detects whether a registry-backed setting is managed by MDM or Group Policy,
-/// so the engine reports "managed by your organisation" instead of drift and the
+/// so the engine reports "managed by your organization" instead of drift and the
 /// UI can explain why a change is not offered.
 /// </summary>
 public interface IManagedSettingDetector

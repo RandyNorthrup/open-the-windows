@@ -267,7 +267,7 @@ public sealed class VmIntegrationTests
     {
         RequireIntegration();
 
-        // Simulate an organisation GPO already governing a value: write it through the Local
+        // Simulate an organization GPO already governing a value: write it through the Local
         // GPO so it is recorded in Registry.pol (what the detector reads) and applied live,
         // then confirm scan reports it Managed and apply refuses to overwrite it — the product
         // never fights Group Policy (M5 acceptance: managed value reported and not overwritten).

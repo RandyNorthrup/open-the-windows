@@ -31,7 +31,7 @@ public static class NamedProfile
     }
 
     /// <summary>
-    /// Selects the catalogue entries a named profile applies: every entry whose
+    /// Selects the catalog entries a named profile applies: every entry whose
     /// declared level is on (not <see cref="Level.Off"/>) and at or below
     /// <paramref name="level"/>. Deprecated entries are never selected; draft
     /// entries are excluded unless <paramref name="includeDraft"/> is set. Mutually

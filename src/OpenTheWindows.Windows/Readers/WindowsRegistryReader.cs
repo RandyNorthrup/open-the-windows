@@ -12,8 +12,8 @@ namespace OpenTheWindows.Windows.Readers;
 /// Reads registry values from the 64-bit view. For the user hive it opens
 /// <c>HKEY_USERS\&lt;sid&gt;</c> — never <c>HKEY_CURRENT_USER</c> (which is the
 /// elevating account). Read-only: only <see cref="RegistryKey.OpenSubKey(string, bool)"/>
-/// with <c>writable: false</c> is used. Values are materialised as JSON with a
-/// <see cref="Utf8JsonWriter"/> (trim-safe; no reflection-based serialisation).
+/// with <c>writable: false</c> is used. Values are materialized as JSON with a
+/// <see cref="Utf8JsonWriter"/> (trim-safe; no reflection-based serialization).
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class WindowsRegistryReader : IRegistryReader

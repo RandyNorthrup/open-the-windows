@@ -42,8 +42,8 @@ if (-not $OutputDir) {
 }
 
 $pages = @(
-    'Dashboard', 'Privacy', 'Updates', 'Security', 'Performance',
-    'Debloat', 'Shell', 'Profiles', 'History', 'Settings', 'About'
+    'Dashboard', 'Profiles', 'Privacy', 'Security', 'Performance', 'Debloat', 'Shell', 'AllSettings',
+    'Updates', 'UpdateSettings', 'Startup', 'Access', 'History', 'Settings', 'Guide', 'About'
 )
 
 function Publish-App {

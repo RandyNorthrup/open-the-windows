@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Lifecycle of a catalogue entry.</summary>
+/// <summary>Lifecycle of a catalog entry.</summary>
 public enum TweakStatus
 {
     /// <summary>Authored from documentation; not yet verified on a lab image. Not applied by built-in profiles.</summary>

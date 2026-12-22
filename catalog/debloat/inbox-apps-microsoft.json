@@ -652,7 +652,7 @@
       "id": "debloat.apps.remove-clock",
       "title": "Remove Windows Clock",
       "description": "Removes the Windows Clock app (alarms, timers, focus sessions) for all users and deprovisions it.",
-      "rationale": "The Clock app is optional; the only integration is the Focus sessions entry in Settings/notification centre.",
+      "rationale": "The Clock app is optional; the only integration is the Focus sessions entry in Settings/notification center.",
       "category": "Debloat",
       "level": "Balanced",
       "risk": "Safe",
@@ -672,7 +672,7 @@
       "conflictsWith": [],
       "managedBy": null,
       "sideEffects": [
-        "The Focus sessions entry in Settings / notification centre uses this app.",
+        "The Focus sessions entry in Settings / notification center uses this app.",
         "May be re-provisioned by a feature update."
       ],
       "sources": [
@@ -688,7 +688,7 @@
       "id": "debloat.apps.remove-camera",
       "title": "Remove Windows Camera",
       "description": "Removes the Windows Camera app for all users and deprovisions it.",
-      "rationale": "Windows Hello enrolment does not need the Camera app, but several webcam features and OOBE checks do; remove only if you do not use them.",
+      "rationale": "Windows Hello enrollment does not need the Camera app, but several webcam features and OOBE checks do; remove only if you do not use them.",
       "category": "Debloat",
       "level": "Strict",
       "risk": "Advanced",
@@ -708,7 +708,7 @@
       "conflictsWith": [],
       "managedBy": null,
       "sideEffects": [
-        "Windows Hello enrolment does not need it, but Snipping Tool webcam/recording, Teams \"test camera\" links and the OOBE camera check use it; some Copilot+ Studio Effects entry points too.",
+        "Windows Hello enrollment does not need it, but Snipping Tool webcam/recording, Teams \"test camera\" links and the OOBE camera check use it; some Copilot+ Studio Effects entry points too.",
         "In the EEA this is the officially uninstallable Camera app.",
         "May be re-provisioned by a feature update."
       ],
@@ -1052,7 +1052,7 @@
       "id": "debloat.apps.remove-game-bar",
       "title": "Remove Xbox Game Bar",
       "description": "Removes the Xbox Game Bar (Xbox Gaming Overlay) app for all users and deprovisions it.",
-      "rationale": "Game Bar backs Win+G, Game DVR capture and the controller bar; prefer disabling Game DVR over removal because removing it without neutralising the ms-gamebar: protocol produces popups.",
+      "rationale": "Game Bar backs Win+G, Game DVR capture and the controller bar; prefer disabling Game DVR over removal because removing it without neutralizing the ms-gamebar: protocol produces popups.",
       "category": "Debloat",
       "level": "Strict",
       "risk": "Advanced",
@@ -1073,7 +1073,7 @@
       "managedBy": null,
       "sideEffects": [
         "Removes Win+G Game Bar, Game DVR capture and the controller bar; some games call the overlay.",
-        "Removing it without neutralising the ms-gamebar: protocol produces \"ms-gamebar\" popups - prefer disabling Game DVR over removal.",
+        "Removing it without neutralizing the ms-gamebar: protocol produces \"ms-gamebar\" popups - prefer disabling Game DVR over removal.",
         "May be re-provisioned by a feature update or the Store."
       ],
       "sources": [

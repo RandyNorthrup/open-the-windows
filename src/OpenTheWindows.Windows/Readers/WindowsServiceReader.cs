@@ -50,7 +50,7 @@ public sealed class WindowsServiceReader : IServiceReader
         ServiceStartMode.Manual => CatalogStartType.Manual,
         ServiceStartMode.Disabled => CatalogStartType.Disabled,
         // The remaining kernel-driver start modes are never targeted by the
-        // catalogue and map to the closest Win32 start type for a stable report.
+        // catalog and map to the closest Win32 start type for a stable report.
         _ => CatalogStartType.Automatic,
     };
 

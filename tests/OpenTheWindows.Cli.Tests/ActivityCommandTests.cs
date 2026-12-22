@@ -199,7 +199,7 @@ public sealed class ActivityCommandTests
 
         var (root3, stdout3, stderr3) = TestCli.ActivityHost(persistenceWatch: watch);
         Assert.Equal(ExitCodes.Success, CliTestHost.Invoke(root3, stdout3, stderr3, "watch", "diff"));
-        Assert.Contains("0 change(s)", stdout3.ToString(), StringComparison.Ordinal);
+        Assert.Contains("0 changes", stdout3.ToString(), StringComparison.Ordinal);
 
         source.Items[0] = new PersistenceItem(PersistenceKind.Service, "Spooler", "start=4");
         source.Items.RemoveAt(1);
@@ -207,7 +207,7 @@ public sealed class ActivityCommandTests
         var (root4, stdout4, stderr4) = TestCli.ActivityHost(persistenceWatch: watch);
         Assert.Equal(ExitCodes.Drift, CliTestHost.Invoke(root4, stdout4, stderr4, "watch", "diff"));
         string text = stdout4.ToString();
-        Assert.Contains("3 change(s)", text, StringComparison.Ordinal);
+        Assert.Contains("3 changes", text, StringComparison.Ordinal);
         Assert.Contains("was: start=2", text, StringComparison.Ordinal);
         Assert.Contains("now: start=4", text, StringComparison.Ordinal);
         Assert.Contains(@"Removed  RunKey         HKLM\Run\Old", text, StringComparison.Ordinal);

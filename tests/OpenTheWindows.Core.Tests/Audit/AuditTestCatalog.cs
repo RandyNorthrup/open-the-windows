@@ -2,7 +2,7 @@ using OpenTheWindows.Core.Catalog;
 
 namespace OpenTheWindows.Core.Tests.Audit;
 
-/// <summary>Shared helper: the validated built-in catalogue for the audit tests.</summary>
+/// <summary>Shared helper: the validated built-in catalog for the audit tests.</summary>
 internal static class AuditTestCatalog
 {
     public static TweakCatalog LoadBuiltIn()

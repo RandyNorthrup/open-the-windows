@@ -4,280 +4,253 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:CategoryPageViewModel}"
-             d:DesignWidth="900"
-             d:DesignHeight="600">
+             d:DesignWidth="900">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="GroupedItems" Source="{Binding Items}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="GroupTitle" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <DockPanel Grid.Row="0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock VerticalAlignment="Center" Opacity="0.75" Margin="0,0,12,0"
-                           Text="{Binding SelectionSummary}"
-                           ToolTip="How many entries in this section are ticked for applying."
+        <controls:PageHeader Grid.Row="0" PageKey="{Binding Key, Mode=OneTime}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="_Scan" Padding="14,6" Margin="0,0,8,0"
+                            Command="{Binding ScanCommand}"
+                            ToolTip="Read which of these settings this PC already has. Nothing is changed."
+                            AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Scan}" />
+                    <Button Padding="14,6" Style="{DynamicResource AccentButtonStyle}"
+                            Command="{Binding ReviewAndApplyCommand}"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="See exactly what the ticked settings change, then apply them. Nothing changes until you confirm. Tick at least one setting to turn this on."
+                            AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Apply}">
+                        <AccessText Text="_Review &amp; apply…" />
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding SelectionSummary}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" Margin="0,6,0,0"
                            AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_SelectionSummary}" />
-                <Button Content="_Scan"
-                        Padding="14,5"
-                        Margin="0,0,8,0"
-                        Command="{Binding ScanCommand}"
-                        ToolTip="Read which of these settings this PC already has. Nothing is changed."
-                        AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Scan}" />
-                <Button Content="_Review &amp; apply…"
-                        Padding="14,5"
-                        Command="{Binding ReviewAndApplyCommand}"
-                        ToolTipService.ShowOnDisabled="True"
-                        ToolTip="Review the ticked entries and apply them. Nothing changes until you confirm on the next screen. Tick at least one entry to enable this."
-                        AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Apply}" />
             </StackPanel>
-            <TextBlock Text="{Binding Title}"
-                       Style="{StaticResource PageTitleText}"
-                       VerticalAlignment="Center"
-                       AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Title}" />
-        </DockPanel>
+        </controls:PageHeader>
 
-        <!-- Toolbar: level dial, search, filters -->
-        <Grid Grid.Row="1" Margin="0,16,0,14">
+        <!-- Level dial with what the chosen level means -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10">
+            <WrapPanel>
+                <TextBlock Text="Level" Style="{StaticResource CardHeaderText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Border CornerRadius="6" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,14,0"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                    <ListBox ItemsSource="{Binding LevelOptions}"
+                             Style="{StaticResource PlainList}"
+                             ItemContainerStyle="{StaticResource LevelSegment}"
+                             DisplayMemberPath="Label"
+                             SelectedValuePath="Value"
+                             SelectedValue="{Binding Level, Mode=TwoWay}"
+                             AutomationProperties.Name="Level"
+                             AutomationProperties.HelpText="Selects the settings a profile at this level would apply. You can still tick or untick settings afterwards."
+                             AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_LevelDial}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </Border>
+                <TextBlock Text="{Binding LevelDescription}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_LevelDescription}" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Search and filters -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-
-            <TextBlock Grid.Column="0" Text="Level" VerticalAlignment="Center" Margin="0,0,8,0" />
-            <ComboBox Grid.Column="1"
-                      MinWidth="120"
-                      ItemsSource="{Binding LevelOptions}"
-                      DisplayMemberPath="Label"
-                      SelectedValuePath="Value"
-                      SelectedValue="{Binding Level, Mode=TwoWay}"
-                      ToolTip="Pre-select the entries a profile at this level would apply. Off clears the selection; higher levels include everything below them. You can still tick or untick individual entries afterwards."
-                      AutomationProperties.Name="Protection level"
-                      AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_LevelDial}" />
-
-            <!-- Search with placeholder -->
-            <Grid Grid.Column="2" Margin="16,0">
-                <TextBox VerticalContentAlignment="Center"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Filter the list by title, id or description. Clearing it shows everything again."
-                         AutomationProperties.Name="Search entries"
+            <Grid Margin="0,0,10,0">
+                <TextBox VerticalContentAlignment="Center" Padding="34,6,8,6"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                         ToolTip="Searches titles, descriptions, tags and ids."
+                         AutomationProperties.Name="Search settings"
                          AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Search}" />
-                <TextBlock Text="Search titles, ids…"
-                           Margin="10,0,0,0"
-                           VerticalAlignment="Center"
-                           Opacity="0.5"
-                           TextTrimming="CharacterEllipsis"
-                           IsHitTestVisible="False">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SearchText}" Value="">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <TextBlock Text="{x:Static res:Glyphs.Search}" Style="{StaticResource IconText}" FontSize="14" Margin="12,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" />
+                <TextBlock Text="Search settings" Margin="36,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding SearchText.Length, Converter={StaticResource EnumToVisibility}, ConverterParameter=0}" />
             </Grid>
-
-            <ComboBox Grid.Column="3"
-                      MinWidth="110"
-                      Margin="0,0,12,0"
-                      ItemsSource="{Binding RiskFilterOptions}"
-                      DisplayMemberPath="Label"
-                      SelectedValuePath="Value"
+            <ComboBox Grid.Column="1" MinWidth="110" Margin="0,0,10,0"
+                      ItemsSource="{Binding RiskFilterOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
                       SelectedValue="{Binding RiskFilter, Mode=TwoWay}"
-                      ToolTip="Show only entries at the chosen risk level (Safe, Caution, Advanced or Breaking)."
+                      ToolTip="Show only settings with this risk."
                       AutomationProperties.Name="Filter by risk"
                       AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_RiskFilter}" />
-
-            <ComboBox Grid.Column="4"
-                      MinWidth="150"
-                      Margin="0,0,12,0"
+            <ComboBox Grid.Column="2" Width="150" Margin="0,0,10,0"
                       Visibility="{Binding ShowBaselineFilter, Converter={StaticResource BoolToVisibility}}"
-                      ItemsSource="{Binding BaselineFilterOptions}"
-                      DisplayMemberPath="Label"
-                      SelectedValuePath="Value"
+                      ItemsSource="{Binding BaselineFilterOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
                       SelectedValue="{Binding BaselineFilter, Mode=TwoWay}"
-                      ToolTip="Show only entries that map to a control in the chosen security baseline (STIG, CIS or Microsoft)."
+                      ToolTip="Show only settings that a published security baseline (DISA STIG, CIS or Microsoft) asks for."
                       AutomationProperties.Name="Filter by baseline"
                       AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_BaselineFilter}" />
-
+            <CheckBox Grid.Column="3" Content="Only _not applied" VerticalAlignment="Center"
+                      IsChecked="{Binding DriftOnly, Mode=TwoWay}"
+                      ToolTip="After a scan, list only the settings this PC does not have yet."
+                      AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_DriftOnly}" />
+            <Button Grid.Column="4" Content="C_lear" Padding="12,6" Margin="10,0,0,0"
+                    Command="{Binding ClearFiltersCommand}"
+                    Visibility="{Binding IsFiltered, Converter={StaticResource BoolToVisibility}}"
+                    ToolTip="Clear the search and the filters, and list every setting again."
+                    AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_ClearFilters}" />
         </Grid>
 
-        <!-- Scan result line and the not-applied filter -->
-        <DockPanel Grid.Row="2" Margin="0,0,0,10">
-            <CheckBox DockPanel.Dock="Right"
-                      Content="Show only _not applied"
-                      VerticalAlignment="Center"
-                      IsChecked="{Binding DriftOnly, Mode=TwoWay}"
-                      ToolTip="After a scan, list only the entries this PC does not have yet."
-                      AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_DriftOnly}" />
-            <TextBlock Text="{Binding ScanSummary}"
-                       Style="{StaticResource MutedText}"
-                       VerticalAlignment="Center"
-                       TextWrapping="Wrap"
+        <!-- Scan result -->
+        <StackPanel Grid.Row="3" Margin="0,12,0,10">
+            <TextBlock Text="{Binding ScanSummary}" Style="{StaticResource MutedText}"
                        AutomationProperties.LiveSetting="Polite"
                        AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_ScanSummary}" />
-        </DockPanel>
+            <controls:SegmentBar Segments="{Binding ScanSegments}" Margin="0,6,0,0" Visibility="{Binding HasScan, Converter={StaticResource BoolToVisibility}}" />
+            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,6,0,0" AutomationProperties.Name="Scanning"
+                         Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
 
-        <!-- Body: entry list + detail pane -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="4">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.2*" MinWidth="200" />
-                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="1.15*" MinWidth="200" />
+                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" MinWidth="200" />
             </Grid.ColumnDefinitions>
 
-            <ListBox Grid.Column="0"
-                     ItemsSource="{Binding Items}"
+            <ListBox ItemsSource="{Binding Source={StaticResource GroupedItems}}"
                      SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                     HorizontalContentAlignment="Stretch"
-                     Padding="0,0,6,0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling"
-                     ScrollViewer.CanContentScroll="True"
-                     AutomationProperties.Name="Tweak entries"
+                     Style="{StaticResource PlainList}"
+                     AutomationProperties.Name="Settings"
                      AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_List}">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="6,2" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
+                <ListBox.GroupStyle>
+                    <GroupStyle HeaderTemplate="{StaticResource GroupHeading}" />
+                </ListBox.GroupStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <CheckBox Grid.Column="0"
-                                      VerticalAlignment="Top"
-                                      Margin="0,1,12,0"
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Top" MinWidth="0" Margin="0,-3,8,0"
                                       IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                      ToolTip="Tick to include this entry when you Review &amp; apply."
+                                      ToolTip="Tick to include this setting when you review and apply."
                                       AutomationProperties.Name="{Binding Title}" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <WrapPanel Margin="0,4,0,0">
-                                    <Border BorderBrush="{Binding Risk, Converter={StaticResource RiskToBrush}}"
-                                            BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            ToolTip="How risky this change is. Caution and above can have side effects — the details pane lists them.">
-                                        <TextBlock Text="{Binding RiskLabel}" FontSize="11"
-                                                   Foreground="{Binding Risk, Converter={StaticResource RiskToBrush}}" />
-                                    </Border>
-                                    <Border BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            BorderBrush="{DynamicResource CardBorderBrush}"
-                                            Visibility="{Binding RequiresRestart, Converter={StaticResource BoolToVisibility}}"
-                                            ToolTip="This change only takes full effect after the restart shown here.">
-                                        <TextBlock Text="{Binding RestartLabel}" FontSize="11" Opacity="0.8" />
-                                    </Border>
-                                    <Border BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            BorderBrush="{DynamicResource CardBorderBrush}"
-                                            Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}"
-                                            ToolTip="Draft: not yet verified on a test machine, so the level dial does not pick it. You can still tick it yourself.">
-                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" Opacity="0.8" />
-                                    </Border>
-                                    <Border BorderThickness="1" CornerRadius="4" Padding="5,0" Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            BorderBrush="{DynamicResource LinkBrush}"
-                                            Visibility="{Binding HasState, Converter={StaticResource BoolToVisibility}}"
-                                            ToolTip="What the last scan found on this PC.">
-                                        <TextBlock Text="{Binding StateLabel}" FontSize="11" />
-                                    </Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                <WrapPanel Margin="0,5,0,0">
+                                    <controls:Pill Text="{Binding StateLabel}" Tone="{Binding StateTone}" ToolTip="What the last scan found on this PC."
+                                                   Visibility="{Binding HasState, Converter={StaticResource BoolToVisibility}}" />
+                                    <controls:Pill Text="{Binding RiskLabel}" Tone="{Binding RiskTone}" ToolTip="{Binding RiskExplanation}" />
+                                    <controls:Pill Text="{Binding RestartLabel}" ToolTip="The change takes full effect after this restart."
+                                                   Visibility="{Binding RequiresRestart, Converter={StaticResource BoolToVisibility}}" />
+                                    <controls:Pill Text="{Binding StatusLabel}" ToolTip="Not yet verified on a test PC, so the level dial does not select it. You can still tick it yourself."
+                                                   Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}" />
                                 </WrapPanel>
-                                <TextBlock Text="{Binding IdText}" FontSize="11" Opacity="0.55" Margin="0,4,0,0" />
                             </StackPanel>
-                        </Grid>
+                        </DockPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <!-- Shown in place of the list when nothing matches the search / filters. -->
-            <TextBlock Grid.Column="0"
-                       Text="{Binding EmptyMessage}"
-                       Style="{StaticResource MutedText}"
-                       VerticalAlignment="Top"
-                       Margin="6,10,12,0"
-                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
-                       AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Empty}" />
+            <!-- Shown in place of the list when nothing matches the search and filters. -->
+            <controls:Pill Style="{StaticResource Notice}" VerticalAlignment="Top"
+                           Glyph="{x:Static res:Glyphs.Search}" Text="{Binding EmptyMessage}"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Empty}" />
 
             <!-- Detail pane -->
-            <Border Grid.Column="2"
-                    Padding="16"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    BorderBrush="{DynamicResource CardBorderBrush}">
+            <Border Grid.Column="2" Style="{StaticResource Card}">
                 <Grid>
-                    <TextBlock Text="Select an entry to see what it changes, why, and its sources."
-                               Style="{StaticResource MutedText}"
-                               VerticalAlignment="Top"
-                               Visibility="{Binding DataContext.SelectedItem, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToVisibility}}" />
+                    <StackPanel VerticalAlignment="Center" Margin="16"
+                                Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
+                        <TextBlock Text="{x:Static res:Glyphs.Bulb}" Style="{StaticResource AccentIconText}" FontSize="32" HorizontalAlignment="Center" />
+                        <TextBlock Text="Select a setting to read what it changes, why you might want it, and how to undo it."
+                                   Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,12,0,0" />
+                    </StackPanel>
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                  Visibility="{Binding DataContext.SelectedItem, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
-                                  DataContext="{Binding SelectedItem}"
-                                  AutomationProperties.AutomationId="{Binding DataContext.Key, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0}_Detail}">
-                        <StackPanel Margin="0,0,6,0">
-                            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding IdText}" FontSize="12" Opacity="0.6" Margin="0,2,0,0" TextWrapping="Wrap" />
-                            <WrapPanel Margin="0,10,0,0">
-                                <TextBlock Text="{Binding RiskLabel}" Margin="0,0,12,0" />
-                                <TextBlock Text="{Binding RestartLabel}" Opacity="0.8" Margin="0,0,12,0" />
-                                <TextBlock Text="{Binding StatusLabel}" Opacity="0.8" Margin="0,0,12,0" />
-                                <TextBlock Text="{Binding StateLabel, StringFormat=On this PC: {0}}" Opacity="0.8"
-                                           Visibility="{Binding HasState, Converter={StaticResource BoolToVisibility}}" />
-                            </WrapPanel>
+                                  Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
+                                  AutomationProperties.AutomationId="{Binding Key, StringFormat={}{0}_Detail}">
+                        <StackPanel DataContext="{Binding SelectedItem}" Margin="0,0,14,0">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource DetailTitleText}" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,8,0,0" />
 
-                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,12,0,0" />
-
-                            <TextBlock Text="Why" FontWeight="SemiBold" Margin="0,14,0,2" />
-                            <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap" Opacity="0.9" />
+                            <TextBlock Text="Why you might want it" Style="{StaticResource CardHeaderText}" Margin="0,18,0,4" />
+                            <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap" />
 
                             <StackPanel Visibility="{Binding HasSideEffects, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="Side effects" FontWeight="SemiBold" Margin="0,14,0,2" />
-                                <ItemsControl ItemsSource="{Binding SideEffects}">
+                                <TextBlock Text="Watch out for" Style="{StaticResource CardHeaderText}" Margin="0,18,0,4" />
+                                <ItemsControl ItemsSource="{Binding SideEffects}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Glyphs.Warning}" Style="{StaticResource IconText}" FontSize="13" VerticalAlignment="Top" Margin="0,3,8,0"
+                                                           Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                            </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
 
-                            <TextBlock Text="What it does" FontWeight="SemiBold" Margin="0,14,0,2" />
-                            <ItemsControl ItemsSource="{Binding ActionSummaries}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" Margin="0,0,0,2" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <TextBlock Text="Good to know" Style="{StaticResource CardHeaderText}" Margin="0,18,0,6" />
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <controls:Pill Text="{Binding RiskLabel}" Tone="{Binding RiskTone}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding RiskExplanation}" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,6" Visibility="{Binding RequiresRestart, Converter={StaticResource BoolToVisibility}}">
+                                    <controls:Pill Text="{Binding RestartLabel}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                    <TextBlock Text="Needed before the change takes full effect." TextWrapping="Wrap" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,6" Visibility="{Binding IsDraft, Converter={StaticResource BoolToVisibility}}">
+                                    <controls:Pill Text="{Binding StatusLabel}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                    <TextBlock Text="Not yet verified on a test PC, so levels and profiles do not select it." TextWrapping="Wrap" />
+                                </DockPanel>
+                                <DockPanel Visibility="{Binding HasState, Converter={StaticResource BoolToVisibility}}">
+                                    <controls:Pill Text="{Binding StateLabel}" Tone="{Binding StateTone}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                    <TextBlock Text="On this PC, when it was last scanned." TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
 
-                            <TextBlock Text="Sources" FontWeight="SemiBold" Margin="0,14,0,2" />
-                            <ItemsControl ItemsSource="{Binding Sources}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBox Text="{Binding Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
-                                                 Background="Transparent" Padding="0" FontSize="12" TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <TextBlock Text="How to undo it" Style="{StaticResource CardHeaderText}" Margin="0,18,0,4" />
+                            <TextBlock Text="{Binding UndoText}" TextWrapping="Wrap" />
+
+                            <Expander Header="Technical details and sources" Margin="0,18,0,0">
+                                <StackPanel Margin="4,10,4,0">
+                                    <TextBox Text="{Binding IdText, Mode=OneWay}" Style="{StaticResource CopyableText}" FontFamily="Consolas" AutomationProperties.Name="Setting id" />
+                                    <ItemsControl ItemsSource="{Binding ActionSummaries}" Focusable="False" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" Style="{StaticResource CodeText}" Margin="0,0,0,4" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Sources}" Focusable="False" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBox Text="{Binding Mode=OneWay}" Style="{StaticResource CopyableText}" Margin="0,0,0,4" AutomationProperties.Name="Source" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

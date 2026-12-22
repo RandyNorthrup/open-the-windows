@@ -8,7 +8,7 @@ public enum ActiveSetupOutcome
 
     /// <summary>
     /// Nothing was written because Windows setup / OOBE is still in progress; registering
-    /// a per-user logon stub while an image is being generalised is never correct.
+    /// a per-user logon stub while an image is being generalized is never correct.
     /// </summary>
     SkippedDuringOobe = 1,
 }

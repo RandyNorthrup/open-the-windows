@@ -33,7 +33,7 @@ indent_size = 4
 # ──────────────────────────────────────────────────────────────────────────
 [*.cs]
 
-# --- Organisation --------------------------------------------------------
+# --- Organization --------------------------------------------------------
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
@@ -262,7 +262,7 @@ dotnet_diagnostic.IDE0305.severity = suggestion # collection-expression fluent �
 # --- Deliberate CA relaxations (each one justified) ----------------------
 # CA1014: CLSCompliant — irrelevant for a Windows-only app with no public API surface.
 dotnet_diagnostic.CA1014.severity = none
-# CA1303: "Do not pass literals as localized parameters" — the app localises via
+# CA1303: "Do not pass literals as localized parameters" — the app localizes via
 # resx where user-facing; log/exception messages are intentionally English.
 dotnet_diagnostic.CA1303.severity = none
 # CA1848: LoggerMessage delegates for every log call — enforced only in hot
@@ -277,7 +277,7 @@ dotnet_diagnostic.CA2007.severity = warning
 # convert to a result; each site needs a justification comment + suppression.
 dotnet_diagnostic.CA1031.severity = warning
 # CA1062: null checks on public args — nullable annotations cover this;
-# keep as warning in library projects for defence in depth.
+# keep as warning in library projects for defense in depth.
 dotnet_diagnostic.CA1062.severity = warning
 
 # --- Security analyzers must be errors ----------------------------------

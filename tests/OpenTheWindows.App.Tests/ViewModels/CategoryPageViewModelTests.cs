@@ -13,8 +13,8 @@ namespace OpenTheWindows.App.Tests.ViewModels;
 
 /// <summary>
 /// The shared category page: level dial selection (Verified, conflict-resolved), search,
-/// the risk / baseline / not-applied filters, scan state badges and the detail selection. Driven against the real built-in catalogue and a
-/// fixed machine so the behaviour is exercised end to end (no UI thread).
+/// the risk / baseline / not-applied filters, scan state badges and the detail selection. Driven against the real built-in catalog and a
+/// fixed machine so the behavior is exercised end to end (no UI thread).
 /// </summary>
 public sealed class CategoryPageViewModelTests
 {
@@ -27,10 +27,14 @@ public sealed class CategoryPageViewModelTests
     private static CategoryPageViewModel Build(Category category, IApplyFlowLauncher launcher) => Build(category, launcher, new AppSettings());
 
     private static CategoryPageViewModel Build(Category category, IApplyFlowLauncher launcher, AppSettings settings)
-        => new(category, Catalog, Facts, Baselines, launcher, settings, new FakeApplyCoordinator());
+        => new(CategoryPages.PageFor(category), category, Catalog, Facts, Baselines, launcher, settings, new FakeApplyCoordinator(), new ScanResults());
 
-    private static CategoryPageViewModel Build(FakeApplyCoordinator coordinator)
-        => new(Category.Privacy, Catalog, Facts, Baselines, new FakeApplyFlowLauncher(), new AppSettings(), coordinator);
+    private static CategoryPageViewModel Build(FakeApplyCoordinator coordinator, ScanResults? scanResults = null, IApplyFlowLauncher? launcher = null)
+        => new(CategoryPages.PageFor(Category.Privacy), Category.Privacy, Catalog, Facts, Baselines, launcher ?? new FakeApplyFlowLauncher(),
+            new AppSettings(), coordinator, scanResults ?? new ScanResults());
+
+    private static CategoryPageViewModel BuildAll()
+        => new(ShellNavigation.Find(PageKeys.AllSettings), null, Catalog, Facts, Baselines, new FakeApplyFlowLauncher(), new AppSettings(), new FakeApplyCoordinator(), new ScanResults());
 
     // A scan of the page's first three entries: in place, not applied, managed.
     private static ScanReport ScanOf(CategoryPageViewModel page) => new(
@@ -90,7 +94,7 @@ public sealed class CategoryPageViewModelTests
     }
 
     [Fact]
-    public async Task Scan_badges_each_entry_and_summarises_the_result()
+    public async Task Scan_badges_each_entry_and_summarizes_the_result()
     {
         FakeApplyCoordinator coordinator = new();
         CategoryPageViewModel page = Build(coordinator);
@@ -135,6 +139,99 @@ public sealed class CategoryPageViewModelTests
         Assert.Contains("scan failed", page.ScanSummary, StringComparison.Ordinal);
         Assert.False(page.IsScanning);
         Assert.All(page.AllItems, i => Assert.False(i.HasState));
+    }
+
+    [Fact]
+    public async Task A_scan_from_another_page_badges_this_one()
+    {
+        FakeApplyCoordinator coordinator = new();
+        ScanResults shared = new();
+        CategoryPageViewModel first = Build(coordinator, shared);
+        CategoryPageViewModel second = Build(coordinator, shared);
+        coordinator.ScanToReturn = ScanOf(first);
+
+        await first.ScanCommand.ExecuteAsync(null);
+        Assert.True(second.HasScan);
+        Assert.Equal(3, second.ScanSegments.Sum(s => s.Value));
+
+        shared.Forget();
+        Assert.False(second.HasScan);
+        Assert.Empty(second.ScanSegments);
+        Assert.Contains("Not checked yet", second.ScanSummary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Applying_reads_a_scanned_page_again_only_when_the_run_changed_something()
+    {
+        FakeApplyCoordinator coordinator = new();
+        ScanResults shared = new();
+        FakeApplyFlowLauncher launcher = new() { Runs = false };
+        CategoryPageViewModel page = Build(coordinator, shared, launcher);
+        shared.Publish(ScanOf(page));
+        page.AllItems[1].IsSelected = true;
+
+        page.ReviewAndApplyCommand.Execute(null);
+        Assert.Null(coordinator.LastScanned);
+
+        CategoryPageViewModel other = Build(coordinator, shared, new FakeApplyFlowLauncher { Runs = true });
+        other.AllItems[1].IsSelected = true;
+        other.ReviewAndApplyCommand.Execute(null);
+        Assert.NotNull(coordinator.LastScanned);
+    }
+
+    [Fact]
+    public void The_all_settings_page_lists_every_category_under_named_topics()
+    {
+        CategoryPageViewModel page = BuildAll();
+
+        Assert.Equal(PageKeys.AllSettings, page.Key);
+        Assert.Equal(CategoryPageViewModel.ListedEntries(Catalog, Facts).Count(), page.AllItems.Count);
+        Assert.True(page.ShowBaselineFilter);
+        Assert.Contains(page.AllItems, i => string.Equals(i.GroupTitle, "Privacy: Microsoft Edge", StringComparison.Ordinal));
+
+        page.Level = Level.Basic;
+        Assert.True(page.SelectedItems.Select(i => i.Definition.Category).Distinct().Count() > 1);
+    }
+
+    [Fact]
+    public void Entries_of_one_topic_are_listed_together()
+    {
+        List<string> headings = [];
+        foreach (TweakItemViewModel item in Build(Category.Security).AllItems)
+        {
+            if (headings.Count == 0 || !string.Equals(headings[^1], item.GroupTitle, StringComparison.Ordinal))
+            {
+                headings.Add(item.GroupTitle);
+            }
+        }
+
+        Assert.Equal(headings.Distinct(StringComparer.Ordinal).Count(), headings.Count);
+    }
+
+    [Fact]
+    public void Clear_filters_lists_the_whole_page_again()
+    {
+        CategoryPageViewModel page = Build();
+        Assert.False(page.IsFiltered);
+        page.SearchText = "no-entry-matches-this-zzz";
+        page.RiskFilter = RiskTier.Safe;
+        Assert.True(page.IsFiltered);
+        Assert.Contains("Nothing matches", page.EmptyMessage, StringComparison.Ordinal);
+
+        page.ClearFiltersCommand.Execute(null);
+
+        Assert.False(page.IsFiltered);
+        Assert.Equal(page.AllItems.Count, page.Items.Count);
+    }
+
+    [Fact]
+    public void The_not_applied_filter_without_a_scan_says_to_scan_first()
+    {
+        CategoryPageViewModel page = Build();
+
+        page.DriftOnly = true;
+
+        Assert.Contains("needs a scan", page.EmptyMessage, StringComparison.Ordinal);
     }
 
     [Fact]

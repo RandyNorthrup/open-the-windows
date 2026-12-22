@@ -4,7 +4,7 @@
     {
       "id": "shell.taskbar.left-alignment",
       "title": "Align the taskbar to the left",
-      "description": "Moves the Start button and taskbar icons to the left edge instead of the centre.",
+      "description": "Moves the Start button and taskbar icons to the left edge instead of the center.",
       "rationale": "Restores the pre-Windows 11 muscle memory of a fixed bottom-left Start button; purely cosmetic and instantly reversible.",
       "category": "Shell",
       "level": "Basic",
@@ -207,7 +207,7 @@
       "id": "shell.taskbar.never-combine-buttons",
       "title": "Never combine taskbar buttons (show labels)",
       "description": "Sets the primary taskbar to never combine buttons of the same app and to show window labels.",
-      "rationale": "Labelled, uncombined buttons make it faster to pick a specific window; the 'never combine' option returned to the taskbar in 23H2.",
+      "rationale": "Labeled, uncombined buttons make it faster to pick a specific window; the 'never combine' option returned to the taskbar in 23H2.",
       "category": "Shell",
       "level": "Basic",
       "risk": "Safe",
@@ -255,7 +255,7 @@
       "id": "shell.taskbar.never-combine-buttons-secondary",
       "title": "Never combine taskbar buttons on other monitors",
       "description": "Sets the taskbars on secondary monitors to never combine buttons and to show window labels.",
-      "rationale": "Applies the same uncombined, labelled layout to additional monitors, which have an independent setting from the primary taskbar.",
+      "rationale": "Applies the same uncombined, labeled layout to additional monitors, which have an independent setting from the primary taskbar.",
       "category": "Shell",
       "level": "Basic",
       "risk": "Safe",
@@ -355,7 +355,7 @@
       "id": "shell.taskbar.last-active-click",
       "title": "Taskbar click shows the last active window",
       "description": "Makes a click on a combined taskbar button switch straight to the last active window of that app instead of showing thumbnails.",
-      "rationale": "Restores the classic single-click behaviour that many long-time users prefer; absent by default.",
+      "rationale": "Restores the classic single-click behavior that many long-time users prefer; absent by default.",
       "category": "Shell",
       "level": "Basic",
       "risk": "Safe",
@@ -1173,7 +1173,7 @@
       "managedBy": null,
       "sideEffects": [
         "The new context menu is hidden, including its top-level 'Open in Terminal', Share and Copilot entries.",
-        "Undocumented registry hack; behaviour on future Windows builds is not guaranteed."
+        "Undocumented registry hack; behavior on future Windows builds is not guaranteed."
       ],
       "sources": [
         "https://github.com/Raphire/Win11Debloat",
@@ -1298,7 +1298,7 @@
       "id": "shell.explorer.hide-home-from-nav-pane",
       "title": "Hide Home from the File Explorer navigation pane",
       "description": "Removes the Home node from the File Explorer left navigation pane.",
-      "rationale": "Home aggregates recent, favourite and cloud files; hiding it gives a cleaner, more predictable folder tree. Reversible by deleting the value.",
+      "rationale": "Home aggregates recent, favorite and cloud files; hiding it gives a cleaner, more predictable folder tree. Reversible by deleting the value.",
       "category": "Shell",
       "level": "Balanced",
       "risk": "Safe",

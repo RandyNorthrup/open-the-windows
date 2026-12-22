@@ -285,7 +285,7 @@ public sealed class TaskCommandTests
         Assert.Empty(installer.Removed);
         Assert.Equal(0, registrar.RemoveAllCalls);
         Assert.Contains($"Would remove task '{RemediationTask.TaskPath}'.", stdout.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Would remove 1 per-user logon fallback component(s)", stdout.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Would remove 1 per-user logon fallback component", stdout.ToString(), StringComparison.Ordinal);
 
         installer.RemoveResult = false;
         var (root2, stdout2, stderr2) = TestCli.ApplyHost(elevated: false, taskInstaller: installer, activeSetupRegistrar: registrar);

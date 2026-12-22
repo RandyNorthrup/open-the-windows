@@ -190,6 +190,22 @@ public sealed class ReportWriterTests
     }
 
     [Fact]
+    public void Html_shows_the_counts_as_tiles_and_a_bar_without_what_does_not_apply()
+    {
+        string html = Render(new HtmlReportWriter(), VariedReport());
+
+        Assert.Contains("<b class=\"drift\">3</b>Drift", html, StringComparison.Ordinal);
+        Assert.Contains("<i class=\"drift\" style=\"flex:3\"></i>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<i class=\"muted\"", html, StringComparison.Ordinal);
+        Assert.Contains("prefers-color-scheme:dark", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Html_encodes_the_observed_values()
+        => Assert.Contains("actual a,b, desired c&quot;d", Render(new HtmlReportWriter(), VariedReport()), StringComparison.Ordinal);
+
+    [Fact]
     public void Sarif_level_follows_the_risk_tier()
     {
         string sarif = Render(new SarifReportWriter(), VariedReport());

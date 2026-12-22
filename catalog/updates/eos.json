@@ -1,7 +1,9 @@
 {
-  "source": "https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro",
-  "asOf": "2026-08-11",
+  "source": "https://learn.microsoft.com/windows/release-health/windows11-release-information",
+  "asOf": "2026-12-22",
   "releases": [
+    { "version": "26H2", "build": 26300, "family": "Consumer",   "endOfService": "2028-10-10" },
+    { "version": "26H2", "build": 26300, "family": "Enterprise",  "endOfService": "2029-10-09" },
     { "version": "26H1", "build": 28000, "family": "Consumer",   "endOfService": "2028-03-14" },
     { "version": "26H1", "build": 28000, "family": "Enterprise",  "endOfService": "2029-03-13" },
     { "version": "25H2", "build": 26200, "family": "Consumer",   "endOfService": "2027-10-12" },

@@ -4,7 +4,7 @@
     {
       "id": "privacy.advertising-id.disable",
       "title": "Disable the advertising ID",
-      "description": "Turns off the per-user advertising identifier that apps use to show personalised ads.",
+      "description": "Turns off the per-user advertising identifier that apps use to show personalized ads.",
       "rationale": "Apps can still show ads; they just cannot correlate them across apps through the ID. No functional loss.",
       "category": "Privacy",
       "level": "Basic",
@@ -55,8 +55,8 @@
     {
       "id": "privacy.tailored-experiences.disable",
       "title": "Turn off tailored experiences",
-      "description": "Stops Microsoft from using diagnostic data to personalise tips, ads and recommendations for this user.",
-      "rationale": "Pure marketing personalisation; nothing depends on it.",
+      "description": "Stops Microsoft from using diagnostic data to personalize tips, ads and recommendations for this user.",
+      "rationale": "Pure marketing personalization; nothing depends on it.",
       "category": "Privacy",
       "level": "Basic",
       "risk": "Safe",
@@ -168,7 +168,7 @@
     },
     {
       "id": "privacy.input.disable-inking-typing-personalization",
-      "title": "Turn off inking and typing personalisation",
+      "title": "Turn off inking and typing personalization",
       "description": "Stops Windows from collecting inking and typing data and contacts to build a personal dictionary and improve suggestions.",
       "rationale": "Keystroke and handwriting samples are among the most sensitive telemetry; local spell-check keeps working.",
       "category": "Privacy",
@@ -222,7 +222,7 @@
         "groupPolicyPath": "Computer Configuration\\Administrative Templates\\Control Panel\\Regional and Language Options\\Allow users to enable online speech recognition services"
       },
       "sideEffects": [
-        "Personalised typing suggestions and the personal dictionary stop learning."
+        "Personalized typing suggestions and the personal dictionary stop learning."
       ],
       "sources": [
         "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",

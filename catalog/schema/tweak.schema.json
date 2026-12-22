@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/RandyNorthrup/open-the-windows/catalog/schema/tweak.schema.json",
-  "title": "Open the Windows catalogue document",
-  "description": "A catalogue file: an array of tweak entries. Enum values use the C# member names (PascalCase). Structural rules that the schema cannot express (unique ids, protected services, value/type agreement, references) are enforced by CatalogValidator.",
+  "title": "Open the Windows catalog document",
+  "description": "A catalog file: an array of tweak entries. Enum values use the C# member names (PascalCase). Structural rules that the schema cannot express (unique ids, protected services, value/type agreement, references) are enforced by CatalogValidator.",
   "type": "object",
   "additionalProperties": false,
   "required": ["entries"],

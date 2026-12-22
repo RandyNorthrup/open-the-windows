@@ -4,7 +4,7 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Profiles;
 
 /// <summary>
-/// Structural profile checks that need the catalogue and so cannot live in the
+/// Structural profile checks that need the catalog and so cannot live in the
 /// JSON Schema: include/exclude ids must exist, the two lists must not overlap
 /// or reference retired entries, and a built-in profile must never be able to
 /// apply a <see cref="RiskTier.Breaking"/> entry.

@@ -1,6 +1,6 @@
 namespace OpenTheWindows.Core.Catalog;
 
-/// <summary>Service start types the catalogue may set. "Disabled" is only permitted for services on the allow-list enforced by the validator.</summary>
+/// <summary>Service start types the catalog may set. "Disabled" is only permitted for services on the allow-list enforced by the validator.</summary>
 public enum ServiceStartType
 {
     Automatic = 0,

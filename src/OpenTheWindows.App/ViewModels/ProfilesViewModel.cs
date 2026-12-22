@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
+using OpenTheWindows.Core;
 using OpenTheWindows.Core.Abstractions;
 using OpenTheWindows.Core.Catalog;
 using OpenTheWindows.Core.Engine;
@@ -34,6 +35,7 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
     private readonly ITrustedKeySource _trustedKeys;
     private readonly ProfilePolicy _policy;
     private readonly IApplyCoordinator _coordinator;
+    private readonly ScanResults _scanResults;
     private readonly List<ProfileItemViewModel> _imported = [];
 
     [ObservableProperty]
@@ -50,11 +52,12 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
     /// Creates the page and loads the built-in profiles. <paramref name="trustedKeys"/>
     /// and <paramref name="policy"/> decide an imported file's signing state and whether
     /// the machine's <c>RequireSignedProfiles</c> policy lets it be applied;
-    /// <paramref name="coordinator"/> scans this PC for a capture.
+    /// <paramref name="coordinator"/> scans this PC for a capture, and applying a profile
+    /// makes <paramref name="scanResults"/> out of date.
     /// </summary>
     public ProfilesViewModel(
         TweakCatalog catalog, OperatingSystemFacts facts, IApplyFlowLauncher applyFlow, IFileDialogService fileDialog, AppSettings settings,
-        ITrustedKeySource trustedKeys, ProfilePolicy policy, IApplyCoordinator coordinator)
+        ITrustedKeySource trustedKeys, ProfilePolicy policy, IApplyCoordinator coordinator, ScanResults scanResults)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(facts);
@@ -71,7 +74,9 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
         _settings = settings;
         _trustedKeys = trustedKeys;
         _policy = policy;
+        ArgumentNullException.ThrowIfNull(scanResults);
         _coordinator = coordinator;
+        _scanResults = scanResults;
 
         LoadProfiles();
     }
@@ -123,9 +128,13 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
         // The profile's own options seed the run, as on the command line; the restore-point
         // setting can still turn the restore point off.
         ProfileOptions options = item.Profile.Options;
-        GuiApply.Launch(
-            _applyFlow, item.Name, item.ResolvedEntries, $"profile {item.Profile.Id}", item.Profile.Scope,
+        bool changed = GuiApply.Launch(
+            _applyFlow, item.Name, item.ResolvedEntries, RunTitles.ProfilePrefix + item.Profile.Id, item.Profile.Scope,
             _settings.CreateRestorePoint && options.RestorePoint, options.RestartExplorer);
+        if (changed)
+        {
+            _scanResults.Forget();
+        }
     }
 
     /// <summary>Exports the selected profile to a file.</summary>
@@ -159,7 +168,7 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
     public bool CanCapture => !IsCapturing;
 
     /// <summary>
-    /// Scans this PC for the Verified catalogue settings it already has and saves them as a
+    /// Scans this PC for the Verified catalog settings it already has and saves them as a
     /// profile file that reproduces them on another PC. Nothing on this PC changes.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCapture))]
@@ -180,7 +189,7 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
             Profile profile = ProfileCapture.FromScan(report, _catalog, ProfileCapture.DefaultId(report.At), ProfileCapture.DefaultName(Environment.MachineName));
             await File.WriteAllTextAsync(path, JsonSerializer.Serialize(profile, ProfileJsonContext.Default.Profile)).ConfigureAwait(true);
             Status = string.Create(CultureInfo.CurrentCulture,
-                $"Captured {profile.Include.Count} setting(s) already in place, of {candidates.Count} scanned, to {path}.");
+                $"Captured {Quantity.Of(profile.Include.Count, "setting")} already in place, of {candidates.Count} scanned, to {path}.");
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
@@ -237,7 +246,7 @@ internal sealed partial class ProfilesViewModel : ObservableObject, IPageViewMod
         _imported.Add(item);
         Profiles.Add(item);
         SelectedProfile = item;
-        Status = string.Create(CultureInfo.CurrentCulture, $"Imported “{item.Name}” — {item.SignatureLabel}.");
+        Status = string.Create(CultureInfo.CurrentCulture, $"Imported “{item.Name}”: {item.SignatureLabel}.");
     }
 
     private static ProfileSignatureStatus InspectSignature(string profilePath, string text, ITrustedKeySource trustedKeys)

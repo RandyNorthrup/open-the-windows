@@ -24,7 +24,7 @@ public sealed class WindowsActiveSetupRegistrar : IActiveSetupRegistrar
     {
         ArgumentNullException.ThrowIfNull(component);
 
-        // Never provision a per-user logon stub while an image is being generalised: an
+        // Never provision a per-user logon stub while an image is being generalized: an
         // OOBE-time write would bake the component into every account cloned from the image.
         if (IsOobeInProgress())
         {

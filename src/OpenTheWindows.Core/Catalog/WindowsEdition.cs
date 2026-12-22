@@ -2,7 +2,7 @@ namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
 /// Windows 11 edition families relevant to policy applicability. Many policies
-/// are honoured only on Pro and above, or only on Enterprise/Education.
+/// are honored only on Pro and above, or only on Enterprise/Education.
 /// </summary>
 public enum WindowsEdition
 {

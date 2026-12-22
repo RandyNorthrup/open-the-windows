@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OpenTheWindows.App.Controls;
 using OpenTheWindows.App.Navigation;
 using OpenTheWindows.App.Resources;
 using OpenTheWindows.App.Services;
@@ -15,24 +16,30 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.App.ViewModels;
 
 /// <summary>
-/// The shared page for a tweak category (Privacy, Security, Performance,
-/// Debloat, Shell). A level dial pre-selects the Verified entries a named profile at
+/// The page that lists settings: one per category, and one with every category. Entries are
+/// grouped by topic. A level dial pre-selects the Verified entries a named profile at
 /// that level would apply (conflicting variants settled the same way); the user then
 /// toggles individual entries, Drafts included. Scan reads what this PC already has and
-/// badges each entry; search and the risk / baseline / not-applied filters narrow the
-/// visible list without changing the selection. The selected row drives the detail pane.
+/// badges each entry (a scan from any page counts); search and the risk / baseline /
+/// not-applied filters narrow the visible list without changing the selection. The selected
+/// row drives the detail pane.
 /// </summary>
 internal sealed partial class CategoryPageViewModel : ObservableObject, IPageViewModel
 {
-    private readonly Category _category;
+    private const string NotScanned = "Not checked yet. Select “Scan” to see which of these this PC already has.";
+
+    private readonly NavigationItem _page;
+    private readonly Category? _category;
     private readonly TweakCatalog _catalog;
     private readonly IApplyFlowLauncher _applyFlow;
     private readonly AppSettings _settings;
     private readonly IApplyCoordinator _coordinator;
+    private readonly ScanResults _scanResults;
     private bool _updatingSelection;
     private HashSet<TweakId> _baselineTweakIds = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LevelDescription))]
     private Level _level = Level.Off;
 
     [ObservableProperty]
@@ -60,35 +67,45 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
     private bool _isScanning;
 
     [ObservableProperty]
-    private string _scanSummary = "Not scanned — select “Scan” to see which of these this PC already has.";
+    private string _scanSummary = NotScanned;
 
-    /// <summary>Builds the page for one category over the catalogue, machine facts, the baselines, the apply launcher, settings and the scan coordinator.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<ChartSegment> _scanSegments = [];
+
+    /// <summary>
+    /// Builds the page <paramref name="page"/> over the catalog, machine facts, the baselines, the
+    /// apply launcher, settings, the scan coordinator and the shared scan results.
+    /// <paramref name="category"/> is the category it lists, or <see langword="null"/> for all.
+    /// </summary>
     public CategoryPageViewModel(
-        Category category, TweakCatalog catalog, OperatingSystemFacts facts, IReadOnlyList<Baseline> baselines, IApplyFlowLauncher applyFlow, AppSettings settings,
-        IApplyCoordinator coordinator)
+        NavigationItem page, Category? category, TweakCatalog catalog, OperatingSystemFacts facts, IReadOnlyList<Baseline> baselines, IApplyFlowLauncher applyFlow,
+        AppSettings settings, IApplyCoordinator coordinator, ScanResults scanResults)
     {
+        ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(baselines);
         ArgumentNullException.ThrowIfNull(applyFlow);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(coordinator);
+        ArgumentNullException.ThrowIfNull(scanResults);
+        _page = page;
         _category = category;
         _catalog = catalog;
         _applyFlow = applyFlow;
         _settings = settings;
         _coordinator = coordinator;
+        _scanResults = scanResults;
 
-        AllItems = [.. catalog.InCategory(category)
-            .Where(e => e.Status != TweakStatus.Deprecated && e.AppliesTo.Matches(facts))
-            .Select(e => new TweakItemViewModel(e))];
+        AllItems = [.. ListedEntries(catalog, facts)
+            .Where(e => category is null || e.Category == category)
+            .OrderBy(SettingTopics.OrderOf)
+            .Select(e => new TweakItemViewModel(e, GroupTitle(e)))];
         foreach (TweakItemViewModel item in AllItems)
         {
             item.PropertyChanged += OnItemPropertyChanged;
         }
 
-        LevelOptions = [.. new[] { Level.Off, Level.Basic, Level.Balanced, Level.Strict, Level.Paranoid }
-            .Select(l => new LabeledOption(l, DisplayLabels.For(l)))];
         RiskFilterOptions =
         [
             new LabeledOption(null, Strings.Filter_AllRisks),
@@ -99,21 +116,30 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
         ];
 
         // Baselines map almost entirely to security controls, so the baseline filter is
-        // offered on the Security page only; other categories get no options and hide it.
-        BaselineFilterOptions = category == Category.Security
+        // offered on the Security and All settings pages; the others get no options and hide it.
+        BaselineFilterOptions = category is null or Category.Security
             ? [new LabeledOption(null, Strings.Filter_AllBaselines), .. baselines.Select(b => new LabeledOption(b, b.Title))]
             : [];
 
         Items = [];
         RebuildItems();
         UpdateSelectionSummary();
+        _scanResults.Changed += (_, _) => ShowScanResults();
+        ShowScanResults();
+    }
+
+    /// <summary>The entries the settings pages list: everything that applies to this machine and is not deprecated.</summary>
+    public static IEnumerable<TweakDefinition> ListedEntries(TweakCatalog catalog, OperatingSystemFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.ApplicableTo(facts).Where(e => e.Status != TweakStatus.Deprecated);
     }
 
     /// <inheritdoc />
-    public string Key => CategoryPages.KeyFor(_category);
+    public string Key => _page.Key;
 
     /// <inheritdoc />
-    public string Title => CategoryPages.TitleFor(_category);
+    public string Title => _page.Title;
 
     /// <summary>The entries visible after search and filters (selection persists across filtering).</summary>
     public ObservableCollection<TweakItemViewModel> Items { get; }
@@ -125,16 +151,25 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
     public bool IsEmpty => Items.Count == 0;
 
     /// <summary>The level dial options.</summary>
-    public IReadOnlyList<LabeledOption> LevelOptions { get; }
+    public IReadOnlyList<LevelOption> LevelOptions { get; } = LevelOption.All;
+
+    /// <summary>What the chosen level means.</summary>
+    public string LevelDescription => DisplayLabels.Explain(Level);
 
     /// <summary>The risk-filter options (including "all").</summary>
     public IReadOnlyList<LabeledOption> RiskFilterOptions { get; }
 
-    /// <summary>The baseline-filter options (an "all" entry plus each baseline); empty except on the Security page.</summary>
+    /// <summary>The baseline-filter options (an "all" entry plus each baseline); empty on pages without security controls.</summary>
     public IReadOnlyList<LabeledOption> BaselineFilterOptions { get; }
 
-    /// <summary>Whether the baseline filter is offered on this page (Security only).</summary>
-    public bool ShowBaselineFilter => _category == Category.Security;
+    /// <summary>Whether the baseline filter is offered on this page.</summary>
+    public bool ShowBaselineFilter => BaselineFilterOptions.Count > 0;
+
+    /// <summary>True when a search or filter is hiding entries.</summary>
+    public bool IsFiltered => SearchText.Trim().Length > 0 || RiskFilter is not null || BaselineFilter is not null || DriftOnly;
+
+    /// <summary>True once this page's entries were scanned, here or from another page.</summary>
+    public bool HasScan => AllItems.Any(i => i.HasState);
 
     /// <summary>The entries currently selected for apply.</summary>
     public IReadOnlyList<TweakItemViewModel> SelectedItems => [.. AllItems.Where(i => i.IsSelected)];
@@ -155,7 +190,23 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
             return;
         }
 
-        GuiApply.Launch(_applyFlow, Title, entries, $"GUI {Title}", Scope.Machine, _settings.CreateRestorePoint);
+        bool changed = GuiApply.Launch(
+            _applyFlow, Title, entries, RunTitles.SettingsPagePrefix + Title, Scope.Machine, _settings.CreateRestorePoint);
+        if (changed && HasScan)
+        {
+            // The badges described the PC before this run, so read it again.
+            ScanCommand.Execute(null);
+        }
+    }
+
+    /// <summary>Clears the search and every filter, so the whole page is listed again.</summary>
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        SearchText = string.Empty;
+        RiskFilter = null;
+        BaselineFilter = null;
+        DriftOnly = false;
     }
 
     /// <summary>Reads, without changing anything, which entries on this page are already in place on this PC.</summary>
@@ -166,16 +217,7 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
         ScanSummary = "Scanning…";
         try
         {
-            ScanReport report = await _coordinator.ScanAsync([.. AllItems.Select(i => i.Definition)]).ConfigureAwait(true);
-            var states = report.Results.ToDictionary(r => r.Id, r => r.State);
-            foreach (TweakItemViewModel item in AllItems)
-            {
-                item.State = states.TryGetValue(item.Id, out ComplianceState state) ? state : null;
-            }
-
-            ScanSummary = string.Create(CultureInfo.CurrentCulture,
-                $"{report.CompliantCount} in place, {report.DriftCount} not applied, {report.ManagedCount} managed by your organisation (scanned {report.At.LocalDateTime:t}).");
-            RebuildItems();
+            _scanResults.Publish(await _coordinator.ScanAsync([.. AllItems.Select(i => i.Definition)]).ConfigureAwait(true));
         }
         catch (Exception ex) when (UiFaults.IsReportable(ex))
         {
@@ -186,6 +228,37 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
             IsScanning = false;
         }
     }
+
+    private void ShowScanResults()
+    {
+        foreach (TweakItemViewModel item in AllItems)
+        {
+            item.State = _scanResults.StateOf(item.Id);
+        }
+
+        OnPropertyChanged(nameof(HasScan));
+        if (HasScan && _scanResults.LastScan is { } at)
+        {
+            var tally = ComplianceTally.Of(AllItems.Select(i => i.State));
+            ScanSegments = tally.Segments;
+            ScanSummary = string.Create(CultureInfo.CurrentCulture, $"{tally} (checked at {at.LocalDateTime:t}).");
+        }
+        else
+        {
+            ScanSegments = [];
+            ScanSummary = NotScanned;
+        }
+
+        if (DriftOnly)
+        {
+            RebuildItems();
+        }
+    }
+
+    // Topics repeat across categories, so the page with every category names both.
+    private string GroupTitle(TweakDefinition entry) => _category is null
+        ? $"{CategoryPages.PageFor(entry.Category).Title}: {SettingTopics.TitleOf(entry)}"
+        : SettingTopics.TitleOf(entry);
 
     partial void OnIsScanningChanged(bool value)
     {
@@ -213,7 +286,7 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
         // mutually exclusive variants settled), so a dial selection always plans cleanly.
         // Draft entries stay listed and can still be ticked by hand.
         HashSet<TweakId> selectedIds = [.. NamedProfile.Select(_catalog, Level, includeDraft: false)
-            .Where(e => e.Category == _category)
+            .Where(e => _category is null || e.Category == _category)
             .Select(e => e.Id)];
         _updatingSelection = true;
         try
@@ -268,17 +341,20 @@ internal sealed partial class CategoryPageViewModel : ObservableObject, IPageVie
     private void UpdateEmptyState()
     {
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(IsFiltered));
         if (Items.Count > 0)
         {
             EmptyMessage = string.Empty;
         }
         else if (AllItems.Count == 0)
         {
-            EmptyMessage = "No entries in this section apply to this edition of Windows.";
+            EmptyMessage = "No settings in this section apply to this edition of Windows.";
         }
         else
         {
-            EmptyMessage = "No entries match the current search and filters.";
+            EmptyMessage = DriftOnly && !HasScan
+                ? "“Show only not applied” needs a scan. Select “Scan” first."
+                : "Nothing matches the current search and filters.";
         }
     }
 

@@ -6,14 +6,14 @@ using OpenTheWindows.Core.Model;
 namespace OpenTheWindows.Core.Catalog;
 
 /// <summary>
-/// Loads catalogue documents (embedded built-in files, operator directories),
+/// Loads catalog documents (embedded built-in files, operator directories),
 /// validates each against the JSON Schema and the structural rules, and
-/// produces a <see cref="TweakCatalog"/>. Never throws for catalogue content
+/// produces a <see cref="TweakCatalog"/>. Never throws for catalog content
 /// problems; they are reported as <see cref="CatalogIssue"/>s.
 /// </summary>
 public static class CatalogLoader
 {
-    /// <summary>Logical name prefix of embedded catalogue files.</summary>
+    /// <summary>Logical name prefix of embedded catalog files.</summary>
     public const string EmbeddedPrefix = "catalog/";
 
     /// <summary>Logical name of the embedded JSON Schema.</summary>
@@ -33,11 +33,11 @@ public static class CatalogLoader
     /// <summary>The embedded schema text (for tooling and tests).</summary>
     public static string SchemaText => ReadResource(SchemaResourceName);
 
-    /// <summary>Loads and validates the catalogue embedded in this assembly.</summary>
+    /// <summary>Loads and validates the catalog embedded in this assembly.</summary>
     public static CatalogLoadResult LoadBuiltIn() => Load(BuiltInSources());
 
     /// <summary>
-    /// Loads the built-in catalogue plus every <c>*.json</c> file under
+    /// Loads the built-in catalog plus every <c>*.json</c> file under
     /// <paramref name="directory"/> (recursive). Directory entries override
     /// built-in entries with the same id; duplicates within the directory are errors.
     /// </summary>
@@ -60,7 +60,7 @@ public static class CatalogLoader
             return new CatalogLoadResult(null,
             [
                 new CatalogIssue(CatalogIssueSeverity.Error, directory, string.Empty, "directory-missing",
-                    $"Catalogue directory '{directory}' does not exist."),
+                    $"Catalog directory '{directory}' does not exist."),
             ]);
         }
 
@@ -151,7 +151,7 @@ public static class CatalogLoader
             .Select(n => new CatalogSource(n, ReadResource(n), CatalogOrigin.BuiltIn));
 
     /// <summary>
-    /// Normalised logical name (forward slashes) to the actual manifest name.
+    /// Normalized logical name (forward slashes) to the actual manifest name.
     /// MSBuild's %(RecursiveDir) yields backslashes on Windows, so the embedded
     /// names contain a backslash before the file name; callers use "catalog/privacy/file.json".
     /// </summary>
@@ -199,7 +199,7 @@ public static class CatalogLoader
     }
 
     private static bool EvaluateSchema(CatalogSource source, JsonElement root, List<CatalogIssue> issues)
-        => SchemaEvaluation.Validate(Schema.Value, root, source.Name, "catalogue schema", issues);
+        => SchemaEvaluation.Validate(Schema.Value, root, source.Name, "catalog schema", issues);
 
     private static JsonSchema LoadSchema() => JsonSchema.FromText(SchemaText);
 

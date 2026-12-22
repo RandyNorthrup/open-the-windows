@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
-    Open the Windows GUI display strings. en-US is the only culture shipped in
-    M6; this file is the localisation baseline. Add a Strings.<culture>.resx
-    beside it to translate. Keys are grouped by prefix: Common_, Nav_, Risk_,
-    Status_, Dashboard_, About_.
+    Open the Windows GUI display strings. en-US is the only culture shipped;
+    this file is the localization baseline. Add a Strings.<culture>.resx
+    beside it to translate. Keys are grouped by prefix: Nav_, Summary_, Group_,
+    Risk_, RiskText_, Level_, LevelText_, Restart_, Status_ and Filter_.
   -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -65,33 +65,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <data name="Common_Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>No</value>
-  </data>
-  <data name="Common_Apply" xml:space="preserve">
-    <value>Apply</value>
-  </data>
-  <data name="Common_Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="Common_Revert" xml:space="preserve">
-    <value>Revert</value>
-  </data>
-  <data name="Common_Refresh" xml:space="preserve">
-    <value>Refresh</value>
-  </data>
-  <data name="Common_Search" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="Common_Close" xml:space="preserve">
-    <value>Close</value>
-  </data>
-  <data name="Common_Ok" xml:space="preserve">
-    <value>OK</value>
-  </data>
 
   <data name="Nav_Dashboard" xml:space="preserve">
     <value>Dashboard</value>
@@ -100,7 +73,7 @@
     <value>Privacy</value>
   </data>
   <data name="Nav_Updates" xml:space="preserve">
-    <value>Updates</value>
+    <value>Windows Update</value>
   </data>
   <data name="Nav_Security" xml:space="preserve">
     <value>Security</value>
@@ -112,13 +85,13 @@
     <value>Debloat</value>
   </data>
   <data name="Nav_Shell" xml:space="preserve">
-    <value>Shell</value>
+    <value>Taskbar &amp; Explorer</value>
   </data>
   <data name="Nav_Profiles" xml:space="preserve">
     <value>Profiles</value>
   </data>
   <data name="Nav_Startup" xml:space="preserve">
-    <value>Startup</value>
+    <value>Startup apps</value>
   </data>
   <data name="Nav_Access" xml:space="preserve">
     <value>App access</value>
@@ -193,5 +166,105 @@
   </data>
   <data name="Category_SelectedCount" xml:space="preserve">
     <value>{0} of {1} selected</value>
+  </data>
+
+  <data name="Nav_AllSettings" xml:space="preserve">
+    <value>All settings</value>
+  </data>
+  <data name="Nav_UpdateSettings" xml:space="preserve">
+    <value>Update settings</value>
+  </data>
+  <data name="Nav_Guide" xml:space="preserve">
+    <value>How it works</value>
+  </data>
+  <data name="Group_Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Group_Settings" xml:space="preserve">
+    <value>Change Windows</value>
+  </data>
+  <data name="Group_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Group_Activity" xml:space="preserve">
+    <value>Watch and undo</value>
+  </data>
+  <data name="Group_App" xml:space="preserve">
+    <value>This app</value>
+  </data>
+  <data name="Summary_Dashboard" xml:space="preserve">
+    <value>See how this PC is set up, what needs attention, and where to start.</value>
+  </data>
+  <data name="Summary_Profiles" xml:space="preserve">
+    <value>Ready-made sets of settings. Pick the one closest to how you use this PC, see what it changes, then review and apply it.</value>
+  </data>
+  <data name="Summary_Privacy" xml:space="preserve">
+    <value>Choose what Windows collects, suggests and shares: ads, diagnostic data, AI features, app permissions and more.</value>
+  </data>
+  <data name="Summary_Security" xml:space="preserve">
+    <value>Harden sign-in, networking, Microsoft Defender and app control. You can match a published security baseline.</value>
+  </data>
+  <data name="Summary_Performance" xml:space="preserve">
+    <value>Trim background services, scheduled tasks and visual effects that most PCs do not need.</value>
+  </data>
+  <data name="Summary_Debloat" xml:space="preserve">
+    <value>Remove preinstalled apps and optional Windows features you do not use.</value>
+  </data>
+  <data name="Summary_Shell" xml:space="preserve">
+    <value>Tidy File Explorer, the taskbar, the Start menu and Widgets.</value>
+  </data>
+  <data name="Summary_AllSettings" xml:space="preserve">
+    <value>Every setting in one place. Search here when you know what you want but not where it lives.</value>
+  </data>
+  <data name="Summary_Updates" xml:space="preserve">
+    <value>Decide when Windows updates. Pause for a while, stay on a release, or repair updates that are stuck.</value>
+  </data>
+  <data name="Summary_UpdateSettings" xml:space="preserve">
+    <value>Fine-tune how updates arrive: deferrals, restarts, drivers, notifications and sharing with other PCs.</value>
+  </data>
+  <data name="Summary_Startup" xml:space="preserve">
+    <value>Choose which apps start when you sign in, and find out when something new adds itself.</value>
+  </data>
+  <data name="Summary_Access" xml:space="preserve">
+    <value>See which apps used your camera, microphone or location, and when. This page only reads; it changes nothing.</value>
+  </data>
+  <data name="Summary_History" xml:space="preserve">
+    <value>Every change this app made, newest first. Undo one setting, a whole run, or everything.</value>
+  </data>
+  <data name="Summary_Settings" xml:space="preserve">
+    <value>How this app behaves when it applies changes, and how it looks.</value>
+  </data>
+  <data name="Summary_Guide" xml:space="preserve">
+    <value>What the levels, risk badges and results mean, and how to undo a change.</value>
+  </data>
+  <data name="Summary_About" xml:space="preserve">
+    <value>Version, license and updates for Open the Windows.</value>
+  </data>
+  <data name="LevelText_Off" xml:space="preserve">
+    <value>Nothing is selected. Tick settings yourself, or pick a level to select a sensible set.</value>
+  </data>
+  <data name="LevelText_Basic" xml:space="preserve">
+    <value>The gentlest set, for any PC. Little that you use every day changes.</value>
+  </data>
+  <data name="LevelText_Balanced" xml:space="preserve">
+    <value>The recommended starting point, with minor, well-understood trade-offs.</value>
+  </data>
+  <data name="LevelText_Strict" xml:space="preserve">
+    <value>More privacy and protection. You will notice some features are gone.</value>
+  </data>
+  <data name="LevelText_Paranoid" xml:space="preserve">
+    <value>The maximum. Read the side effects first: features will stop working.</value>
+  </data>
+  <data name="RiskText_Safe" xml:space="preserve">
+    <value>The mildest changes. Any effect is small and listed with the setting, such as an app that is removed.</value>
+  </data>
+  <data name="RiskText_Caution" xml:space="preserve">
+    <value>A minor trade-off, listed with the setting, such as a feature that disappears.</value>
+  </data>
+  <data name="RiskText_Advanced" xml:space="preserve">
+    <value>Can change how apps or workflows behave. You are asked to confirm first.</value>
+  </data>
+  <data name="RiskText_Breaking" xml:space="preserve">
+    <value>Known to break something important for some people. You must type the setting's id to confirm.</value>
   </data>
 </root>

@@ -4,23 +4,149 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:OpenTheWindows.App.Controls"
+             xmlns:nav="clr-namespace:OpenTheWindows.App.Navigation"
+             xmlns:res="clr-namespace:OpenTheWindows.App.Resources"
              xmlns:vm="clr-namespace:OpenTheWindows.App.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
-             d:DesignWidth="640">
+             d:DesignWidth="900">
+    <UserControl.Resources>
+        <DataTemplate x:Key="HealthCheck">
+            <DockPanel Margin="0,0,0,14">
+                <controls:Pill DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Top" Text="{Binding StatusLabel}" Tone="{Binding Tone}" />
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource CardHeaderText}" />
+                    <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <TextBlock Text="{Binding Detail, StringFormat=Found: {0}}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel>
-            <TextBlock Text="System check"
-                       Style="{StaticResource SectionHeaderText}"
-                       Margin="0,0,0,8" />
+        <StackPanel Margin="0,0,14,0">
+            <controls:PageHeader PageKey="{x:Static nav:PageKeys.Dashboard}">
+                <Button Style="{DynamicResource AccentButtonStyle}" Padding="16,7"
+                        Command="{Binding CheckCommand}"
+                        ToolTip="Look at this PC's health and at every setting. This only reads; it changes nothing."
+                        AutomationProperties.AutomationId="Dashboard_Check">
+                    <AccessText Text="_Check this PC" />
+                </Button>
+            </controls:PageHeader>
 
-            <Border Style="{StaticResource Card}"
-                    DataContext="{Binding Doctor}"
-                    HorizontalAlignment="Stretch">
+            <!-- Before the first check: how the app works. After it: the health result. -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasChecked, Converter={StaticResource EnumToVisibility}, ConverterParameter=False}">
+                <StackPanel>
+                    <TextBlock Text="How this works" Style="{StaticResource CardHeaderText}" Margin="0,0,0,12" />
+                    <ItemsControl ItemsSource="{x:Static vm:GuideViewModel.Steps}" Focusable="False" AutomationProperties.AutomationId="Dashboard_Steps">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TopicTemplate}" Margin="0,0,20,0" Focusable="False" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasChecked, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <DockPanel>
+                        <controls:SegmentRing DockPanel.Dock="Left" Width="76" Height="76" Thickness="10" Margin="0,0,20,0" Segments="{Binding HealthSegments}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding HealthHeadline}" Style="{StaticResource DetailTitleText}" AutomationProperties.AutomationId="Dashboard_HealthHeadline" />
+                            <TextBlock Text="{Binding HealthSummary}" Style="{StaticResource MutedText}" Margin="0,2,0,0" AutomationProperties.AutomationId="Dashboard_HealthSummary" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Attention}" ItemTemplate="{StaticResource HealthCheck}" Focusable="False" Margin="0,18,0,0"
+                                  AutomationProperties.AutomationId="Dashboard_Attention" />
+                    <Expander Header="Everything else that was checked" AutomationProperties.AutomationId="Dashboard_OtherChecks">
+                        <ItemsControl ItemsSource="{Binding OtherChecks}" ItemTemplate="{StaticResource HealthCheck}" Focusable="False" Margin="4,12,4,0" />
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Margin="0,12,0,0">
+                <TextBlock Text="{Binding CheckStatus}" Style="{StaticResource MutedText}"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="Dashboard_CheckStatus" />
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+                             AutomationProperties.Name="Working" AutomationProperties.AutomationId="Dashboard_Busy" />
+            </StackPanel>
+
+            <TextBlock Text="What you can change" Style="{StaticResource SectionHeaderText}" />
+            <ItemsControl ItemsSource="{Binding Categories}" Focusable="False" AutomationProperties.AutomationId="Dashboard_Categories">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource CardButton}" Width="296" Height="158" Margin="0,0,12,12"
+                                Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding Page.Key}"
+                                AutomationProperties.Name="{Binding}"
+                                AutomationProperties.AutomationId="{Binding Page.Key, StringFormat=Dashboard_Open_{0}}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Page.Glyph}" Style="{StaticResource AccentIconText}" Margin="0,0,10,0" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{x:Static res:Glyphs.Chevron}" Style="{StaticResource IconText}" FontSize="12" />
+                                    <TextBlock Text="{Binding Page.Title}" Style="{StaticResource CardHeaderText}" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <StackPanel DockPanel.Dock="Bottom">
+                                    <TextBlock Text="{Binding StatusLine}" Style="{StaticResource CaptionText}" />
+                                    <controls:SegmentBar Segments="{Binding Segments}" Margin="0,6,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Page.Summary}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" Margin="0,8" />
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Security baselines" Style="{StaticResource SectionHeaderText}" Margin="0,12,0,8" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="_Score this machine" Padding="14,6" Margin="16,0,0,0" VerticalAlignment="Top"
+                                Command="{Binding RefreshScoresCommand}"
+                                ToolTip="Audit this PC against the built-in security baselines. This only reads; it changes nothing."
+                                AutomationProperties.AutomationId="Dashboard_ReScoreButton" />
+                        <TextBlock Text="{Binding AuditStatus}" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="Dashboard_AuditStatus" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding BaselineScores}" Focusable="False" AutomationProperties.AutomationId="Dashboard_BaselineScores">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,16,0,0">
+                                    <Grid DockPanel.Dock="Left" Width="60" Height="60" Margin="0,0,16,0">
+                                        <controls:SegmentRing Thickness="6" Segments="{Binding Segments}" />
+                                        <TextBlock Text="{Binding Score}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   AutomationProperties.Name="{Binding ScoreLabel}" />
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource CardHeaderText}" />
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="This PC" Style="{StaticResource SectionHeaderText}" />
+            <Border Style="{StaticResource Card}" DataContext="{Binding Doctor}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -28,92 +154,38 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Operating system" Style="{StaticResource FieldLabelText}" />
+                    <TextBlock Grid.Row="0" Text="Windows" Style="{StaticResource FieldLabelText}" />
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OperatingSystemSummary}" TextWrapping="Wrap" AutomationProperties.AutomationId="Dashboard_OsText" />
+                    <Button Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" Content="Re-check" Padding="14,6" Margin="16,0,0,0" VerticalAlignment="Top"
+                            Command="{Binding RefreshCommand}"
+                            ToolTip="Read this PC's Windows version, edition and rights again."
+                            AutomationProperties.AutomationId="Dashboard_RefreshButton" />
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Edition" Style="{StaticResource FieldLabelText}" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EditionSummary}" AutomationProperties.AutomationId="Dashboard_EditionText" />
+                    <TextBlock Grid.Row="1" Text="Edition" Style="{StaticResource FieldLabelText}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap">
+                        <Run Text="{Binding EditionSummary, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding StatusLabel, Mode=OneWay}" />
+                    </TextBlock>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Running as" Style="{StaticResource FieldLabelText}" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding UserSummary}"
-                               ToolTip="Applying changes needs an elevated (administrator) session."
+                    <TextBlock Grid.Row="2" Text="Running as" Style="{StaticResource FieldLabelText}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding UserSummary}" TextWrapping="Wrap"
+                               ToolTip="Applying changes needs administrator rights."
                                AutomationProperties.AutomationId="Dashboard_UserText" />
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Status" Style="{StaticResource FieldLabelText}" />
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Status}" AutomationProperties.AutomationId="Dashboard_StatusText" />
+                    <TextBlock Grid.Row="3" Text="Changes" Style="{StaticResource FieldLabelText}" />
+                    <controls:Pill Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" Text="{Binding ReadyLabel}" Tone="{Binding ReadyTone}"
+                                   ToolTip="Changing settings needs administrator rights on a supported version of Windows."
+                                   AutomationProperties.AutomationId="Dashboard_CanApplyText" />
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Can apply changes" Style="{StaticResource FieldLabelText}" />
-                    <TextBlock Grid.Row="4" Grid.Column="1"
-                               Text="{Binding CanApply, Converter={StaticResource BoolToYesNo}}"
-                               ToolTip="Whether this session can write changes (needs administrator rights on a supported build)."
-                               AutomationProperties.AutomationId="Dashboard_CanApplyText" />
-
-                    <ItemsControl Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
-                                  ItemsSource="{Binding Notes}"
-                                  Margin="0,8,0,0"
-                                  AutomationProperties.AutomationId="Dashboard_NotesList">
+                    <ItemsControl Grid.Row="4" Grid.ColumnSpan="3" ItemsSource="{Binding Notes}" Focusable="False" AutomationProperties.AutomationId="Dashboard_NotesList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
-                    <Button Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
-                            Content="Re-check"
-                            Command="{Binding RefreshCommand}"
-                            HorizontalAlignment="Left"
-                            Margin="0,12,0,0"
-                            Padding="16,6"
-                            ToolTip="Read this PC's Windows version, edition and elevation again."
-                            AutomationProperties.AutomationId="Dashboard_RefreshButton" />
                 </Grid>
-            </Border>
-
-            <TextBlock Text="Security baselines" Style="{StaticResource SectionHeaderText}" Margin="0,24,0,8" />
-            <Border Style="{StaticResource Card}" HorizontalAlignment="Stretch">
-                <StackPanel>
-                    <TextBlock Text="{Binding AuditStatus}"
-                               Style="{StaticResource MutedText}"
-                               Margin="0,0,0,8"
-                               AutomationProperties.AutomationId="Dashboard_AuditStatus" />
-                    <ItemsControl ItemsSource="{Binding BaselineScores}"
-                                  AutomationProperties.AutomationId="Dashboard_BaselineScores">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Score, Mode=OneWay}"
-                                                     Height="8" Margin="0,4"
-                                                     ToolTip="Percentage of this baseline's checks this PC currently passes." />
-                                        <TextBlock Text="{Binding Summary}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding ScoreLabel}"
-                                               FontSize="20"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Content="Score this machine"
-                            Command="{Binding RefreshScoresCommand}"
-                            HorizontalAlignment="Left"
-                            Margin="0,4,0,0"
-                            Padding="16,6"
-                            ToolTip="Audit this PC against the built-in security baselines. Read-only — it changes nothing."
-                            AutomationProperties.AutomationId="Dashboard_ReScoreButton" />
-                </StackPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

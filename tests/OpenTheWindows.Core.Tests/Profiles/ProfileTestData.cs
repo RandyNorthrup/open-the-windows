@@ -7,7 +7,7 @@ using OpenTheWindows.Core.Tests.Catalog;
 namespace OpenTheWindows.Core.Tests.Profiles;
 
 /// <summary>
-/// Builders for profile unit tests: a small catalogue that spans levels, risk
+/// Builders for profile unit tests: a small catalog that spans levels, risk
 /// tiers, statuses and applicability, plus a <see cref="Profile"/> factory whose
 /// defaults turn every dial Off so a test can isolate one dimension.
 /// </summary>
@@ -62,7 +62,7 @@ internal static class ProfileTestData
         AppliesTo = new Applicability([WindowsEdition.Enterprise], null, null, []),
     };
 
-    /// <summary>A catalogue spanning every level, risk, status and an edition gate.</summary>
+    /// <summary>A catalog spanning every level, risk, status and an edition gate.</summary>
     public static TweakCatalog SampleCatalog() => new(
     [
         BasicSafe,
