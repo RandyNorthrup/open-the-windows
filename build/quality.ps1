@@ -124,7 +124,12 @@ function Get-SemgrepPath {
     }
     if (-not $current) {
         Write-Host "Creating semgrep virtual environment at $semgrepVenv" -ForegroundColor DarkGray
-        $python = if ($IsWindows) { 'python' } else { 'python3' }
+        # With the environment activated, the first Python on PATH is the one being replaced.
+        $pythonName = if ($IsWindows) { 'python' } else { 'python3' }
+        $python = Get-Command $pythonName -All -ErrorAction SilentlyContinue |
+            Where-Object { -not $_.Source.StartsWith($semgrepVenv, [StringComparison]::OrdinalIgnoreCase) } |
+            Select-Object -First 1 -ExpandProperty Source
+        if (-not $python) { throw 'Python not found (Python 3.9+ required for semgrep).' }
         & $python -m venv --clear $semgrepVenv
         if ($LASTEXITCODE -ne 0) { throw 'python -m venv failed (Python 3.9+ required for semgrep).' }
         $pip = if ($IsWindows) { Join-Path $semgrepVenv 'Scripts\python.exe' } else { Join-Path $semgrepVenv 'bin/python' }
