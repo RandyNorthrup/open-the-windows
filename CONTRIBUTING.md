@@ -123,7 +123,7 @@ Layering: `OpenTheWindows.Core` (pure .NET, all logic) → `OpenTheWindows.Windo
    change without explicit maintainer approval, ever.
 6. **Never disable functionality to pass.** Do not remove or weaken an existing
    feature to make a build, test or gate go green; fix the root cause.
-7. **Every tweak is data.** New tweaks are catalogue entries with sources,
+7. **Every tweak is data.** New tweaks are catalog entries with sources,
    revert path, risk, level, `appliesTo` and `verifiedOn` — never ad-hoc code.
    New *action kinds* are code and need tests.
 8. **Prove gates and tests can fail.** A new test must have a case that would
@@ -148,7 +148,7 @@ pwsh build/quality.ps1 -Only test # a single gate
 | build | `dotnet build OpenTheWindows.slnx -c Release` | `TreatWarningsAsErrors`, `AnalysisLevel latest-all`, `EnforceCodeStyleInBuild`, Roslynator + Sonar + Meziantou + IDisposable + VS-Threading analyzers, banned APIs (`BannedSymbols.txt`), unused references (ReferenceTrimmer), dead code (IDE0051/52/59/60/005) |
 | test | `dotnet test OpenTheWindows.slnx -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/coverage` | xunit.v3 on Microsoft.Testing.Platform |
 | coverage | `dotnet reportgenerator … minimumCoverageThresholds:lineCoverage=90 minimumCoverageThresholds:branchCoverage=80` | exit 1 below threshold (bare token syntax; `-settings:` forms are silently ignored) |
-| catalog | built `otw.exe catalog validate` on the embedded catalogue | non-zero fails; proven to reject `tests/fixtures/catalog-bad` (exit 4) so it is not decorative |
+| catalog | built `otw.exe catalog validate` on the embedded catalog | non-zero fails; proven to reject `tests/fixtures/catalog-bad` (exit 4) so it is not decorative |
 | secrets | `gitleaks git … && gitleaks dir …` with `.gitleaks.toml` | `--exit-code 1`; history + working tree; custom rules for VM-inventory passwords and OpenSSH keys |
 | sast | `semgrep scan --config p/csharp --config p/secrets --config p/github-actions --error` | exit 1 on findings |
 | duplication | `npx jscpd --config .jscpd.json .` | `threshold: 0`, `exitCode: 1` |
@@ -173,15 +173,15 @@ Directory.Packages.props     ALL package versions (central package management)
 global.json                  SDK 10.0.400 + Microsoft.Testing.Platform runner
 BannedSymbols.txt            banned APIs for src/ (RS0030)
 .editorconfig                style + analyzer severities
-src/OpenTheWindows.Core      domain model, engine, catalogue, audit, journal
+src/OpenTheWindows.Core      domain model, engine, catalog, audit, journal
 src/OpenTheWindows.Windows   OS adapters (registry, services, elevation)
 src/OpenTheWindows.Cli       otw.exe (System.CommandLine)
-src/OpenTheWindows.App       WPF GUI (DesktopApp, MainWindow, view models)
+src/OpenTheWindows.App       WPF GUI (DesktopApp, MainWindow, pages, controls, view models)
 tests/OpenTheWindows.TestSupport   shared fakes
 tests/*.Tests                one test project per shipping project
-catalog/                     tweak catalogue (JSON) + schema + profiles + baselines
+catalog/                     tweak catalog (JSON) + schema + profiles + baselines
 admx/                        Group Policy ADMX/ADML templates
-build/                       quality.ps1, publish.ps1, package.ps1, sign.ps1, vm.ps1, smoke harnesses
+build/                       quality.ps1, publish.ps1, package.ps1, sign.ps1, vm.ps1, wiki-settings.ps1, smoke harnesses
 installer/                   WiX MSI project
 ```
 
@@ -195,6 +195,21 @@ Build output goes to `artifacts/` (gitignored) via `UseArtifactsOutput`.
 - Banned APIs: `BannedSymbols.txt`.
 - Tool versions: `.config/dotnet-tools.json`, `package.json`,
   `build/requirements-tools.txt`.
+
+## The wiki
+
+The user guide is the [GitHub wiki](https://github.com/RandyNorthrup/open-the-windows/wiki), a
+repository of its own. Its six settings pages list every catalog entry; that part is generated, so
+regenerate it after a catalog change instead of editing it:
+
+```powershell
+git clone https://github.com/RandyNorthrup/open-the-windows.wiki.git ../open-the-windows.wiki
+pwsh build/wiki-settings.ps1 -WikiPath ../open-the-windows.wiki
+```
+
+The script fills the text between `<!-- settings:start -->` and `<!-- settings:end -->`. The
+introduction above it is written by hand. When a page, button or label of the app changes, update
+the wiki page that describes it and the screenshot in `assets/screenshots/`.
 
 ## Commit style
 

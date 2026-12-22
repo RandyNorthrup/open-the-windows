@@ -19,11 +19,12 @@ Free, open-source (MIT), enterprise-grade Windows 11 control panel for
 reversibility, drift detection and remediation, and an audit trail. GUI
 (WPF) and CLI (`otw.exe`) over one shared engine.
 
-> The catalogue ships **455 entries** across privacy, Windows Update, security,
-> performance, debloat and shell; the CLI and GUI scan, apply, revert and inspect
-> history, audit against security baselines (STIG/CIS/Microsoft), and pause/resume
-> Windows Update. Entries confirmed on Windows 11 25H2 are marked `Verified`; the
-> rest ship as `Draft` and are not applied unless you pass `--include-draft`.
+> The catalog ships **455 entries** across privacy, Windows Update, security,
+> performance, debloat and the taskbar and File Explorer; the app and the CLI scan,
+> apply, undo and show history, audit against security baselines (STIG/CIS/Microsoft), and pause/resume
+> Windows Update. The **429** entries confirmed on Windows 11 25H2 are marked
+> `Verified`; the other **26** ship as `Draft` and are not applied unless you ask for
+> them.
 
 ## What it does (and what it never does)
 
@@ -74,38 +75,43 @@ attestations you can verify with `gh attestation verify` (see
 
 ## The app
 
-`OpenTheWindows.exe` is the WPF desktop app over the same engine as the CLI. It
-opens on a **Dashboard** (system health) with a left navigation rail to the
-category pages (**Privacy**, **Updates**, **Security**, **Performance**,
-**Debloat**, **Shell**), **Startup**, **App access**, **Profiles**, **History**,
-**Settings** and **About**. A
-category page has a level dial (Verified entries, as the named profiles pick
-them), search, risk and "not applied" filters, **Scan** to badge what this PC
-already has, and a per-entry detail pane; **Review & apply…** opens a modal flow
-that previews the what-if plan, asks you to acknowledge Advanced entries and to
-type the id of each Breaking one, and applies transactionally on a background
-thread. **History** shows each run's entries and reverts a whole run, a single
-entry, or everything the app has changed. **Updates** pauses/resumes Windows
-Update (with an extended pause behind a warning), holds feature updates at a
-release, runs the supervised Windows Update repair, hides/unhides single
-updates, and is read-only when updates are managed by policy. **Profiles**
-applies, imports, exports and captures profiles with their signing state.
-**Startup** turns startup apps on and off and runs the persistence watch;
-**App access** shows recent camera, microphone and location use.
-**About** can check GitHub Releases for a newer version when you ask.
+`OpenTheWindows.exe` is the desktop app. It works in four steps: **look** (check this
+PC, which only reads), **choose** (a ready-made profile, or settings one by one),
+**review and apply** (see exactly what will change, then confirm), and **undo** any
+time from History. Windows cannot put a removed app back by itself; each app says how
+to get it back.
+
+| Page | What it is for |
+| --- | --- |
+| **Dashboard** | A health check in plain words, how many settings are in place, and scores against security baselines |
+| **Profiles** | Set up a whole PC in one go, or capture, import and export profiles |
+| **Privacy**, **Security**, **Performance**, **Debloat**, **Taskbar & Explorer** | Pick settings by level or one by one. Each says what it does, why you might want it, what to watch out for and how to undo it. |
+| **All settings** | Search every setting at once |
+| **Windows Update** | Pause updates, stay on a Windows release, hide one update, or repair stuck updates |
+| **Update settings** | Lasting rules for updates, such as deferrals and restarts |
+| **Startup apps** | Turn apps that start at sign-in on or off, and find out what adds itself |
+| **App access** | See which apps used the camera, microphone or location |
+| **History** | Every change, with undo for one setting, one run, or everything |
+| **Settings**, **How it works**, **About** | Restore points and theme; what every badge and level means; the version and an update check you start yourself |
+
+This describes the `main` branch. In v0.3.0 some pages and buttons have other names;
+the wiki [lists them](https://github.com/RandyNorthrup/open-the-windows/wiki/Desktop-App#if-you-use-v030).
 
 ### Screenshots
 
 | | |
 | --- | --- |
-| ![Dashboard: system check and security baselines](assets/screenshots/dashboard.png) | ![Updates: pause, hold a release, repair and hide updates](assets/screenshots/updates.png) |
-| **Dashboard**: the system check and security-baseline scores. | **Updates**: pause presets, extended pause, feature-update hold, repair and per-update hide. |
-| ![Startup: startup apps with their on/off switch and the persistence watch](assets/screenshots/startup.png) | ![App access: recent camera, microphone and location use](assets/screenshots/app-access.png) |
-| **Startup**: turn startup apps on or off and watch for new autostarts. | **App access**: which apps used the camera, microphone or location, and when. |
-| ![Profiles: built-in profiles with what each changes on this PC](assets/screenshots/profiles.png) | ![History: every run with its entries, revert and Undo everything](assets/screenshots/history.png) |
-| **Profiles**: built-in, imported and captured profiles, with what each changes here. | **History**: every run and its entries; revert a run, one entry, or everything. |
+| ![Dashboard after a check: what is worth a look, and how many settings are in place](assets/screenshots/dashboard.png) | ![Profiles: how far the selected profile goes in each category](assets/screenshots/profiles.png) |
+| **Dashboard**: what is worth a look, and how many settings are in place. | **Profiles**: ready-made sets, with how far each one goes. |
+| ![Security: settings filtered to one published baseline](assets/screenshots/security.png) | ![Review and apply: every setting that will change, before anything happens](assets/screenshots/apply-review.png) |
+| **Security**: filter by level, risk or published baseline. | **Review & apply**: see every change before it happens. |
+| ![Windows Update: pause, stay on a release, repair and hide updates](assets/screenshots/updates.png) | ![Startup apps: apps that start at sign-in, and what was added since a baseline](assets/screenshots/startup.png) |
+| **Windows Update**: pause, stay on a release, repair, or hide one update. | **Startup apps**: turn apps off at sign-in and spot new ones. |
+| ![App access: which apps used the camera, microphone or location](assets/screenshots/app-access.png) | ![History: every run with its settings and undo buttons](assets/screenshots/history.png) |
+| **App access**: who used the camera, microphone or location, and when. | **History**: undo one setting, one run, or everything. |
 
-The [wiki](https://github.com/RandyNorthrup/open-the-windows/wiki) walks through every page and command.
+The [wiki](https://github.com/RandyNorthrup/open-the-windows/wiki)
+explains every page, every setting and every command.
 
 ## Using the CLI (`otw`)
 
@@ -115,7 +121,7 @@ Every command takes `--help` for its full options and exit codes, and most take
 
 - **`otw doctor`** — report the OS, edition and build, and whether the machine is
   supported and the session elevated.
-- **`otw catalog`** — browse the built-in tweak catalogue: `list` (filter by
+- **`otw catalog`** — browse the built-in tweak catalog: `list` (filter by
   `--category` / `--level`), `show <id>`, and `validate`.
 - **`otw health`** — run the read-only machine health checks (Secure Boot, TPM,
   Defender, BitLocker, firewall and more). Nothing is changed.
@@ -155,14 +161,14 @@ Every command takes `--help` for its full options and exit codes, and most take
   already has, to apply them to others), and `sign` / `verify` (detached ES256
   signatures). A machine can be
   set by policy to require signed profiles; the policy then also covers the GUI
-  and any extra catalogue loaded with `--catalog-dir`.
+  and any extra catalog loaded with `--catalog-dir`.
 - **`otw updates`** — control Windows Update safely and reversibly: `pause --days
   <1-35>` (with an opt-in extended pause; re-pausing counts from the first day of
   the pause in force, so the limit cannot be stepped around; administrators can
   lower the extended limit by policy), `resume`, `status` (running version,
   days to end-of-servicing, and pause state; `--json` for scripts), `hidden`,
   `hide --kb <id>` and `unhide --kb <id>` (per-update hide through the Windows
-  Update Agent, verified after the change), `target --version <24H2|25H2|…>` /
+  Update Agent, verified after the change), `target --version <25H2|26H2|…>` /
   `target --clear` (hold feature updates at a version while security updates keep
   installing; Pro, Enterprise and Education), and `repair` (reset a stuck update
   client: its services are stopped only for the repair and its caches set aside,
@@ -190,6 +196,7 @@ changed), 3010 reboot required.
 
 The [wiki](https://github.com/RandyNorthrup/open-the-windows/wiki) explains what everything does and how
 to use it: [getting started](https://github.com/RandyNorthrup/open-the-windows/wiki/Getting-Started),
+[what should I use?](https://github.com/RandyNorthrup/open-the-windows/wiki/What-Should-I-Use),
 [the desktop app](https://github.com/RandyNorthrup/open-the-windows/wiki/Desktop-App),
 [every CLI command](https://github.com/RandyNorthrup/open-the-windows/wiki/Command-Line-Reference),
 [levels, risk and verification](https://github.com/RandyNorthrup/open-the-windows/wiki/Levels-Risk-and-Verification),

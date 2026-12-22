@@ -26,7 +26,7 @@ correctness and reversibility are the product.
 - Policy keys are written through the Local GPO path and mirrored; managed
   (MDM/GPO) settings are reported, not overridden.
 - Every state change is journaled **before** it happens and verified after.
-- Tweaks are catalogue **data** with sources, revert path, risk tier, level,
+- Tweaks are catalog **data** with sources, revert path, risk tier, level,
   `appliesTo` and `verifiedOn`; only the closed set of action kinds executes.
 - No telemetry, no network access unless the user opts into the update check.
 - Never remove or disable existing app functionality to make a build or a gate
@@ -74,7 +74,7 @@ correctness and reversibility are the product.
 - Banned: `Registry.CurrentUser`, `DateTime.Now/UtcNow`, `Environment.Exit`,
   `System.Diagnostics.Process` in `src/` (RS0030 with the reason text).
 - STJ: source-generated contexts only; `UnmappedMemberHandling = Disallow` for
-  catalogue/profile/journal files; polymorphism via `[JsonPolymorphic]` on the
+  catalog/profile/journal files; polymorphism via `[JsonPolymorphic]` on the
   interface with `FailSerialization` for unknown kinds.
 - XML comments in .props/.csproj/.targets must not contain `--`.
 - ReportGenerator thresholds: bare `minimumCoverageThresholds:lineCoverage=NN`
@@ -87,8 +87,8 @@ correctness and reversibility are the product.
 - Unit tests use the fakes in `tests/OpenTheWindows.TestSupport`; no OS calls.
 - Windows integration tests read real OS state only when safe; anything that
   writes runs on the lab VM behind `OTW_INTEGRATION=1` and elevation.
-- Every test has a case that would fail without the behaviour; assertions
-  target the behaviour, not a downstream symptom.
+- Every test has a case that would fail without the behavior; assertions
+  target the behavior, not a downstream symptom.
 - Coverage thresholds (line 90 / branch 80) are gates; do not lower them.
 
 ## Quality gates

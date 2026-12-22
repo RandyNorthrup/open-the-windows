@@ -16,8 +16,12 @@ everything again. It deliberately avoids Microsoft's four-pane Windows logo.
 - `brand-preview.png`: the 1280 × 640 GitHub social-preview banner.
 - `favicon/`: `favicon.ico` (16, 32 and 48 px), `favicon-32x32.png`,
   `apple-touch-icon.png` (180 px) and `site.webmanifest`, for a web front end.
-- `screenshots/`: screenshots of each page of the desktop app, used by the README
-  and the wiki.
+- `screenshots/`: every page of the desktop app, plus the review window
+  (`apply-*.png`, `confirm-breaking.png`), used by the README and the wiki. They come
+  from a test PC. `history.png`, `startup.png`, `app-access.png` and
+  `apply-result.png` show made-up sample data, because the real lists name the
+  apps and accounts of a PC. Never commit a screenshot that shows a real user name,
+  computer name or file path.
 
 ## Where each asset is used
 

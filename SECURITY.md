@@ -38,7 +38,7 @@ reporters in the release notes unless they prefer otherwise.
   confusion).
 - Overriding MDM/Group Policy managed settings without the documented
   break-glass flag.
-- Anything that lets a profile or catalogue file (which may come from a
+- Anything that lets a profile or catalog file (which may come from a
   network share) execute arbitrary code, escape the declared action set, or
   bypass profile signature verification.
 - Supply-chain issues: dependency vulnerabilities flagged by `NuGetAudit`,
@@ -46,7 +46,7 @@ reporters in the release notes unless they prefer otherwise.
 
 ## What the project does to stay safe
 
-- The catalogue is data validated by schema and tests; only a closed set of
+- The catalog is data validated by schema and tests; only a closed set of
   typed actions can execute.
 - Every apply is journaled first and verified after; failures roll back.
 - No telemetry, no network access unless the user explicitly enables the
