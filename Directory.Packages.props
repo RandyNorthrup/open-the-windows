@@ -19,7 +19,7 @@
   <!-- ─── Analyzers applied to every project ────────────────────────────── -->
   <ItemGroup>
     <!-- Roslynator: ~500 additional C# analyzers/refactorings. -->
-    <GlobalPackageReference Include="Roslynator.Analyzers" Version="4.16.1" />
+    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.1.0" />
     <!-- SonarAnalyzer: bugs, vulnerabilities, code smells (incl. S125 commented-out code, S109 magic numbers). -->
     <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <!-- Meziantou: culture, async, string, IDisposable, method-length and naming rules. -->
