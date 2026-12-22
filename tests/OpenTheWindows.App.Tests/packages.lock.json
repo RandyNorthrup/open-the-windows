@@ -233,8 +233,8 @@
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
-          "OpenTheWindows.Core": "[0.4.0, )",
-          "OpenTheWindows.Windows": "[0.4.0, )"
+          "OpenTheWindows.Core": "[0.4.1, )",
+          "OpenTheWindows.Windows": "[0.4.1, )"
         }
       },
       "openthewindows.core": {
@@ -246,13 +246,13 @@
       "openthewindows.testsupport": {
         "type": "Project",
         "dependencies": {
-          "OpenTheWindows.Core": "[0.4.0, )"
+          "OpenTheWindows.Core": "[0.4.1, )"
         }
       },
       "openthewindows.windows": {
         "type": "Project",
         "dependencies": {
-          "OpenTheWindows.Core": "[0.4.0, )",
+          "OpenTheWindows.Core": "[0.4.1, )",
           "System.Management": "[10.0.16, )",
           "System.ServiceProcess.ServiceController": "[10.0.16, )",
           "TaskScheduler": "[2.12.2, )"

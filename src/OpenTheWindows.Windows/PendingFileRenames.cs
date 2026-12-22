@@ -6,10 +6,11 @@ namespace OpenTheWindows.Windows;
 /// <summary>
 /// Reads Session Manager's <c>PendingFileRenameOperations</c> (pairs of source and
 /// destination left by <c>MoveFileEx(MOVEFILE_DELAY_UNTIL_REBOOT)</c>) for whether a
-/// restart is really owed. Installers and uninstallers routinely queue their own
-/// temporary files for deletion at the next restart; that changes nothing about
-/// Windows, so it does not count. A rename (a file in use waiting to be replaced) or
-/// a deletion anywhere outside a temporary folder does.
+/// Windows itself is waiting for a restart. App installers and updaters (browsers,
+/// Office, OneDrive) queue their own files there all the time; that changes nothing
+/// about Windows, so it does not count. A file to be replaced, moved or deleted inside
+/// the Windows folder does, unless it is in a temporary folder there. A path that
+/// cannot be understood counts too, because it could be a file of Windows.
 /// </summary>
 internal static class PendingFileRenames
 {
@@ -29,7 +30,7 @@ internal static class PendingFileRenames
         Path.Join(WindowsFolder, SystemTempFolderName) + Path.DirectorySeparatorChar,
     ];
 
-    // A user's temporary folder, in whichever profile: "\AppData\Local\Temp\".
+    // A profile's temporary folder, "\AppData\Local\Temp\": the profile of SYSTEM is in the Windows folder.
     private static readonly string UserTemporaryFolder =
         Path.DirectorySeparatorChar
         + Path.Join(
@@ -39,7 +40,7 @@ internal static class PendingFileRenames
             TempFolderName)
         + Path.DirectorySeparatorChar;
 
-    /// <summary>Whether the queued operations include one that changes the system at the next restart.</summary>
+    /// <summary>Whether the queued operations include one that changes Windows at the next restart.</summary>
     public static bool RequireReboot(IReadOnlyList<string> operations)
     {
         ArgumentNullException.ThrowIfNull(operations);
@@ -52,7 +53,7 @@ internal static class PendingFileRenames
                 continue;
             }
 
-            if (destination.Length > 0 || !IsTemporary(source))
+            if (IsPartOfWindows(source) || (destination.Length > 0 && IsPartOfWindows(destination)))
             {
                 return true;
             }
@@ -61,18 +62,23 @@ internal static class PendingFileRenames
         return false;
     }
 
-    private static bool IsTemporary(string source)
+    private static bool IsPartOfWindows(string operand)
     {
-        int start = source.IndexOf(NtPathPrefix, StringComparison.Ordinal);
-        string path = start >= 0 ? source[(start + NtPathPrefix.Length)..] : source;
+        int start = operand.IndexOf(NtPathPrefix, StringComparison.Ordinal);
+        string path = start >= 0 ? operand[(start + NtPathPrefix.Length)..] : operand;
         if (!Path.IsPathFullyQualified(path))
         {
-            return false;
+            return true;
         }
 
-        // Resolve "..\" so a path that only passes through a temporary folder is not taken for one inside it.
+        // Resolve "..\" so a path that only passes through a folder is not taken for one inside it.
         string full = Path.GetFullPath(path);
-        return full.Contains(UserTemporaryFolder, StringComparison.OrdinalIgnoreCase)
-            || MachineTemporaryFolders.Any(folder => full.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
+        bool inWindows = string.Equals(full, WindowsFolder, StringComparison.OrdinalIgnoreCase)
+            || full.StartsWith(WindowsFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        return inWindows && !IsTemporary(full);
     }
+
+    private static bool IsTemporary(string full)
+        => full.Contains(UserTemporaryFolder, StringComparison.OrdinalIgnoreCase)
+            || MachineTemporaryFolders.Any(folder => full.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
 }

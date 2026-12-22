@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
 ### Added
 
 - CodeQL (security and quality queries) and OpenSSF Scorecard run on every push to `main` and
@@ -30,6 +32,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- A change is refused for a pending restart only when Windows itself is waiting for one. Files
+  that apps such as browsers or OneDrive queue for the next restart no longer count. Files in the
+  Windows folder still do, also when an app put them there (Office fonts, printer drivers), and
+  so does any path that cannot be understood.
 - Paths are joined with `Path.Join`, which never drops the first part when a later one looks
   absolute. `Path.Combine` is banned in the product's code.
 - The release workflow never replaces the files of a published release, and each job has only
@@ -1389,7 +1395,8 @@ Milestone M0: repository scaffold, quality gates, research.
   and on the lab VM (Windows 11 Pro 25H2 build 26200.9168, elevated).
 - GUI launched elevated and rendered the system check (screenshot captured).
 
-[Unreleased]: https://github.com/RandyNorthrup/open-the-windows/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/open-the-windows/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.4.1
 [0.4.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.4.0
 [0.3.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.3.0
 [0.2.0]: https://github.com/RandyNorthrup/open-the-windows/releases/tag/v0.2.0

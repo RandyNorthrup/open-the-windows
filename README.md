@@ -60,13 +60,13 @@ Windows Server is refused. x64 and ARM64.
 
 ## Install
 
-Current release: **v0.4.0**, on the GitHub **Releases** page. Download the
+Current release: **v0.4.1**, on the GitHub **Releases** page. Download the
 per-machine **MSI** or a self-contained **portable ZIP** (x64 or ARM64); a
 smaller framework-dependent `-fdd` ZIP is also published for machines that
 already have the .NET 10 Desktop Runtime.
 
 ```powershell
-msiexec /i OpenTheWindows-0.4.0-win-x64.msi /qn   # silent, per-machine
+msiexec /i OpenTheWindows-0.4.1-win-x64.msi /qn   # silent, per-machine
 ```
 
 From v0.3.0 on, the programs, their own DLLs and the MSIs are

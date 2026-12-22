@@ -98,7 +98,7 @@
       "openthewindows.windows": {
         "type": "Project",
         "dependencies": {
-          "OpenTheWindows.Core": "[0.4.0, )",
+          "OpenTheWindows.Core": "[0.4.1, )",
           "System.Management": "[10.0.16, )",
           "System.ServiceProcess.ServiceController": "[10.0.16, )",
           "TaskScheduler": "[2.12.2, )"
